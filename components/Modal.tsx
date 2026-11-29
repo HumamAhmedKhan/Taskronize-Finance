@@ -41,34 +41,32 @@ const Modal: React.FC<ModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center p-0 md:p-4">
       <div
-        className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity"
+        className="absolute inset-0 bg-gray-900/40"
         onClick={onClose}
       />
 
-      <div className={`relative bg-white rounded-t-3xl md:rounded-[32px] shadow-2xl ${maxWidth} w-full max-h-[92vh] md:max-h-[90vh] overflow-hidden flex flex-col border border-gray-100`}>
-        <div className="flex items-center justify-between gap-3 px-5 md:px-8 py-4 md:py-6 border-b border-gray-100">
-          <h2 className="text-lg md:text-xl font-extrabold text-gray-900 tracking-tight">{title}</h2>
+      <div className={`relative bg-white rounded-t-2xl md:rounded-xl shadow-2xl ${maxWidth} w-full max-h-[92vh] md:max-h-[88vh] overflow-hidden flex flex-col`}>
+        <div className="flex items-center justify-between gap-3 px-5 md:px-6 py-4 border-b border-gray-200">
+          <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
           <button
             onClick={onClose}
-            className="p-1.5 text-gray-400 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-all"
+            aria-label="Close"
+            className="w-8 h-8 flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-lg"
           >
-            <X size={22} strokeWidth={2.5} />
+            <X size={18} />
           </button>
         </div>
 
-        <div className="overflow-y-auto p-5 md:p-8 flex-1 scrollbar-hide">
-          <style>
-            {`.scrollbar-hide::-webkit-scrollbar { display: none; }`}
-          </style>
-          <div className="space-y-6">
+        <div className="overflow-y-auto p-5 md:p-6 flex-1">
+          <div className="space-y-5">
             {children}
           </div>
         </div>
 
-        <div className="flex justify-end items-center gap-4 md:gap-6 px-5 md:px-8 pt-4 md:py-6 pb-[max(1rem,env(safe-area-inset-bottom))] md:pb-6 bg-gray-50/50 border-t border-gray-100">
+        <div className="flex justify-end items-center gap-2 px-5 md:px-6 pt-3 md:py-3 pb-[max(1rem,env(safe-area-inset-bottom))] md:pb-3 bg-gray-50 border-t border-gray-200">
           <button
             onClick={onClose}
-            className="text-gray-500 font-bold hover:text-gray-900 transition-all text-sm"
+            className="h-9 px-4 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-200/70"
           >
             Cancel
           </button>
@@ -76,7 +74,7 @@ const Modal: React.FC<ModalProps> = ({
           {showSaveButton && onSave && (
             <button
               onClick={onSave}
-              className="px-8 py-2.5 bg-[#4f46e5] hover:bg-[#4338ca] text-white rounded-xl font-bold transition-all shadow-lg text-sm"
+              className="h-9 px-4 bg-ink-600 hover:bg-ink-700 text-white rounded-lg font-medium text-sm"
             >
               {saveLabel}
             </button>

@@ -141,9 +141,9 @@ const UsersView: React.FC = () => {
 
   const PermissionBadge = ({ level }: { level: PermissionLevel }) => {
     switch (level) {
-      case 'full': return <span className="px-2 py-0.5 bg-green-100 text-green-700 rounded-md text-[10px] font-bold uppercase">Full Access</span>;
-      case 'edit-hidden': return <span className="px-2 py-0.5 bg-amber-100 text-amber-700 rounded-md text-[10px] font-bold uppercase">Edit Only</span>;
-      default: return <span className="px-2 py-0.5 bg-slate-100 text-slate-400 rounded-md text-[10px] font-bold uppercase">No Access</span>;
+      case 'full': return <span className="px-2 py-0.5 bg-green-100 text-green-700 rounded-md text-xs font-semibold capitalize">Full Access</span>;
+      case 'edit-hidden': return <span className="px-2 py-0.5 bg-amber-100 text-amber-700 rounded-md text-xs font-semibold capitalize">Edit Only</span>;
+      default: return <span className="px-2 py-0.5 bg-slate-100 text-slate-400 rounded-md text-xs font-semibold capitalize">No Access</span>;
     }
   };
 
@@ -161,17 +161,14 @@ const UsersView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {toast && (
         <div className={`fixed top-6 right-6 z-[9999] px-5 py-3 rounded-xl shadow-xl text-sm font-semibold transition-all ${toast.type === 'success' ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'}`}>
           {toast.message}
         </div>
       )}
       <div className="flex justify-between items-center">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-800">System Users</h2>
-          <p className="text-slate-500">Manage multi-user access and fine-grained permissions.</p>
-        </div>
+        <p className="text-sm text-gray-500">Manage multi-user access and fine-grained permissions.</p>
         <button 
           onClick={() => {
             setFormData({
@@ -185,16 +182,16 @@ const UsersView: React.FC = () => {
             setResetPassword('');
             setShowModal(true);
           }}
-          className="flex items-center gap-2 bg-slate-900 text-white px-4 py-2.5 rounded-xl font-bold hover:bg-slate-800 transition-all"
+          className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg bg-ink-600 text-white text-sm font-medium hover:bg-ink-700 disabled:opacity-60 whitespace-nowrap"
         >
           <Plus size={20} />
           <span>Invite User</span>
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {loading ? (
-          <div className="col-span-full text-center py-20 text-slate-400">Loading users...</div>
+          <div className="col-span-full text-center py-12 text-slate-400">Loading users...</div>
         ) : users.map((user) => (
           <div key={user.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div className="p-6">
@@ -207,10 +204,10 @@ const UsersView: React.FC = () => {
                 </div>
               </div>
               <div className="flex items-center gap-2 mb-1">
-                <h4 className="font-bold text-slate-800">{user.name}</h4>
-                {user.user_type === 'admin' && <span className="px-2 py-0.5 bg-slate-800 text-white rounded-md text-[10px] font-bold uppercase tracking-wider">Admin</span>}
-                {user.user_type === 'partner' && <span className="px-2 py-0.5 bg-purple-100 text-purple-700 rounded-md text-[10px] font-bold uppercase tracking-wider">Partner</span>}
-                {user.user_type === 'team_member' && <span className="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-md text-[10px] font-bold uppercase tracking-wider">Team Member</span>}
+                <h4 className="font-semibold text-slate-800">{user.name}</h4>
+                {user.user_type === 'admin' && <span className="px-2 py-0.5 bg-slate-800 text-white rounded-md text-xs font-semibold capitalize">Admin</span>}
+                {user.user_type === 'partner' && <span className="px-2 py-0.5 bg-purple-100 text-purple-700 rounded-md text-xs font-semibold capitalize">Partner</span>}
+                {user.user_type === 'team_member' && <span className="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-md text-xs font-semibold capitalize">Team Member</span>}
               </div>
               <p className="text-slate-500 text-sm">@{user.username}</p>
               <div className="flex items-center gap-2 mt-1 mb-4">
@@ -224,14 +221,14 @@ const UsersView: React.FC = () => {
               
               <div className="space-y-2 mt-4 pt-4 border-t border-slate-50">
                 <div className="flex justify-between items-center">
-                  <span className="text-xs text-slate-400 uppercase font-bold tracking-tight">Dashboard Access</span>
+                  <span className="text-xs text-slate-400 capitalize font-semibold tracking-tight">Dashboard Access</span>
                   <PermissionBadge level={user.permissions?.dashboard || 'none'} />
                 </div>
                 <div className="flex flex-wrap gap-1 mt-2">
                   {permissionKeys
                     .filter(key => user.permissions && user.permissions[key] !== 'none')
                     .map((page) => (
-                      <span key={page} className="px-1.5 py-0.5 bg-blue-50 text-blue-600 rounded text-[10px] font-medium capitalize">{page.replace(/([A-Z])/g, ' $1')}</span>
+                      <span key={page} className="px-1.5 py-0.5 bg-blue-50 text-blue-600 rounded text-xs font-medium capitalize">{page.replace(/([A-Z])/g, ' $1').replace(/^ai\b/, 'AI')}</span>
                     ))}
                 </div>
               </div>
@@ -242,29 +239,29 @@ const UsersView: React.FC = () => {
 
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-300">
+          <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden duration-300">
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
               <div className="flex items-center gap-2">
                 <Shield className="text-blue-600" size={20} />
-                <h3 className="font-bold text-slate-800">Manage User Permissions</h3>
+                <h3 className="font-semibold text-slate-800">Manage User Permissions</h3>
               </div>
               <button onClick={() => setShowModal(false)} className="p-1 hover:bg-slate-200 rounded-lg"><X size={20} /></button>
             </div>
             <form onSubmit={handleSave} className="flex flex-col h-[80vh] overflow-hidden">
-              <div className="p-6 flex-1 overflow-y-auto space-y-6">
+              <div className="p-6 flex-1 overflow-y-auto space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Full Name</label>
-                    <input type="text" required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full px-4 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-blue-500/20" />
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                    <input type="text" required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500/20" />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Username</label>
-                    <input type="text" required value={formData.username} onChange={e => setFormData({...formData, username: e.target.value})} className="w-full px-4 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-blue-500/20" />
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                    <input type="text" required value={formData.username} onChange={e => setFormData({...formData, username: e.target.value})} className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500/20" />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase mb-1">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
                     {formData.id ? 'Reset Password' : 'Initial Password'}
                     {formData.id && <span className="ml-1 text-slate-400 normal-case font-normal text-[11px]">(leave blank to keep current)</span>}
                   </label>
@@ -274,13 +271,13 @@ const UsersView: React.FC = () => {
                     minLength={6}
                     value={resetPassword}
                     onChange={e => setResetPassword(e.target.value)}
-                    className="w-full px-4 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-blue-500/20"
+                    className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500/20"
                     placeholder={formData.id ? 'New password (optional)...' : 'Set temporary password'}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase mb-1">User Type</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">User Type</label>
                   <select 
                     value={formData.user_type || 'team_member'} 
                     onChange={e => {
@@ -292,7 +289,7 @@ const UsersView: React.FC = () => {
                         linked_income_stream_ids: newType === 'partner' ? (formData.linked_income_stream_ids || []) : []
                       });
                     }}
-                    className="w-full px-4 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-blue-500/20 bg-white"
+                    className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500/20 bg-white"
                   >
                     <option value="admin">Admin</option>
                     <option value="team_member">Team Member</option>
@@ -302,7 +299,7 @@ const UsersView: React.FC = () => {
 
                 {formData.user_type === 'partner' && (
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Linked Income Streams</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Linked Income Streams</label>
                     <div className="space-y-2 border rounded-xl p-3">
                       {incomeStreams.map(stream => (
                         <label key={stream.id} className="flex items-center gap-2 cursor-pointer">
@@ -327,21 +324,21 @@ const UsersView: React.FC = () => {
                 )}
 
                 <div>
-                  <h4 className="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                  <h4 className="font-semibold text-slate-800 mb-4 flex items-center gap-2">
                     <ShieldAlert size={18} className="text-amber-500" />
                     Access Matrix
                   </h4>
                   <div className="space-y-3">
                     {permissionKeys.map((page) => (
                       <div key={page} className="flex flex-col sm:flex-row sm:items-center justify-between p-3 bg-slate-50 rounded-xl gap-3">
-                        <span className="font-bold text-slate-700 capitalize text-sm">{page.replace(/([A-Z])/g, ' $1')}</span>
+                        <span className="font-semibold text-slate-700 capitalize text-sm">{page.replace(/([A-Z])/g, ' $1')}</span>
                         <div className="flex gap-1.5 overflow-x-auto pb-1 sm:pb-0">
                           {(['full', 'edit-hidden', 'none'] as PermissionLevel[]).map((level) => (
                             <button
                               key={level}
                               type="button"
                               onClick={() => updatePermission(page, level)}
-                              className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase transition-all whitespace-nowrap ${
+                              className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all whitespace-nowrap ${
                                 (formData.permissions?.[page] || 'none') === level
                                   ? level === 'full' ? 'bg-green-600 text-white shadow-sm' :
                                     level === 'edit-hidden' ? 'bg-amber-600 text-white shadow-sm' :
@@ -359,21 +356,21 @@ const UsersView: React.FC = () => {
 
                   {/* Project Management feature permissions */}
                   <div className="mt-5">
-                    <h4 className="font-bold text-slate-700 text-sm mb-3 flex items-center gap-2">
+                    <h4 className="font-semibold text-slate-700 text-sm mb-3 flex items-center gap-2">
                       <Shield size={14} className="text-blue-500" />
                       Project Management Features
                     </h4>
                     <div className="space-y-2">
                       {pmFeatureKeys.map((key) => (
                         <div key={key} className="flex flex-col sm:flex-row sm:items-center justify-between p-3 bg-blue-50/50 border border-blue-100 rounded-xl gap-3">
-                          <span className="font-bold text-slate-700 text-sm">{pmFeatureLabels[key]}</span>
+                          <span className="font-semibold text-slate-700 text-sm">{pmFeatureLabels[key]}</span>
                           <div className="flex gap-1.5">
                             {(['full', 'none'] as PermissionLevel[]).map((level) => (
                               <button
                                 key={level}
                                 type="button"
                                 onClick={() => updatePermission(key, level)}
-                                className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase transition-all whitespace-nowrap ${
+                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all whitespace-nowrap ${
                                   (formData.permissions?.[key] || 'none') === level
                                     ? level === 'full' ? 'bg-green-600 text-white shadow-sm' : 'bg-slate-700 text-white shadow-sm'
                                     : 'bg-white border border-slate-200 text-slate-400 hover:bg-slate-50'
@@ -390,8 +387,8 @@ const UsersView: React.FC = () => {
                 </div>
               </div>
               <div className="p-6 bg-slate-50 border-t border-slate-100 flex gap-3 shrink-0">
-                <button type="button" onClick={() => setShowModal(false)} className="flex-1 py-3 px-4 rounded-xl border border-slate-200 text-slate-600 font-bold">Cancel</button>
-                <button type="submit" className="flex-1 py-3 px-4 rounded-xl bg-slate-900 text-white font-bold hover:bg-slate-800 shadow-xl transition-all">
+                <button type="button" onClick={() => setShowModal(false)} className="flex-1 py-3 px-4 rounded-xl border border-slate-200 text-slate-600 font-semibold">Cancel</button>
+                <button type="submit" className="flex-1 py-3 px-4 rounded-xl bg-ink-600 text-white font-semibold hover:bg-ink-700 transition-all">
                   {formData.id ? 'Update Permissions' : 'Create User'}
                 </button>
               </div>

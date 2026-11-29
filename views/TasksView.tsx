@@ -13,16 +13,13 @@ interface TasksViewProps {
 const TasksView: React.FC<TasksViewProps> = ({ currentUser, activeTab, onTabChange }) => {
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-800">Tasks</h2>
-          <p className="text-slate-500 text-sm">Manage personal and team tasks.</p>
-        </div>
+        <p className="text-sm text-gray-500">Manage personal and team tasks.</p>
         <div className="flex gap-1 bg-slate-100 p-1 rounded-xl w-fit">
           <button
             onClick={() => onTabChange('personal')}
-            className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${
+            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
               activeTab === 'personal'
                 ? 'bg-white text-slate-900 shadow-sm'
                 : 'text-slate-500 hover:text-slate-700'
@@ -32,7 +29,7 @@ const TasksView: React.FC<TasksViewProps> = ({ currentUser, activeTab, onTabChan
           </button>
           <button
             onClick={() => onTabChange('team')}
-            className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${
+            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
               activeTab === 'team'
                 ? 'bg-white text-slate-900 shadow-sm'
                 : 'text-slate-500 hover:text-slate-700'

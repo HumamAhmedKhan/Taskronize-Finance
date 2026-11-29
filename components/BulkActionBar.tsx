@@ -38,7 +38,7 @@ const BulkActionBar: React.FC<BulkActionBarProps> = ({
 
   return (
     <div className="fixed z-40 left-4 right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] md:left-1/2 md:right-auto md:bottom-8 md:-translate-x-1/2 md:w-max md:max-w-[min(64rem,calc(100vw-4rem))]">
-      <div className="bg-slate-900 text-white rounded-xl shadow-2xl px-4 py-3 md:px-6 md:py-4 flex flex-col md:flex-row md:items-center gap-2.5 md:gap-6">
+      <div className="bg-ink-600 text-white rounded-xl shadow-2xl px-4 py-3 md:px-6 md:py-4 flex flex-col md:flex-row md:items-center gap-2.5 md:gap-4">
         <div className="flex items-center justify-between md:justify-start gap-2 shrink-0">
           <span className="font-semibold whitespace-nowrap">{selectedCount} selected</span>
           <button
@@ -58,7 +58,7 @@ const BulkActionBar: React.FC<BulkActionBarProps> = ({
                 {stats.map((s, i) => (
                   // Phones show the first three; the rest appear from md up.
                   <div key={s.label} className={`min-w-0 ${i >= 3 ? 'hidden md:block' : ''}`}>
-                    <dt className="text-[10px] uppercase tracking-wider text-slate-400 whitespace-nowrap">{s.label}</dt>
+                    <dt className="text-xs capitalize text-slate-400 whitespace-nowrap">{s.label}</dt>
                     <dd className={`text-sm font-semibold tabular-nums whitespace-nowrap ${toneClass(s.tone)}`}>{s.value}</dd>
                   </div>
                 ))}

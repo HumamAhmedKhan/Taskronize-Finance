@@ -68,17 +68,19 @@ const OverdueTicker: React.FC<Props> = ({ currentUser }) => {
 
   if (titles.length === 0) return null;
 
-  const segment = titles.map(t => `OVERDUE: ${t}`).join('   ·   ');
-  const content = `${segment}   ·   ${segment}`;
+  // Scroll only when the list is too long to read at a glance
+  const segment = titles.join('     •     ');
+  const scrolls = segment.length > 90;
+  const content = scrolls ? `${segment}     •     ${segment}` : segment;
 
   return (
-    <div className="flex items-stretch bg-red-600 text-white text-[11px] font-bold h-8 overflow-hidden shrink-0">
-      <div className="flex items-center gap-2 px-4 bg-red-700 shrink-0 z-10">
-        <AlertTriangle size={13} />
-        <span className="uppercase tracking-widest whitespace-nowrap">Overdue Tasks</span>
+    <div className="flex items-stretch bg-rose-50 text-rose-800 text-xs h-8 overflow-hidden shrink-0 border-b border-rose-100">
+      <div className="flex items-center gap-1.5 pl-4 md:pl-6 pr-3 bg-rose-50 shrink-0 z-10 font-semibold">
+        <AlertTriangle size={13} className="text-rose-600" />
+        <span className="whitespace-nowrap">{titles.length} overdue {titles.length === 1 ? 'task' : 'tasks'}</span>
       </div>
-      <div className="flex-1 overflow-hidden flex items-center">
-        <span className="animate-ticker whitespace-nowrap uppercase tracking-wide">
+      <div className="flex-1 overflow-hidden flex items-center" title={titles.join(', ')}>
+        <span className={scrolls ? 'animate-ticker whitespace-pre' : 'truncate whitespace-pre'}>
           {content}
         </span>
       </div>

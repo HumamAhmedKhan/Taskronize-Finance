@@ -209,69 +209,54 @@ const BackupView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-12 animate-in fade-in duration-700 max-w-[1200px] mx-auto pb-20">
+    <div className="space-y-4 duration-700 max-w-[1200px] mx-auto pb-4">
       {/* Header Area */}
-      <div>
-        <h2 className="text-4xl font-black text-[#0f172a] tracking-tight">Backup & Export Center</h2>
-        <p className="text-slate-500 text-lg font-medium mt-2">Manage system-wide data integrity and historical snapshots.</p>
-      </div>
+      <p className="text-sm text-gray-500">Manage system-wide data integrity and historical snapshots.</p>
 
-      {/* Main Hero Card */}
-      <div className="bg-[#0f172a] rounded-[48px] p-16 relative overflow-hidden text-white shadow-2xl shadow-slate-900/10">
-        <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-12">
-          <div className="flex flex-col md:flex-row items-center gap-8 text-center md:text-left">
-            <div className="w-24 h-24 bg-[#6366f1] rounded-[32px] flex items-center justify-center shadow-xl shadow-indigo-500/20 transform hover:scale-105 transition-transform">
-              <Database size={48} strokeWidth={2.5} />
-            </div>
-            <div className="space-y-3">
-              <h3 className="text-5xl font-black tracking-tight">Full System Backup</h3>
-              <p className="text-slate-400 text-xl font-medium max-w-lg leading-relaxed">
-                Export every single record and relationship in one JSON bundle for disaster recovery.
-              </p>
-            </div>
+      {/* Full backup */}
+      <section className="bg-white border border-gray-200 rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-lg bg-ink-50 text-ink-600 flex items-center justify-center shrink-0">
+            <Database size={20} />
           </div>
-          
-          <div className="flex flex-col gap-4 min-w-[320px]">
-            <button 
-              onClick={handleExportFullJSON}
-              disabled={loading}
-              className="w-full px-10 py-5 bg-[#6366f1] hover:bg-[#4f46e5] text-white rounded-[24px] font-black text-xs uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-3 shadow-2xl shadow-indigo-600/40 transform active:scale-95"
-            >
-              {loading ? <Loader2 className="animate-spin" size={22} /> : <Download size={22} />}
-              Download JSON Bundle
-            </button>
-            <button 
-              onClick={() => fileInputRef.current?.click()}
-              disabled={loading}
-              className="w-full px-10 py-5 bg-white/5 border border-white/10 hover:bg-white/10 text-white rounded-[24px] font-black text-xs uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-3 cursor-pointer transform active:scale-95 disabled:opacity-50"
-            >
-              {loading ? <Loader2 className="animate-spin" size={22} /> : <Upload size={22} />}
-              Import Data (JSON)
-            </button>
-            <input 
-              ref={fileInputRef}
-              type="file" 
-              accept=".json" 
-              className="hidden" 
-              onChange={handleImport} 
-            />
+          <div>
+            <h3 className="text-base font-semibold text-gray-900">Full backup</h3>
+            <p className="text-sm text-gray-500 mt-0.5 max-w-lg">Every record and relationship in one JSON file, for disaster recovery. Importing overwrites records with matching IDs.</p>
           </div>
         </div>
-
-        {/* Decorative Graphic Elements */}
-        <div className="absolute right-[-40px] top-1/2 -translate-y-1/2 opacity-10 pointer-events-none hidden lg:block">
-          <HardDrive size={380} strokeWidth={1} />
+        <div className="flex gap-2 shrink-0">
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            disabled={loading}
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-gray-200 bg-white text-gray-800 text-sm font-medium hover:bg-gray-50 disabled:opacity-60"
+          >
+            {loading ? <Loader2 className="animate-spin" size={15} /> : <Upload size={15} />}
+            Import JSON
+          </button>
+          <button
+            onClick={handleExportFullJSON}
+            disabled={loading}
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-ink-600 text-white text-sm font-medium hover:bg-ink-700 disabled:opacity-60"
+          >
+            {loading ? <Loader2 className="animate-spin" size={15} /> : <Download size={15} />}
+            Download JSON
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json"
+            className="hidden"
+            onChange={handleImport}
+          />
         </div>
-      </div>
+      </section>
 
       {/* Status Notifications */}
       {msg && (
-        <div className={`p-6 rounded-[32px] flex items-center gap-5 text-sm font-black uppercase tracking-widest border-2 animate-in slide-in-from-top-4 ${
+        <div role="status" className={`px-4 py-3 rounded-xl flex items-center gap-3 text-sm font-medium border ${
           success ? 'bg-green-50 text-green-700 border-green-100' : 'bg-indigo-50 text-indigo-700 border-indigo-100'
         }`}>
-          <div className={`w-10 h-10 rounded-full flex items-center justify-center ${success ? 'bg-green-100' : 'bg-indigo-100'}`}>
-            {success ? <CheckCircle2 size={24} /> : <AlertCircle size={24} className="animate-pulse" />}
-          </div>
+          {success ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
           {msg}
         </div>
       )}
@@ -279,8 +264,8 @@ const BackupView: React.FC = () => {
       {/* Import Confirmation Modal */}
       {showImportConfirm && importFile && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 animate-in scale-in-95 duration-200">
-            <h3 className="text-2xl font-black text-[#0f172a] mb-4 flex items-center gap-2">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 scale-in-95 duration-200">
+            <h3 className="text-2xl font-semibold text-gray-900 mb-4 flex items-center gap-2">
               <AlertCircle size={28} className="text-amber-500" />
               Confirm Data Import
             </h3>
@@ -291,43 +276,43 @@ const BackupView: React.FC = () => {
               <div className="bg-slate-50 rounded-lg p-4 space-y-2 text-sm">
                 <div className="flex justify-between">
                   <span className="text-slate-600">Revenues:</span>
-                  <span className="font-black text-slate-900">{counts.revenues}</span>
+                  <span className="font-semibold text-slate-900">{counts.revenues}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-600">Projects:</span>
-                  <span className="font-black text-slate-900">{counts.projects}</span>
+                  <span className="font-semibold text-slate-900">{counts.projects}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-600">Expenses:</span>
-                  <span className="font-black text-slate-900">{counts.expenses}</span>
+                  <span className="font-semibold text-slate-900">{counts.expenses}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-600">Outgoing Payments:</span>
-                  <span className="font-black text-slate-900">{counts.production_payments}</span>
+                  <span className="font-semibold text-slate-900">{counts.production_payments}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-600">Other Payments:</span>
-                  <span className="font-black text-slate-900">{counts.other_payments}</span>
+                  <span className="font-semibold text-slate-900">{counts.other_payments}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-600">Team Members:</span>
-                  <span className="font-black text-slate-900">{counts.team_members}</span>
+                  <span className="font-semibold text-slate-900">{counts.team_members}</span>
                 </div>
               </div>
-              <p className="text-xs text-red-600 font-black uppercase tracking-widest">
+              <p className="text-xs text-red-600 font-semibold capitalize">
                 This action cannot be undone. Export a backup first if you haven't already.
               </p>
             </div>
             <div className="flex gap-3">
               <button
                 onClick={handleCancelImport}
-                className="flex-1 px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-900 rounded-lg font-black text-sm uppercase tracking-wider transition-all"
+                className="flex-1 px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-900 rounded-lg font-semibold text-sm capitalize transition-all"
               >
                 Cancel
               </button>
               <button
                 onClick={() => runImport(importFile)}
-                className="flex-1 px-4 py-3 bg-red-600 hover:bg-red-700 text-white rounded-lg font-black text-sm uppercase tracking-wider transition-all shadow-lg"
+                className="flex-1 px-4 py-3 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold text-sm capitalize transition-all"
               >
                 Yes, Import & Overwrite
               </button>
@@ -337,14 +322,14 @@ const BackupView: React.FC = () => {
       )}
 
       {/* Module Specific Export Grid */}
-      <div className="space-y-10">
-        <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-[0.5em] px-2 flex items-center gap-3">
+      <div className="space-y-4">
+        <h4 className="text-[11px] font-semibold text-slate-400 capitalize px-2 flex items-center gap-3">
           <div className="h-px bg-slate-200 flex-1"></div>
           Specific Module Exports
           <div className="h-px bg-slate-200 flex-1"></div>
         </h4>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           <ExportCard 
             title="Revenues" 
             count={counts.revenues} 
@@ -410,24 +395,24 @@ interface ExportCardProps {
 
 const ExportCard: React.FC<ExportCardProps> = ({ title, count, icon, color, onClick, loading }) => {
   return (
-    <div className="bg-white rounded-[40px] border border-slate-100 p-12 hover:border-slate-300 transition-all group shadow-sm hover:shadow-2xl hover:-translate-y-1 duration-300 relative overflow-hidden">
+    <div className="bg-white rounded-xl border border-slate-100 p-6 hover:border-slate-300 transition-all group shadow-sm hover:shadow-2xl hover:-translate-y-1 duration-300 relative overflow-hidden">
       <div className={`absolute -right-6 -bottom-6 opacity-5 scale-150 rotate-12 transition-transform group-hover:rotate-0 duration-500`}>
         {icon}
       </div>
 
-      <div className="flex items-start justify-between mb-10">
-        <div className={`w-20 h-20 rounded-[28px] flex items-center justify-center text-3xl ${color} transition-all group-hover:scale-110 shadow-sm`}>
+      <div className="flex items-start justify-between mb-6">
+        <div className={`w-20 h-20 rounded-xl flex items-center justify-center text-3xl ${color} transition-all group-hover:scale-110 shadow-sm`}>
           {icon}
         </div>
       </div>
-      <div className="space-y-2 mb-10">
-        <h5 className="text-3xl font-black text-[#0f172a] tracking-tight">{title}</h5>
-        <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest">{count} RECORDED ITEMS</p>
+      <div className="space-y-2 mb-6">
+        <h5 className="text-2xl font-semibold text-gray-900 tracking-tight">{title}</h5>
+        <p className="text-[11px] font-semibold text-slate-400 capitalize">{count} RECORDED ITEMS</p>
       </div>
       <button 
         onClick={onClick}
         disabled={loading}
-        className="w-full py-5 bg-slate-50 group-hover:bg-[#0f172a] group-hover:text-white text-slate-400 font-black text-[11px] uppercase tracking-[0.2em] rounded-[24px] transition-all flex items-center justify-center gap-3 border border-slate-100 group-hover:border-[#0f172a] shadow-sm hover:shadow-lg active:scale-95"
+        className="w-full py-5 bg-slate-50 group-hover:bg-ink-600 group-hover:text-white text-slate-400 font-semibold text-[11px] capitalize rounded-xl transition-all flex items-center justify-center gap-3 border border-slate-100 group-hover:border-[#0f172a] shadow-sm hover:"
       >
         <Download size={18} />
         Export CSV

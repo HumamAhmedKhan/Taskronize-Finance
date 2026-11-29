@@ -188,30 +188,27 @@ const AIAdvisorView: React.FC = () => {
   const formatCurrency = (val: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val);
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500 pb-32">
+    <div className="space-y-5 duration-500 pb-8">
       <div className="flex justify-between items-center px-2 md:px-0">
-        <div>
-          <h1 className="text-3xl font-black text-gray-900 flex items-center gap-3"><Sparkles className="text-[#ff5a1f]" /> Advisor Panel</h1>
-          <p className="text-sm font-bold text-gray-400 uppercase tracking-widest mt-1">Directives-Based Wealth Strategy</p>
-        </div>
-        <button onClick={loadData} className="p-3 bg-gray-50 text-gray-400 rounded-2xl border border-gray-100 transition-all active:scale-95"><RefreshCw size={20} className={loading ? 'animate-spin' : ''} /></button>
+        <p className="text-sm text-gray-500">Savings goals and advice based on your recent figures.</p>
+        <button onClick={loadData} aria-label="Refresh" className="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50"><RefreshCw size={16} className={loading ? 'animate-spin' : ''} /></button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="bg-white rounded-[40px] border border-gray-100 p-8 shadow-sm flex flex-col h-[750px]">
-          <div className="flex items-center justify-between mb-8">
-            <h2 className="text-xl font-black text-gray-900 flex items-center gap-3"><PiggyBank className="text-[#ff5a1f]" /> Wealth Distribution</h2>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="bg-white rounded-xl border border-gray-200 p-4 flex flex-col h-[calc(100vh-190px)] min-h-[480px]">
+          <div className="flex items-center justify-between mb-5">
+            <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2"><PiggyBank size={18} className="text-gray-400" /> Savings plans</h2>
             <button 
               onClick={() => { setSelectedGoal({}); setShowGoalModal(true); }} 
-              className="px-5 py-2.5 bg-gray-900 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-black transition-all shadow-lg active:scale-95 flex items-center gap-2"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-ink-600 text-white text-sm font-medium hover:bg-ink-700"
             >
-              <Plus size={14} /> Create Plan
+              <Plus size={15} /> New plan
             </button>
           </div>
           
           <div className="flex-1 overflow-y-auto pr-2 space-y-4 scrollbar-hide">
             {goalsWithDynamicProgress.map(goal => (
-              <div key={goal.id} className="p-6 border border-gray-100 rounded-[32px] bg-gray-50/30 group relative overflow-hidden transition-all hover:border-gray-200">
+              <div key={goal.id} className="p-6 border border-gray-100 rounded-xl bg-gray-50/30 group relative overflow-hidden transition-all hover:border-gray-200">
                 <div className="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-all z-10 bg-white/80 backdrop-blur-sm p-1.5 rounded-xl shadow-sm border border-gray-100 transform translate-x-2 group-hover:translate-x-0">
                   <button onClick={(e) => { e.stopPropagation(); setSelectedGoal(goal); setShowGoalModal(true); }} className="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
                     <Edit2 size={14} />
@@ -225,72 +222,72 @@ const AIAdvisorView: React.FC = () => {
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center text-2xl shadow-sm border border-gray-50">{goal.icon || '💰'}</div>
                     <div>
-                      <h3 className="font-black text-gray-900">{goal.name}</h3>
-                      <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Target: {goal.target_date || 'Ongoing'}</p>
+                      <h3 className="font-semibold text-gray-900">{goal.name}</h3>
+                      <p className="text-xs text-gray-500">Target: {goal.target_date || 'Ongoing'}</p>
                     </div>
                   </div>
                 </div>
                 
                 <div className="h-3 bg-white rounded-full overflow-hidden border border-gray-100 mb-2">
                   <div 
-                    className={`h-full transition-all duration-1000 rounded-full ${goal.current_progress >= goal.target_amount ? 'bg-emerald-500' : 'bg-[#ff5a1f]'}`} 
+                    className={`h-full transition-all duration-1000 rounded-full ${goal.current_progress >= goal.target_amount ? 'bg-emerald-500' : 'bg-brand'}`} 
                     style={{ width: `${Math.min(100, (goal.current_progress / goal.target_amount) * 100)}%` }} 
                   />
                 </div>
-                <div className="flex justify-between text-[10px] font-black uppercase tracking-widest">
+                <div className="flex justify-between text-xs font-semibold capitalize">
                   <span className="text-gray-900">{formatCurrency(goal.current_progress)} Settled</span>
                   <span className="text-gray-400">{formatCurrency(goal.target_amount)} Goal</span>
                 </div>
               </div>
             ))}
             {goals.length === 0 && (
-              <div className="text-center py-20 text-gray-400">
-                <p className="text-xs font-bold">No wealth plans active.</p>
+              <div className="text-center py-12 text-gray-400">
+                <p className="text-xs font-semibold">No wealth plans active.</p>
               </div>
             )}
           </div>
         </div>
 
-        <div className="bg-white rounded-[40px] border border-gray-100 flex flex-col h-[750px] shadow-sm overflow-hidden">
-          <header className="p-8 border-b bg-gray-50/30">
-            <div className="flex items-center gap-4 mb-8">
-              <div className="w-12 h-12 bg-gray-900 text-white rounded-2xl flex items-center justify-center shadow-lg"><Bot size={24} /></div>
-              <div><h3 className="font-black text-gray-900">AI Strategist</h3><p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Directives Active</p></div>
+        <div className="bg-white rounded-xl border border-gray-200 flex flex-col h-[calc(100vh-190px)] min-h-[480px] overflow-hidden">
+          <header className="p-5 border-b bg-gray-50/30">
+            <div className="flex items-center gap-4 mb-5">
+              <div className="w-12 h-12 bg-ink-600 text-white rounded-2xl flex items-center justify-center shadow-lg"><Bot size={24} /></div>
+              <div><h3 className="font-semibold text-gray-900">AI Strategist</h3><p className="text-xs text-gray-500">Directives Active</p></div>
             </div>
             
             <div className="grid grid-cols-2 gap-4">
               <div className="p-5 bg-white border border-gray-100 rounded-3xl flex flex-col shadow-sm">
-                <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5 mb-1"><Landmark size={12} className="text-indigo-500" /> Net Liquidity</span>
-                <span className={`text-xl font-black tracking-tighter ${financialSummary.accountBalance >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>{formatCurrency(financialSummary.accountBalance)}</span>
+                <span className="text-xs text-gray-500 flex items-center gap-1.5 mb-1"><Landmark size={12} className="text-indigo-500" /> Net Liquidity</span>
+                <span className={`text-xl font-semibold tracking-tight ${financialSummary.accountBalance >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>{formatCurrency(financialSummary.accountBalance)}</span>
               </div>
               <div className="p-5 bg-white border border-gray-100 rounded-3xl flex flex-col shadow-sm">
-                <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5 mb-1"><AlertCircle size={12} className="text-amber-500" /> Monthly Surplus</span>
-                <span className="text-xl font-black tracking-tighter text-gray-900">{formatCurrency(financialSummary.monthlySurplus)}</span>
+                <span className="text-xs text-gray-500 flex items-center gap-1.5 mb-1"><AlertCircle size={12} className="text-amber-500" /> Monthly Surplus</span>
+                <span className="text-xl font-semibold tracking-tight text-gray-900">{formatCurrency(financialSummary.monthlySurplus)}</span>
               </div>
             </div>
           </header>
 
-          <div className="flex-1 overflow-y-auto p-8 space-y-6 scrollbar-hide">
+          <div className="flex-1 overflow-y-auto p-5 space-y-4 scrollbar-hide">
             {chatHistory.map((msg, i) => (
-              <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} animate-in slide-in-from-bottom-2`}>
-                <div className={`max-w-[85%] px-6 py-4 rounded-[28px] ${msg.role === 'user' ? 'bg-gray-900 text-white shadow-xl' : 'bg-gray-50 border text-gray-900 font-medium'}`}>{msg.content}</div>
+              <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}  `}>
+                <div className={`max-w-[85%] px-6 py-4 rounded-xl ${msg.role === 'user' ? 'bg-ink-600 text-white' : 'bg-gray-50 border text-gray-900 font-medium'}`}>{msg.content}</div>
               </div>
             ))}
-            {isTyping && <div className="flex justify-start"><div className="bg-gray-50 px-6 py-4 rounded-[28px] border border-gray-100 flex items-center gap-2"><Loader2 size={16} className="animate-spin text-indigo-500" /> <span className="text-xs font-black text-indigo-600 uppercase tracking-widest">Consulting Guardrails...</span></div></div>}
+            {isTyping && <div className="flex justify-start"><div className="bg-gray-50 px-6 py-4 rounded-xl border border-gray-100 flex items-center gap-2"><Loader2 size={16} className="animate-spin text-indigo-500" /> <span className="text-xs font-semibold text-indigo-600 capitalize">Consulting Guardrails...</span></div></div>}
             <div ref={messagesEndRef} />
           </div>
 
-          <div className="p-8 border-t bg-white">
-            <div className="flex gap-4 p-2 bg-gray-50 rounded-[32px] border border-gray-100 focus-within:ring-2 focus-within:ring-indigo-100 transition-all">
+          <div className="p-5 border-t bg-white">
+            <div className="flex gap-4 p-2 bg-gray-50 rounded-xl border border-gray-100 focus-within:ring-2 focus-within:ring-indigo-100 transition-all">
               <input 
                 type="text" 
                 value={userInput} 
                 onChange={e => setUserInput(e.target.value)} 
                 onKeyPress={e => e.key === 'Enter' && sendMessage()} 
                 placeholder="Ask about your financial status..." 
-                className="flex-1 px-6 bg-transparent outline-none text-sm font-bold placeholder:text-gray-300" 
+                className="flex-1 px-6 bg-transparent outline-none text-sm placeholder:text-gray-300 focus:border-ink-400 focus:ring-2 focus:ring-ink-100" 
               />
-              <button onClick={() => sendMessage()} disabled={!userInput.trim() || isTyping} className="w-12 h-12 bg-gray-900 text-white rounded-full flex items-center justify-center disabled:opacity-50 transition-all shadow-lg active:scale-95"><ArrowRight size={20} /></button>
+              <button onClick={() => sendMessage()} disabled={!userInput.trim() || isTyping} className="w-12 h-12 bg-ink-600 text-white rounded-full flex items-center justify-center disabled:opacity-50 transition-all shadow-lg active:scale-95"><ArrowRight size={20} /></button>
             </div>
           </div>
         </div>
@@ -310,24 +307,24 @@ const AIAdvisorView: React.FC = () => {
         }}
         maxWidth="max-w-md"
       >
-        <div className="space-y-6">
+        <div className="space-y-4">
           <div className="grid grid-cols-4 gap-4">
             <div className="col-span-1 space-y-2">
-              <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Icon</label>
-              <input type="text" value={selectedGoal.icon || ''} onChange={e => setSelectedGoal({...selectedGoal, icon: e.target.value})} placeholder="💰" className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl text-center text-xl" />
+              <label className="text-sm font-medium text-gray-700">Icon</label>
+              <input type="text" value={selectedGoal.icon || ''} onChange={e => setSelectedGoal({...selectedGoal, icon: e.target.value})} placeholder="💰" className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-center text-xl" />
             </div>
             <div className="col-span-3 space-y-2">
-              <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Goal Name</label>
-              <input type="text" value={selectedGoal.name || ''} onChange={e => setSelectedGoal({...selectedGoal, name: e.target.value})} placeholder="e.g. Rainy Day Fund" className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold" />
+              <label className="text-sm font-medium text-gray-700">Goal Name</label>
+              <input type="text" value={selectedGoal.name || ''} onChange={e => setSelectedGoal({...selectedGoal, name: e.target.value})} placeholder="e.g. Rainy Day Fund" className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm" />
             </div>
           </div>
           <div className="space-y-2">
-            <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Target Amount ($)</label>
-            <input type="number" value={selectedGoal.target_amount || ''} onChange={e => setSelectedGoal({...selectedGoal, target_amount: parseFloat(e.target.value)})} className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold" />
+            <label className="text-sm font-medium text-gray-700">Target Amount ($)</label>
+            <input type="number" value={selectedGoal.target_amount || ''} onChange={e => setSelectedGoal({...selectedGoal, target_amount: parseFloat(e.target.value)})} className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm" />
           </div>
           <div className="space-y-2">
-            <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Monthly Allocation Target ($)</label>
-            <input type="number" value={selectedGoal.monthly_allocation || ''} onChange={e => setSelectedGoal({...selectedGoal, monthly_allocation: parseFloat(e.target.value)})} className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold" placeholder="Auto-suggested monthly savings..." />
+            <label className="text-sm font-medium text-gray-700">Monthly Allocation Target ($)</label>
+            <input type="number" value={selectedGoal.monthly_allocation || ''} onChange={e => setSelectedGoal({...selectedGoal, monthly_allocation: parseFloat(e.target.value)})} className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm" placeholder="Auto-suggested monthly savings..." />
           </div>
         </div>
       </Modal>

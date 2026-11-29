@@ -99,10 +99,10 @@ const NotificationDropdown = React.forwardRef<
     >
       {/* Header */}
       <div className="px-4 py-3 border-b border-gray-100 flex-shrink-0 flex items-center justify-between">
-        <h2 className="font-bold text-gray-900 text-sm">Notifications</h2>
+        <h2 className="font-semibold text-gray-900 text-sm">Notifications</h2>
         <div className="flex items-center gap-3">
           {unreadCount > 0 && (
-            <span className="bg-blue-100 text-blue-700 text-xs font-bold rounded-full px-2 py-0.5">
+            <span className="bg-blue-100 text-blue-700 text-xs font-semibold rounded-full px-2 py-0.5">
               {unreadCount}
             </span>
           )}
@@ -127,7 +127,7 @@ const NotificationDropdown = React.forwardRef<
           <select
             value={notifAdminUserId || ''}
             onChange={(e) => onAdminUserChange(Number(e.target.value))}
-            className="mt-1 block w-full text-xs border border-gray-300 rounded px-2 py-1 bg-white text-gray-700"
+            className="mt-1 block w-full text-sm border border-gray-300 rounded px-2 py-1 bg-white text-gray-700"
           >
             {notifAllUsers.map(user => (
               <option key={user.id} value={user.id}>
@@ -151,7 +151,7 @@ const NotificationDropdown = React.forwardRef<
             {unread.length > 0 && (
               <div>
                 <div className="px-4 pt-3 pb-1">
-                  <p className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">
+                  <p className="text-xs text-gray-500">
                     New
                   </p>
                 </div>
@@ -163,7 +163,7 @@ const NotificationDropdown = React.forwardRef<
                   >
                     {/* Avatar */}
                     <div
-                      className={`flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold ${getAvatarColor(
+                      className={`flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-semibold ${getAvatarColor(
                         notif.actor_name
                       )}`}
                     >
@@ -181,11 +181,11 @@ const NotificationDropdown = React.forwardRef<
                         </p>
                       )}
                       <div className="flex items-center gap-1 mt-1">
-                        <span className="text-[10px] text-gray-400">
+                        <span className="text-xs text-gray-400">
                           {timeAgo(notif.created_at)}
                         </span>
                         <span
-                          className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded ml-2 ${getTypeBadgeClasses(
+                          className={`text-xs font-semibold capitalize px-1.5 py-0.5 rounded ml-2 ${getTypeBadgeClasses(
                             notif.type
                           )}`}
                         >
@@ -207,7 +207,7 @@ const NotificationDropdown = React.forwardRef<
             {read.length > 0 && (
               <div>
                 <div className="px-4 pt-3 pb-1">
-                  <p className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">
+                  <p className="text-xs text-gray-500">
                     Earlier
                   </p>
                 </div>
@@ -219,7 +219,7 @@ const NotificationDropdown = React.forwardRef<
                   >
                     {/* Avatar */}
                     <div
-                      className={`flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold ${getAvatarColor(
+                      className={`flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-semibold ${getAvatarColor(
                         notif.actor_name
                       )}`}
                     >
@@ -237,11 +237,11 @@ const NotificationDropdown = React.forwardRef<
                         </p>
                       )}
                       <div className="flex items-center gap-1 mt-1">
-                        <span className="text-[10px] text-gray-400">
+                        <span className="text-xs text-gray-400">
                           {timeAgo(notif.created_at)}
                         </span>
                         <span
-                          className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded ml-2 ${getTypeBadgeClasses(
+                          className={`text-xs font-semibold capitalize px-1.5 py-0.5 rounded ml-2 ${getTypeBadgeClasses(
                             notif.type
                           )}`}
                         >

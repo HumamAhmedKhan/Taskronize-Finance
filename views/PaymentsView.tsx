@@ -5,6 +5,7 @@ import { TeamMember, Project, ProjectAllocation, Revenue, IncomeStream, Producti
 import { calculateRevenueDetails, extractPaidIds, getConnectsMonthly } from '../utils/calculations';
 import SearchableSelect from '../components/SearchableSelect';
 import Modal from '../components/Modal';
+import { btn, Panel, Stat, StatStrip } from '../components/ui';
 import SettlementDetailModal from '../components/SettlementDetailModal';
 import { jsPDF } from 'jspdf';
 import 'jspdf-autotable';
@@ -838,7 +839,7 @@ const PaymentsView: React.FC<PaymentsViewProps> = ({ globalStart, globalEnd, cur
   const teamPoolCount = combinedAuditPool.filter(st => st.type === 'team').length;
 
   return (
-    <div className="space-y-12 pb-32 animate-in fade-in">
+    <div className="space-y-4 pb-8">
       {/* ===== Mobile layout ===== */}
       <div className="md:hidden space-y-3 -mt-1">
         <div role="tablist" className="grid grid-cols-2 gap-1 p-1 bg-gray-100 rounded-xl">
@@ -874,7 +875,7 @@ const PaymentsView: React.FC<PaymentsViewProps> = ({ globalStart, globalEnd, cur
               </button>
             </div>
 
-            <p className="text-xs font-medium uppercase tracking-wider text-gray-500 pt-1">{teamPoolCount} {teamPoolCount === 1 ? 'person' : 'people'} to pay</p>
+            <p className="text-xs font-medium capitalize text-gray-500 pt-1">{teamPoolCount} {teamPoolCount === 1 ? 'person' : 'people'} to pay</p>
 
             <ul className="space-y-2.5">
               {combinedAuditPool.map((status: any, idx) => {
@@ -921,7 +922,7 @@ const PaymentsView: React.FC<PaymentsViewProps> = ({ globalStart, globalEnd, cur
                           </>
                         )}
                         <div className="flex justify-between pt-2 border-t border-dashed border-gray-200 text-sm"><span className="font-semibold text-gray-900">{isGoal ? 'Pending allocation' : 'Net amount due'}</span><span className="font-semibold text-gray-900">{formatCurrency(status.totalOwed)}</span></div>
-                        <button onClick={() => openReview(status)} className={`w-full h-11 mt-1 rounded-xl text-sm font-medium text-white ${isGoal ? 'bg-indigo-600' : 'bg-gray-900'}`}>
+                        <button onClick={() => openReview(status)} className={`w-full h-11 mt-1 rounded-xl text-sm font-medium text-white bg-ink-600`}>
                           {isGoal ? 'Settle savings' : 'Review & pay'}
                         </button>
                       </div>
@@ -968,117 +969,91 @@ const PaymentsView: React.FC<PaymentsViewProps> = ({ globalStart, globalEnd, cur
         )}
       </div>
 
-      {/* ===== Desktop layout (unchanged; each block hidden on phones, pop-ups stay shared) ===== */}
-      {/* Summary Card */}
-      <div className="hidden md:grid md:!mt-0 grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">
-            Total Outstanding
-          </p>
-          <p className="text-3xl font-black text-gray-900 mb-4">
-            {formatCurrency(paymentsSummary.partnersOwed + paymentsSummary.teamOwed)}
-          </p>
-          <div className="space-y-2">
-            <div className="flex justify-between text-sm">
-              <span className="text-gray-500">Partners</span>
-              <span className="font-bold text-gray-700">{formatCurrency(paymentsSummary.partnersOwed)}</span>
-            </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-gray-500">Team production</span>
-              <span className="font-bold text-gray-700">{formatCurrency(paymentsSummary.teamOwed)}</span>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">
-            Total Settled This Period
-          </p>
-          <p className="text-3xl font-black text-emerald-600 mb-4">
-            {formatCurrency(paymentsSummary.partnersSettled + paymentsSummary.teamSettled)}
-          </p>
-          <div className="space-y-2">
-            <div className="flex justify-between text-sm">
-              <span className="text-gray-500">Partners</span>
-              <span className="font-bold text-emerald-600">{formatCurrency(paymentsSummary.partnersSettled)}</span>
-            </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-gray-500">Team production</span>
-              <span className="font-bold text-emerald-600">{formatCurrency(paymentsSummary.teamSettled)}</span>
-            </div>
-          </div>
-        </div>
+      {/* ===== Desktop layout (each block hidden on phones, pop-ups stay shared) ===== */}
+      <div className="hidden md:block md:!mt-0">
+        <StatStrip cols={4}>
+          <Stat label="Outstanding" value={formatCurrency(paymentsSummary.partnersOwed + paymentsSummary.teamOwed)} sub="Owed to partners and team" />
+          <Stat label="Owed to partners" value={formatCurrency(paymentsSummary.partnersOwed)} />
+          <Stat label="Owed to team production" value={formatCurrency(paymentsSummary.teamOwed)} />
+          <Stat
+            label="Settled this period"
+            value={formatCurrency(paymentsSummary.partnersSettled + paymentsSummary.teamSettled)}
+            tone="good"
+            sub={`Partners ${formatCurrency(paymentsSummary.partnersSettled)} · Team ${formatCurrency(paymentsSummary.teamSettled)}`}
+          />
+        </StatStrip>
       </div>
 
-      <div className="hidden md:flex justify-between items-center">
-        <div>
-          <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight">Authorization Panel</h2>
-          <p className="text-gray-500 font-medium text-sm">Verify audits and release funds for team payables and wealth goals.</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => {
-              setOtherFormData({ date: new Date().toISOString().split('T')[0], category: 'deduction', amount: 0, description: '', recipient_id: undefined, recipient_type: 'team' });
-              setShowOtherModal(true);
-            }}
-            className="flex items-center gap-2 bg-rose-600 text-white px-6 py-2.5 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg active:scale-95 transition-all"
-          >
-            <Minus size={16} /> Log Deduction
-          </button>
-          <button
-            onClick={() => {
-              setOtherFormData({ date: new Date().toISOString().split('T')[0], category: 'bonus', amount: 0, description: '', recipient_id: undefined, recipient_type: 'team' });
-              setShowOtherModal(true);
-            }}
-            className="flex items-center gap-2 bg-gray-900 text-white px-6 py-2.5 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg active:scale-95 transition-all"
-          >
-            <Plus size={16} /> Log Adjustment
-          </button>
-        </div>
-      </div>
-
-      <div className="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {combinedAuditPool.map((status, idx) => (
-          <div key={idx} className={`bg-white rounded-[32px] border ${status.type === 'goal' ? 'border-indigo-100' : 'border-gray-100'} p-6 shadow-sm hover:shadow-lg transition-all group relative overflow-hidden`}>
-            {status.type === 'goal' && (
-              <div className="absolute top-4 right-4 text-indigo-100 rotate-12 group-hover:rotate-0 transition-transform">
-                <Target size={40} strokeWidth={1.5} />
-              </div>
-            )}
-            <div className="flex items-center gap-4 mb-6">
-              <div className={`w-12 h-12 ${status.type === 'goal' ? 'bg-indigo-600 text-white' : 'bg-gray-900 text-white'} rounded-2xl flex items-center justify-center font-black text-lg`}>
-                {status.type === 'goal' ? <PiggyBank size={24} /> : status.member.name.charAt(0)}
-              </div>
-              <div>
-                <h4 className="font-extrabold text-gray-900">{status.type === 'goal' ? status.goal.name : status.member.name}</h4>
-                <p className="text-[10px] text-gray-400 font-black uppercase tracking-widest">{status.type === 'goal' ? 'Savings Target' : status.member.role}</p>
-              </div>
-            </div>
-            <div className={`rounded-2xl p-5 mb-6 flex flex-col items-center border ${status.type === 'goal' ? 'bg-indigo-50 border-indigo-100' : 'bg-gray-50 border-gray-100'}`}>
-              <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">
-                Pending {status.type === 'goal' ? 'Allocation' : 'Balance'}
-              </span>
-              <span className={`text-3xl font-black tracking-tighter ${status.type === 'goal' ? 'text-indigo-600' : 'text-gray-900'}`}>{formatCurrency(status.totalOwed)}</span>
-            </div>
-            <button 
-              onClick={() => { 
-                if (status.type === 'team') {
-                  setSelectedMember(status.member); 
-                  setSelectedRevenueKeys(status.unpaidCommissions.map((c: any) => c.key)); 
-                  setSelectedOtherIds(status.unpaidOthers.map((o: any) => o.id)); 
-                  setSelectedAllocIds(status.unpaidAllocs.map((a: any) => a.id));
-                  setShowSettlementModal(true); 
-                } else {
-                  setSelectedGoal(status.goal);
-                  setPaymentMeta({ ...paymentMeta, amount: status.totalOwed });
-                  setShowGoalModal(true);
-                }
-              }} 
-              className={`w-full py-3.5 ${status.type === 'goal' ? 'bg-indigo-600' : 'bg-gray-900'} text-white rounded-xl font-black text-[10px] uppercase tracking-widest hover:opacity-90 transition-all flex items-center justify-center gap-2 shadow-sm`}
+      <div className="hidden md:block">
+        <Panel toolbar={<>
+          <h2 className="text-sm font-semibold text-gray-900 px-1">Pending payouts</h2>
+          <span className="text-sm text-gray-500">{combinedAuditPool.length} {combinedAuditPool.length === 1 ? 'person or goal' : 'people and goals'}</span>
+          <div className="ml-auto flex items-center gap-2">
+            <button
+              onClick={() => {
+                setOtherFormData({ date: new Date().toISOString().split('T')[0], category: 'deduction', amount: 0, description: '', recipient_id: undefined, recipient_type: 'team' });
+                setShowOtherModal(true);
+              }}
+              className={btn.danger}
             >
-              <ArrowUpCircle size={16} /> Review & {status.type === 'goal' ? 'Settle Savings' : 'Pay Member'}
+              <Minus size={15} /> Log deduction
+            </button>
+            <button
+              onClick={() => {
+                setOtherFormData({ date: new Date().toISOString().split('T')[0], category: 'bonus', amount: 0, description: '', recipient_id: undefined, recipient_type: 'team' });
+                setShowOtherModal(true);
+              }}
+              className={btn.secondary}
+            >
+              <Plus size={15} /> Log adjustment
             </button>
           </div>
-        ))}
+        </>}>
+          {combinedAuditPool.length === 0 ? (
+            <p className="px-4 py-10 text-center text-sm text-gray-500">Nothing is owed right now.</p>
+          ) : (
+            <ul className="divide-y divide-gray-100">
+              {combinedAuditPool.map((status, idx) => {
+                const isGoal = status.type === 'goal';
+                const name = isGoal ? status.goal.name : status.member.name;
+                return (
+                  <li key={idx} className="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50">
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold shrink-0 ${isGoal ? 'bg-ink-50 text-ink-700' : 'bg-gray-100 text-gray-700'}`}>
+                      {isGoal ? <PiggyBank size={16} /> : name.charAt(0)}
+                    </div>
+                    <div className="min-w-0 w-56">
+                      <p className="text-sm font-medium text-gray-900 truncate">{name}</p>
+                      <p className="text-xs text-gray-500">{isGoal ? 'Savings goal' : status.member.role}</p>
+                    </div>
+                    <div className="flex-1" />
+                    <div className="text-right mr-3">
+                      <p className="text-xs text-gray-500">{isGoal ? 'To allocate' : 'Owed'}</p>
+                      <p className={`text-base font-semibold ${status.totalOwed > 0 ? 'text-gray-900' : 'text-gray-400'}`}>{formatCurrency(status.totalOwed)}</p>
+                    </div>
+                    <button
+                      onClick={() => {
+                        if (status.type === 'team') {
+                          setSelectedMember(status.member);
+                          setSelectedRevenueKeys(status.unpaidCommissions.map((c: any) => c.key));
+                          setSelectedOtherIds(status.unpaidOthers.map((o: any) => o.id));
+                          setSelectedAllocIds(status.unpaidAllocs.map((a: any) => a.id));
+                          setShowSettlementModal(true);
+                        } else {
+                          setSelectedGoal(status.goal);
+                          setPaymentMeta({ ...paymentMeta, amount: status.totalOwed });
+                          setShowGoalModal(true);
+                        }
+                      }}
+                      className={`${status.totalOwed > 0 ? btn.primary : btn.secondary} w-32`}
+                    >
+                      {isGoal ? 'Review & save' : 'Review & pay'}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Panel>
       </div>
 
       {showSettlementModal && selectedMember && (
@@ -1091,10 +1066,10 @@ const PaymentsView: React.FC<PaymentsViewProps> = ({ globalStart, globalEnd, cur
           maxWidth="max-w-2xl"
         >
           {/* ... (Existing Modal Content Remains Same) ... */}
-          <div className="space-y-6">
+          <div className="space-y-4">
             {(combinedAuditPool.find(p => p.type === 'team' && p.member.id === selectedMember.id) as any)?.unpaidCommissions.length > 0 && (
               <div className="space-y-3">
-                <h5 className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-1">Unpaid Revenue Shares</h5>
+                <h5 className="text-xs text-gray-500 px-1">Unpaid Revenue Shares</h5>
                 <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1 scrollbar-hide">
                   {(combinedAuditPool.find(p => p.type === 'team' && p.member.id === selectedMember.id) as any)?.unpaidCommissions.map((c: any) => (
                     <label key={c.key} className={`block px-4 py-3 rounded-xl border transition-all cursor-pointer ${selectedRevenueKeys.includes(c.key) ? 'bg-indigo-50/50 border-indigo-100 shadow-sm' : 'bg-gray-50 border-transparent hover:border-gray-200'}`}>
@@ -1107,30 +1082,30 @@ const PaymentsView: React.FC<PaymentsViewProps> = ({ globalStart, globalEnd, cur
                         <div className="flex-1 min-w-0">
                           <div className="flex justify-between items-start mb-1">
                             {c.linkedProjects && c.linkedProjects.length > 0 ? (
-                              <span className="text-sm font-black text-indigo-600 flex items-center gap-1.5">
+                              <span className="text-sm font-semibold text-indigo-600 flex items-center gap-1.5">
                                 <Briefcase size={14} className="text-indigo-500" />
                                 {c.linkedProjects.map((p: Project) => p.project_name).join(', ')}
                               </span>
                             ) : (
-                              <span className="text-xs font-bold text-gray-400 flex items-center gap-1.5 italic">
+                              <span className="text-xs font-semibold text-gray-400 flex items-center gap-1.5 italic">
                                 <AlertCircle size={12} />
                                 No Linked Project
                               </span>
                             )}
-                            <span className="text-sm font-black text-indigo-600">{formatCurrency(c.grossShareValue)}</span>
+                            <span className="text-sm font-semibold text-indigo-600">{formatCurrency(c.grossShareValue)}</span>
                           </div>
                           
                           <div className="flex justify-between items-center text-xs">
-                            <span className="font-bold text-gray-900">{c.client}</span>
+                            <span className="font-semibold text-gray-900">{c.client}</span>
                             <span className="font-medium text-gray-500">Gross: {formatCurrency(c.totalSale || 0)}</span>
                           </div>
                           
                           <div className="flex justify-between items-center mt-1">
-                            <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wide">{c.stream} • {c.date}</span>
+                            <span className="text-xs text-gray-400 font-semibold capitalize">{c.stream} • {c.date}</span>
                           </div>
 
                           {c.description && (
-                            <p className="text-[10px] text-gray-400 mt-1 line-clamp-1 border-t border-dashed border-gray-200 pt-1">{c.description}</p>
+                            <p className="text-xs text-gray-400 mt-1 line-clamp-1 border-t border-dashed border-gray-200 pt-1">{c.description}</p>
                           )}
                         </div>
                       </div>
@@ -1143,7 +1118,7 @@ const PaymentsView: React.FC<PaymentsViewProps> = ({ globalStart, globalEnd, cur
             {/* ... Other sections (Allocs/Others/Summary) remain same ... */}
             {(combinedAuditPool.find(p => p.type === 'team' && p.member.id === selectedMember.id) as any)?.unpaidAllocs.length > 0 && (
               <div className="space-y-3">
-                <h5 className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-1">Unpaid Project Allocations</h5>
+                <h5 className="text-xs text-gray-500 px-1">Unpaid Project Allocations</h5>
                 <div className="space-y-1.5 max-h-[160px] overflow-y-auto pr-1 scrollbar-hide">
                   {(combinedAuditPool.find(p => p.type === 'team' && p.member.id === selectedMember.id) as any)?.unpaidAllocs.map((a: any) => (
                     <div key={a.id} className={`flex items-center justify-between px-4 py-3 rounded-xl border transition-all ${selectedAllocIds.includes(a.id) ? 'bg-indigo-50/50 border-indigo-100 shadow-sm' : 'bg-gray-50 border-transparent hover:border-gray-200'}`}>
@@ -1153,12 +1128,12 @@ const PaymentsView: React.FC<PaymentsViewProps> = ({ globalStart, globalEnd, cur
                           else setSelectedAllocIds([...selectedAllocIds, a.id]);
                         }} className="w-4 h-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />
                         <div>
-                          <span className="text-xs font-bold text-gray-900 block">{a.description}</span>
-                          <span className="text-[9px] text-gray-400 font-bold uppercase">{a.date} • {a.category}</span>
+                          <span className="text-xs font-semibold text-gray-900 block">{a.description}</span>
+                          <span className="text-xs text-gray-400 font-semibold capitalize">{a.date} • {a.category}</span>
                         </div>
                       </label>
                       <div className="flex items-center gap-4">
-                        <span className="text-xs font-black text-gray-900">{formatCurrency(a.amount)}</span>
+                        <span className="text-xs font-semibold text-gray-900">{formatCurrency(a.amount)}</span>
                       </div>
                     </div>
                   ))}
@@ -1174,7 +1149,7 @@ const PaymentsView: React.FC<PaymentsViewProps> = ({ globalStart, globalEnd, cur
                 <>
                   {additions.length > 0 && (
                     <div className="space-y-3">
-                      <h5 className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-1">Other Outstanding (Bonus/Adv)</h5>
+                      <h5 className="text-xs text-gray-500 px-1">Other Outstanding (Bonus/Adv)</h5>
                       <div className="space-y-1.5 max-h-[160px] overflow-y-auto pr-1 scrollbar-hide">
                         {additions.map((o: any) => (
                           <div key={o.id} className={`flex items-center justify-between px-4 py-3 rounded-xl border transition-all ${selectedOtherIds.includes(o.id) ? 'bg-indigo-50/50 border-indigo-100 shadow-sm' : 'bg-gray-50 border-transparent hover:border-gray-200'}`}>
@@ -1184,12 +1159,12 @@ const PaymentsView: React.FC<PaymentsViewProps> = ({ globalStart, globalEnd, cur
                                 else setSelectedOtherIds([...selectedOtherIds, o.id]);
                               }} className="w-4 h-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />
                               <div>
-                                <span className="text-xs font-bold text-gray-900 block">{o.description}</span>
-                                <span className="text-[9px] text-gray-400 font-bold uppercase">{o.date} • {o.category}</span>
+                                <span className="text-xs font-semibold text-gray-900 block">{o.description}</span>
+                                <span className="text-xs text-gray-400 font-semibold capitalize">{o.date} • {o.category}</span>
                               </div>
                             </label>
                             <div className="flex items-center gap-4">
-                              <span className="text-xs font-black text-gray-900">{formatCurrency(o.amount)}</span>
+                              <span className="text-xs font-semibold text-gray-900">{formatCurrency(o.amount)}</span>
                               <button onClick={() => handleDeleteOther(o.id)} className="p-1 text-rose-300 hover:text-rose-500 transition-colors"><Trash2 size={14} /></button>
                             </div>
                           </div>
@@ -1199,7 +1174,7 @@ const PaymentsView: React.FC<PaymentsViewProps> = ({ globalStart, globalEnd, cur
                   )}
                   {deductions.length > 0 && (
                     <div className="space-y-3">
-                      <h5 className="text-[10px] font-black text-rose-400 uppercase tracking-widest px-1">Pending Deductions</h5>
+                      <h5 className="text-xs font-semibold text-rose-400 capitalize px-1">Pending Deductions</h5>
                       <div className="space-y-1.5 max-h-[160px] overflow-y-auto pr-1 scrollbar-hide">
                         {deductions.map((o: any) => (
                           <div key={o.id} className={`flex items-center justify-between px-4 py-3 rounded-xl border transition-all ${selectedOtherIds.includes(o.id) ? 'bg-rose-50 border-rose-200 shadow-sm' : 'bg-rose-50/40 border-rose-100 hover:border-rose-200'}`}>
@@ -1209,12 +1184,12 @@ const PaymentsView: React.FC<PaymentsViewProps> = ({ globalStart, globalEnd, cur
                                 else setSelectedOtherIds([...selectedOtherIds, o.id]);
                               }} className="w-4 h-4 rounded border-rose-300 text-rose-600 focus:ring-rose-500" />
                               <div>
-                                <span className="text-xs font-bold text-rose-800 block">{o.description}</span>
-                                <span className="text-[9px] text-rose-400 font-bold uppercase">{o.date} • Deduction</span>
+                                <span className="text-xs font-semibold text-rose-800 block">{o.description}</span>
+                                <span className="text-xs text-rose-400 font-semibold capitalize">{o.date} • Deduction</span>
                               </div>
                             </label>
                             <div className="flex items-center gap-4">
-                              <span className="text-xs font-black text-rose-600">-{formatCurrency(o.amount)}</span>
+                              <span className="text-xs font-semibold text-rose-600">-{formatCurrency(o.amount)}</span>
                               <button onClick={() => handleDeleteOther(o.id)} className="p-1 text-rose-300 hover:text-rose-500 transition-colors"><Trash2 size={14} /></button>
                             </div>
                           </div>
@@ -1226,35 +1201,35 @@ const PaymentsView: React.FC<PaymentsViewProps> = ({ globalStart, globalEnd, cur
               );
             })()}
 
-            <div className="bg-slate-50 rounded-[32px] p-8 border border-gray-100 space-y-4">
+            <div className="bg-slate-50 rounded-xl p-5 border border-gray-100 space-y-4">
               <div className="space-y-2 text-sm">
-                <div className="flex justify-between items-center text-gray-500"><span>Gross Commissions:</span><span className="text-gray-900 font-bold">{formatCurrency(auditCalculation.revShareGross)}</span></div>
-                <div className="flex justify-between items-center text-gray-500"><span>Allocations & Extras:</span><span className="text-gray-900 font-bold">{formatCurrency(auditCalculation.otherAdditions)}</span></div>
+                <div className="flex justify-between items-center text-gray-500"><span>Gross Commissions:</span><span className="text-gray-900 font-semibold">{formatCurrency(auditCalculation.revShareGross)}</span></div>
+                <div className="flex justify-between items-center text-gray-500"><span>Allocations & Extras:</span><span className="text-gray-900 font-semibold">{formatCurrency(auditCalculation.otherAdditions)}</span></div>
                 
                 {auditCalculation.deductionItems.length > 0 && (
                   <div className="pt-2 space-y-1">
-                    <p className="text-[10px] font-black text-rose-400 uppercase tracking-widest">Deducted Overheads</p>
+                    <p className="text-xs font-semibold text-rose-400 capitalize">Deducted Overheads</p>
                     {auditCalculation.deductionItems.map((item, i) => (
                       <div key={i} className="flex justify-between items-center text-rose-500 font-medium italic text-xs">
                         <span>• {item.label} ({item.type})</span>
-                        <span className="font-bold">-{formatCurrency(item.amount)}</span>
+                        <span className="font-semibold">-{formatCurrency(item.amount)}</span>
                       </div>
                     ))}
                   </div>
                 )}
                 {auditCalculation.manualDeductions > 0 && (
                   <div className="pt-2 space-y-1">
-                    <p className="text-[10px] font-black text-rose-400 uppercase tracking-widest">Manual Deductions</p>
+                    <p className="text-xs font-semibold text-rose-400 capitalize">Manual Deductions</p>
                     <div className="flex justify-between items-center text-rose-500 font-medium italic text-xs">
                       <span>• Selected deduction items</span>
-                      <span className="font-bold">-{formatCurrency(auditCalculation.manualDeductions)}</span>
+                      <span className="font-semibold">-{formatCurrency(auditCalculation.manualDeductions)}</span>
                     </div>
                   </div>
                 )}
               </div>
               <div className="pt-6 border-t border-dashed border-gray-300 flex justify-between items-center">
-                <span className="text-xl font-black text-indigo-900">Total Settlement:</span>
-                <span className="text-3xl font-black text-indigo-600 tracking-tighter">{formatCurrency(auditCalculation.payable)}</span>
+                <span className="text-xl font-semibold text-indigo-900">Total Settlement:</span>
+                <span className="text-2xl font-semibold text-indigo-600 tracking-tight">{formatCurrency(auditCalculation.payable)}</span>
               </div>
             </div>
           </div>
@@ -1286,14 +1261,14 @@ const PaymentsView: React.FC<PaymentsViewProps> = ({ globalStart, globalEnd, cur
           onSave={handleSaveOther}
           saveLabel="Save"
         >
-          <div className="space-y-6">
+          <div className="space-y-4">
             {otherFormData.category === 'deduction' && (
-              <div className="px-4 py-3 bg-rose-50 border border-rose-100 rounded-xl text-xs font-bold text-rose-600">
+              <div className="px-4 py-3 bg-rose-50 border border-rose-100 rounded-xl text-xs font-semibold text-rose-600">
                 This amount will be subtracted from the member's next settlement total.
               </div>
             )}
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-1">Recipient</label>
+              <label className="text-sm font-medium text-gray-700 px-1">Recipient</label>
               <SearchableSelect
                 options={teamMembers.map(m => ({ value: m.id, label: `${m.name} (${m.role})` }))}
                 value={otherFormData.recipient_id}
@@ -1302,21 +1277,21 @@ const PaymentsView: React.FC<PaymentsViewProps> = ({ globalStart, globalEnd, cur
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-1">Amount ($)</label>
-                <input type="number" step="0.01" value={otherFormData.amount} onChange={e => setOtherFormData({...otherFormData, amount: parseFloat(e.target.value)})} className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl text-sm font-black outline-none" placeholder="0.00" />
+                <label className="text-sm font-medium text-gray-700 px-1">Amount ($)</label>
+                <input type="number" step="0.01" value={otherFormData.amount} onChange={e => setOtherFormData({...otherFormData, amount: parseFloat(e.target.value)})} className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm outline-none focus:border-ink-400 focus:ring-2 focus:ring-ink-100" placeholder="0.00" />
               </div>
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-1">Date</label>
-                <input type="date" value={otherFormData.date} onChange={e => setOtherFormData({...otherFormData, date: e.target.value})} className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl text-sm font-bold outline-none" />
+                <label className="text-sm font-medium text-gray-700 px-1">Date</label>
+                <input type="date" value={otherFormData.date} onChange={e => setOtherFormData({...otherFormData, date: e.target.value})} className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm outline-none focus:border-ink-400 focus:ring-2 focus:ring-ink-100" />
               </div>
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-1">Description</label>
-              <input type="text" value={otherFormData.description} onChange={e => setOtherFormData({...otherFormData, description: e.target.value})} className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl text-sm font-bold outline-none" placeholder={otherFormData.category === 'deduction' ? 'e.g., Tax deduction, Connects fee...' : 'e.g., Performance Bonus, Advance...'} />
+              <label className="text-sm font-medium text-gray-700 px-1">Description</label>
+              <input type="text" value={otherFormData.description} onChange={e => setOtherFormData({...otherFormData, description: e.target.value})} className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm outline-none focus:border-ink-400 focus:ring-2 focus:ring-ink-100" placeholder={otherFormData.category === 'deduction' ? 'e.g., Tax deduction, Connects fee...' : 'e.g., Performance Bonus, Advance...'} />
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-1">Category</label>
-              <select value={otherFormData.category} onChange={e => setOtherFormData({...otherFormData, category: e.target.value as any})} className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl text-sm font-bold outline-none bg-white">
+              <label className="text-sm font-medium text-gray-700 px-1">Category</label>
+              <select value={otherFormData.category} onChange={e => setOtherFormData({...otherFormData, category: e.target.value as any})} className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm outline-none bg-white focus:border-ink-400 focus:ring-2 focus:ring-ink-100">
                 <option value="bonus">Bonus</option>
                 <option value="advance">Advance</option>
                 <option value="refund">Refund</option>
@@ -1330,32 +1305,30 @@ const PaymentsView: React.FC<PaymentsViewProps> = ({ globalStart, globalEnd, cur
 
       {showGoalModal && selectedGoal && (
         <Modal title="Goal Allocation Settlement" isOpen={showGoalModal} onClose={() => setShowGoalModal(false)} onSave={handleSaveGoalSettlement} saveLabel="Settle Savings" maxWidth="max-w-md">
-          <div className="space-y-6">
-            <div className="p-6 bg-indigo-50 border border-indigo-100 rounded-[28px] flex flex-col items-center text-center">
+          <div className="space-y-4">
+            <div className="p-6 bg-indigo-50 border border-indigo-100 rounded-xl flex flex-col items-center text-center">
               <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center text-indigo-600 shadow-sm mb-4"><Target size={32} /></div>
-              <h4 className="text-lg font-black text-gray-900">{selectedGoal.name}</h4>
-              <p className="text-xs text-gray-500 font-medium mt-1 uppercase tracking-widest">Settle Monthly Allocation</p>
+              <h4 className="text-lg font-semibold text-gray-900">{selectedGoal.name}</h4>
+              <p className="text-xs text-gray-500 font-medium mt-1 capitalize">Settle Monthly Allocation</p>
             </div>
             
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-1">Settlement Amount ($)</label>
+              <label className="text-sm font-medium text-gray-700 px-1">Settlement Amount ($)</label>
               <input 
                 type="number" 
                 value={paymentMeta.amount} 
                 onChange={e => setPaymentMeta({...paymentMeta, amount: parseFloat(e.target.value)})}
-                className="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-2xl font-black text-indigo-600 outline-none focus:ring-2 focus:ring-indigo-100" 
+                className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-2xl text-indigo-600 outline-none focus:ring-2 focus:ring-indigo-100" 
               />
             </div>
           </div>
         </Modal>
       )}
 
-      <div className="hidden md:block bg-white border border-gray-100 rounded-[32px] shadow-sm overflow-hidden">
-        <header className="px-8 py-5 border-b border-gray-50 flex items-center justify-between bg-gray-50/20">
-          <div className="flex items-center gap-3">
-            <History size={18} className="text-gray-400" />
-            <h3 className="font-black text-base text-gray-900 uppercase tracking-widest">Disbursement Logs</h3>
-          </div>
+      <div className="hidden md:block bg-white border border-gray-200 rounded-xl overflow-hidden">
+        <header className="px-4 py-3 border-b border-gray-200 flex items-center gap-2">
+          <History size={16} className="text-gray-400" />
+          <h3 className="text-sm font-semibold text-gray-900">Payment history</h3>
         </header>
         <div className="overflow-x-auto">
           <Sorted
@@ -1363,25 +1336,26 @@ const PaymentsView: React.FC<PaymentsViewProps> = ({ globalStart, globalEnd, cur
             by={{ date: p => p.date, recipient: p => p.recipient_name, type: p => p.payment_type, amount: p => Number(p.total_amount) }}
           >{({ rows: sortedPayments, th }) => (
           <table className="w-full text-left border-collapse">
-            <thead className="bg-gray-50/50 text-gray-400 text-[9px] font-black uppercase tracking-widest border-b border-gray-100">
-              <tr>{th('date', 'Date', 'px-8 py-4')}{th('recipient', 'Recipient', 'px-8 py-4')}{th('type', 'Type', 'px-8 py-4')}{th('amount', 'Settled Amount', 'px-8 py-4 text-right', 'right')}<th className="px-8 py-4 text-center">Actions</th></tr>
+            <thead className="bg-gray-50 text-gray-500 text-xs font-medium border-b border-gray-200">
+              <tr>{th('date', 'Date', 'px-3 py-2.5')}{th('recipient', 'Recipient', 'px-3 py-2.5')}{th('type', 'Type', 'px-3 py-2.5')}{th('amount', 'Amount', 'px-3 py-2.5 text-right', 'right')}<th className="px-3 py-2.5 text-center">Actions</th></tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
               {sortedPayments.map(p => (
                 <tr key={p.id} className="hover:bg-gray-50/30 transition-all group">
-                  <td className="px-8 py-5 text-[11px] font-bold text-gray-400">{p.date}</td>
-                  <td className="px-8 py-5 font-black text-gray-900 text-xs">{p.recipient_name}</td>
-                  <td className="px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-widest">{p.payment_type}</td>
-                  <td className="px-8 py-5 text-right font-black text-indigo-600 text-sm">{formatCurrency(p.total_amount)}</td>
-                  <td className="px-8 py-5 text-center">
-                    <div className="flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-all">
+                  <td className="px-3 py-2.5 text-sm text-gray-500 whitespace-nowrap">{p.date}</td>
+                  <td className="px-3 py-2.5 font-medium text-gray-900 text-sm">{p.recipient_name}</td>
+                  <td className="px-3 py-2.5 text-sm text-gray-600 capitalize">{p.payment_type}</td>
+                  <td className="px-3 py-2.5 text-right font-medium text-gray-900 text-sm">{formatCurrency(p.total_amount)}</td>
+                  <td className="px-3 py-2.5 text-center">
+                    <div className="flex items-center justify-center gap-0.5">
                       <button 
                         onClick={() => { setViewingPayment(p); setShowReportModal(true); }}
-                        className="p-2 text-indigo-300 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all"
+                        aria-label="View statement"
+                        className={btn.icon}
                       >
-                        <Eye size={16} />
+                        <Eye size={15} />
                       </button>
-                      <button onClick={() => handleDeletePayment(p.id)} className="p-2 text-rose-300 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-all"><Trash2 size={16} /></button>
+                      <button onClick={() => handleDeletePayment(p.id)} aria-label="Delete" className={btn.iconDanger}><Trash2 size={15} /></button>
                     </div>
                   </td>
                 </tr>

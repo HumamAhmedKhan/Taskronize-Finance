@@ -341,7 +341,7 @@ const AutomationsView: React.FC = () => {
           <select
             value={cond.field}
             onChange={e => updateCondition(tIdx, cIdx, 'field', e.target.value)}
-            className="px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white text-xs font-medium outline-none"
+            className="px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white text-sm font-medium outline-none focus:border-ink-400 focus:ring-2 focus:ring-ink-100"
           >
             <option value="status_from">From status</option>
             <option value="status_to">To status</option>
@@ -349,7 +349,7 @@ const AutomationsView: React.FC = () => {
           <select
             value={cond.value}
             onChange={e => updateCondition(tIdx, cIdx, 'value', e.target.value)}
-            className="px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white text-xs font-medium outline-none"
+            className="px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white text-sm font-medium outline-none focus:border-ink-400 focus:ring-2 focus:ring-ink-100"
           >
             <option value="">Any</option>
             {statuses.map(s => <option key={s.id} value={s.name}>{s.name}</option>)}
@@ -369,7 +369,7 @@ const AutomationsView: React.FC = () => {
               type="number" min="0"
               value={days}
               onChange={e => setTotalMins(parseInt(e.target.value) || 0, hours, minutes)}
-              className="w-14 px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs font-medium outline-none"
+              className="w-14 px-2.5 py-1.5 border border-gray-300 rounded-lg text-sm font-medium outline-none focus:border-ink-400 focus:ring-2 focus:ring-ink-100"
               placeholder="0"
             />
             <span className="text-xs text-slate-500 font-medium shrink-0">d</span>
@@ -377,7 +377,7 @@ const AutomationsView: React.FC = () => {
               type="number" min="0" max="23"
               value={hours}
               onChange={e => setTotalMins(days, Math.min(23, parseInt(e.target.value) || 0), minutes)}
-              className="w-14 px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs font-medium outline-none"
+              className="w-14 px-2.5 py-1.5 border border-gray-300 rounded-lg text-sm font-medium outline-none focus:border-ink-400 focus:ring-2 focus:ring-ink-100"
               placeholder="0"
             />
             <span className="text-xs text-slate-500 font-medium shrink-0">h</span>
@@ -385,7 +385,7 @@ const AutomationsView: React.FC = () => {
               type="number" min="0" max="59"
               value={minutes}
               onChange={e => setTotalMins(days, hours, Math.min(59, parseInt(e.target.value) || 0))}
-              className="w-14 px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs font-medium outline-none"
+              className="w-14 px-2.5 py-1.5 border border-gray-300 rounded-lg text-sm font-medium outline-none focus:border-ink-400 focus:ring-2 focus:ring-ink-100"
               placeholder="0"
             />
             <span className="text-xs text-slate-500 font-medium shrink-0">m</span>
@@ -396,7 +396,7 @@ const AutomationsView: React.FC = () => {
         <select
           value={cond.value}
           onChange={e => updateCondition(tIdx, cIdx, 'value', e.target.value)}
-          className="flex-1 px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white text-xs font-medium outline-none"
+          className="flex-1 px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white text-sm font-medium outline-none focus:border-ink-400 focus:ring-2 focus:ring-ink-100"
         >
           <option value="">Any assignee</option>
           {teamMembers.map(m => <option key={m.id} value={String(m.id)}>{m.name}</option>)}
@@ -411,13 +411,13 @@ const AutomationsView: React.FC = () => {
   const renderTriggerCard = (trigger: AutomationTrigger, tIdx: number) => (
     <div key={tIdx} className="border border-slate-200 rounded-xl p-4 space-y-3 bg-slate-50/50">
       <div className="flex items-center gap-2">
-        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 shrink-0">
+        <span className="text-xs font-semibold capitalize text-slate-400 shrink-0">
           {tIdx === 0 ? 'When' : 'Or when'}
         </span>
         <select
           value={trigger.event}
           onChange={e => updateTriggerEvent(tIdx, e.target.value)}
-          className="flex-1 px-3 py-2 border border-slate-200 rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500/20 text-sm font-medium"
+          className="flex-1 px-3 py-2 border border-gray-300 rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500/20 text-sm font-medium"
         >
           {TRIGGER_EVENTS.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
         </select>
@@ -434,7 +434,7 @@ const AutomationsView: React.FC = () => {
           <button
             type="button"
             onClick={() => addCondition(tIdx)}
-            className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1"
+            className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1"
           >
             <Plus size={12} /> Add condition
           </button>
@@ -446,13 +446,13 @@ const AutomationsView: React.FC = () => {
   const renderActionCard = (action: AutomationAction, aIdx: number) => (
     <div key={aIdx} className="border border-slate-200 rounded-xl p-4 space-y-3 bg-slate-50/50">
       <div className="flex items-center gap-2">
-        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 shrink-0">
+        <span className="text-xs font-semibold capitalize text-slate-400 shrink-0">
           {aIdx === 0 ? 'Then' : 'And'}
         </span>
         <select
           value={action.type}
           onChange={e => changeActionType(aIdx, e.target.value)}
-          className="flex-1 px-3 py-2 border border-slate-200 rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500/20 text-sm font-medium"
+          className="flex-1 px-3 py-2 border border-gray-300 rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500/20 text-sm font-medium"
         >
           {ACTION_TYPES.map(a => <option key={a.value} value={a.value}>{a.label}</option>)}
         </select>
@@ -466,32 +466,32 @@ const AutomationsView: React.FC = () => {
       {action.type === 'send_slack_message' && (
         <div className="space-y-2.5 pl-2">
           <div>
-            <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Webhook URL</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Webhook URL</label>
             <input
               type="text"
               value={action.webhook_url || ''}
               onChange={e => updateAction(aIdx, { webhook_url: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500/20 text-xs"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500/20 text-sm"
               placeholder="https://hooks.slack.com/services/..."
             />
           </div>
           <div>
-            <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Channel</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Channel</label>
             <input
               type="text"
               value={action.channel || ''}
               onChange={e => updateAction(aIdx, { channel: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500/20 text-xs"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500/20 text-sm"
               placeholder="#general"
             />
           </div>
           <div>
-            <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Message</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Message</label>
             <textarea
               data-msg-idx={aIdx}
               value={action.message || ''}
               onChange={e => updateAction(aIdx, { message: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500/20 text-xs resize-none h-20"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500/20 text-sm resize-none h-20"
               placeholder="e.g. {project_name} moved to {status} — {assignee_slack}"
             />
             <div className="flex flex-wrap gap-1 mt-1.5">
@@ -500,7 +500,7 @@ const AutomationsView: React.FC = () => {
                   key={f.chip}
                   type="button"
                   onClick={() => insertChip(aIdx, f.chip)}
-                  className="px-2 py-0.5 bg-blue-50 text-blue-700 rounded text-[10px] font-bold hover:bg-blue-100 transition-colors"
+                  className="px-2 py-0.5 bg-blue-50 text-blue-700 rounded text-xs font-semibold hover:bg-blue-100 transition-colors"
                   title={f.label}
                 >
                   {f.chip}
@@ -513,11 +513,11 @@ const AutomationsView: React.FC = () => {
 
       {action.type === 'change_assignee' && (
         <div className="pl-2">
-          <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Assign to</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Assign to</label>
           <select
             value={action.assignee_id || ''}
             onChange={e => updateAction(aIdx, { assignee_id: e.target.value })}
-            className="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500/20 text-sm font-medium"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500/20 text-sm font-medium"
           >
             <option value="">Select team member…</option>
             {teamMembers.map(m => <option key={m.id} value={String(m.id)}>{m.name}</option>)}
@@ -527,11 +527,11 @@ const AutomationsView: React.FC = () => {
 
       {action.type === 'change_status' && (
         <div className="pl-2">
-          <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Set status to</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Set status to</label>
           <select
             value={action.status || ''}
             onChange={e => updateAction(aIdx, { status: e.target.value })}
-            className="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500/20 text-sm font-medium"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500/20 text-sm font-medium"
           >
             <option value="">Select status…</option>
             {statuses.map(s => <option key={s.id} value={s.name}>{s.name}</option>)}
@@ -541,12 +541,12 @@ const AutomationsView: React.FC = () => {
 
       {action.type === 'create_subtask' && (
         <div className="pl-2">
-          <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Subtask title</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Subtask title</label>
           <input
             type="text"
             value={action.subtask_title || ''}
             onChange={e => updateAction(aIdx, { subtask_title: e.target.value })}
-            className="w-full px-3 py-2 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500/20 text-sm"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500/20 text-sm"
             placeholder="e.g. Follow up with client"
           />
         </div>
@@ -555,26 +555,23 @@ const AutomationsView: React.FC = () => {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-800">Automations</h2>
-          <p className="text-slate-500">Automate notifications and actions based on project events.</p>
-        </div>
+        <p className="text-sm text-gray-500">Automate notifications and actions based on project events.</p>
         <button
           onClick={openNew}
-          className="flex items-center gap-2 bg-slate-900 text-white px-4 py-2.5 rounded-xl font-bold hover:bg-slate-800 transition-all"
+          className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg bg-ink-600 text-white text-sm font-medium hover:bg-ink-700 disabled:opacity-60 whitespace-nowrap"
         >
           <Plus size={18} /> New Automation
         </button>
       </div>
 
       {loading ? (
-        <div className="py-20 text-center text-slate-400">Loading automations...</div>
+        <div className="py-12 text-center text-slate-400">Loading automations...</div>
       ) : automations.length === 0 ? (
-        <div className="py-20 text-center bg-white rounded-2xl border border-slate-200 shadow-sm">
+        <div className="py-12 text-center bg-white rounded-2xl border border-slate-200 shadow-sm">
           <Zap size={32} className="mx-auto text-slate-300 mb-3" />
-          <p className="font-bold text-slate-600">No automations yet</p>
+          <p className="font-semibold text-slate-600">No automations yet</p>
           <p className="text-sm text-slate-400 mt-1">Create your first automation to get started.</p>
         </div>
       ) : (
@@ -585,14 +582,14 @@ const AutomationsView: React.FC = () => {
                 <Zap size={18} />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-bold text-slate-800">{a.name}</p>
+                <p className="font-semibold text-slate-800">{a.name}</p>
                 <p className="text-xs text-slate-500 mt-0.5">{getSummary(a)}</p>
                 {a.last_triggered_at && (
-                  <p className="text-[10px] text-slate-400 mt-1">Last triggered: {new Date(a.last_triggered_at).toLocaleString()}</p>
+                  <p className="text-xs text-slate-400 mt-1">Last triggered: {new Date(a.last_triggered_at).toLocaleString()}</p>
                 )}
               </div>
               <div className="flex items-center gap-3 shrink-0">
-                <button onClick={() => handleToggle(a)} className="flex items-center gap-1.5 text-xs font-bold transition-colors">
+                <button onClick={() => handleToggle(a)} className="flex items-center gap-1.5 text-xs font-semibold transition-colors">
                   {a.is_active
                     ? <><ToggleRight size={24} className="text-blue-600" /><span className="text-blue-600">Active</span></>
                     : <><ToggleLeft size={24} className="text-slate-400" /><span className="text-slate-400">Inactive</span></>}
@@ -614,12 +611,12 @@ const AutomationsView: React.FC = () => {
         maxWidth="max-w-2xl"
         footerExtra={
           <div className="flex items-center gap-3">
-            {testStatus === 'success' && <span className="text-xs font-bold text-emerald-600">Test message sent!</span>}
-            {testStatus === 'error' && <span className="text-xs font-bold text-red-500">{testError || 'Test failed.'}</span>}
+            {testStatus === 'success' && <span className="text-xs font-semibold text-emerald-600">Test message sent!</span>}
+            {testStatus === 'error' && <span className="text-xs font-semibold text-red-500">{testError || 'Test failed.'}</span>}
             <button
               onClick={handleTest}
               disabled={testStatus === 'loading'}
-              className="flex items-center gap-2 px-5 py-2.5 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 rounded-xl font-bold transition-all text-sm disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg border border-gray-200 bg-white text-gray-800 text-sm font-medium hover:bg-gray-50 whitespace-nowrap"
             >
               <FlaskConical size={15} />
               {testStatus === 'loading' ? 'Sending...' : 'Test'}
@@ -630,24 +627,24 @@ const AutomationsView: React.FC = () => {
         <div className="space-y-5">
           {/* Name */}
           <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Automation Name</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Automation Name</label>
             <input
               type="text"
               value={formData.name}
               onChange={e => setFormData(f => ({ ...f, name: e.target.value }))}
-              className="w-full px-4 py-2.5 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/20 text-sm font-medium"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500/20 text-sm font-medium"
               placeholder="e.g. Notify team when status changes to Development"
             />
           </div>
 
           {/* Triggers */}
           <div className="space-y-2">
-            <h4 className="text-xs font-black text-slate-400 uppercase tracking-widest pb-1 border-b border-slate-100">Triggers</h4>
+            <h4 className="text-xs text-gray-500 pb-1 border-b border-slate-100">Triggers</h4>
             {formData.triggers.map((trigger, tIdx) => renderTriggerCard(trigger, tIdx))}
             <button
               type="button"
               onClick={addTrigger}
-              className="w-full py-2 border border-dashed border-slate-300 rounded-xl text-xs font-bold text-slate-500 hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50/50 transition-all flex items-center justify-center gap-1.5"
+              className="w-full py-2 border border-dashed border-slate-300 rounded-xl text-xs font-semibold text-slate-500 hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50/50 transition-all flex items-center justify-center gap-1.5"
             >
               <Plus size={13} /> Add trigger
             </button>
@@ -655,12 +652,12 @@ const AutomationsView: React.FC = () => {
 
           {/* Actions */}
           <div className="space-y-2">
-            <h4 className="text-xs font-black text-slate-400 uppercase tracking-widest pb-1 border-b border-slate-100">Actions</h4>
+            <h4 className="text-xs text-gray-500 pb-1 border-b border-slate-100">Actions</h4>
             {formData.actions.map((action, aIdx) => renderActionCard(action, aIdx))}
             <button
               type="button"
               onClick={addAction}
-              className="w-full py-2 border border-dashed border-slate-300 rounded-xl text-xs font-bold text-slate-500 hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50/50 transition-all flex items-center justify-center gap-1.5"
+              className="w-full py-2 border border-dashed border-slate-300 rounded-xl text-xs font-semibold text-slate-500 hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50/50 transition-all flex items-center justify-center gap-1.5"
             >
               <Plus size={13} /> Add action
             </button>
