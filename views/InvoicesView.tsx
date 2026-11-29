@@ -3,10 +3,10 @@ import { supabase, stripeInvoices } from '../lib/supabase';
 import { Client, Invoice, InvoiceLine, ProjectInvoiceBalance } from '../types';
 import Modal from '../components/Modal';
 import {
-  Plus, Search, Copy, ExternalLink, RefreshCw, XCircle, Check, ArrowLeft, Loader2, Edit2, FileText, Users,
+  Plus, Search, Copy, ExternalLink, RefreshCw, XCircle, Check, ArrowLeft, Loader2, Edit2, FileText, Users, ChevronDown,
 } from 'lucide-react';
 
-type InvoiceRow = Invoice & { clients: { name: string } | null; invoice_lines: InvoiceLine[] };
+type InvoiceRow = Invoice & { clients: { name: string; email: string | null } | null; invoice_lines: InvoiceLine[] };
 type Step = 'client' | 'projects' | 'review' | 'done';
 type DraftLine = { description: string; amount: string };
 
@@ -53,6 +53,9 @@ const InvoicesView: React.FC = () => {
   const [clients, setClients] = useState<Client[]>([]);
   const [invoices, setInvoices] = useState<InvoiceRow[]>([]);
   const [projectCounts, setProjectCounts] = useState<Record<number, number>>({});
+  const [projectNames, setProjectNames] = useState<Record<number, string>>({});
+  const [userNames, setUserNames] = useState<Record<number, string>>({});
+  const [expandedInvoice, setExpandedInvoice] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [busyInvoice, setBusyInvoice] = useState<number | null>(null);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
@@ -86,16 +89,19 @@ const InvoicesView: React.FC = () => {
 
   const loadData = async () => {
     setLoading(true);
-    const [clientRes, invoiceRes, projectRes] = await Promise.all([
+    const [clientRes, invoiceRes, projectRes, userRes] = await Promise.all([
       supabase.from('clients').select('*').order('name'),
-      supabase.from('invoices').select('*, clients(name), invoice_lines(*)').order('created_at', { ascending: false }),
-      supabase.from('projects').select('client_id'),
+      supabase.from('invoices').select('*, clients(name, email), invoice_lines(*)').order('created_at', { ascending: false }),
+      supabase.from('projects').select('id, client_id, project_name'),
+      supabase.from('users').select('id, name'),
     ]);
     setClients(clientRes.data || []);
     setInvoices((invoiceRes.data as InvoiceRow[]) || []);
     const counts: Record<number, number> = {};
     (projectRes.data || []).forEach((p: any) => { if (p.client_id) counts[p.client_id] = (counts[p.client_id] || 0) + 1; });
     setProjectCounts(counts);
+    setProjectNames(Object.fromEntries((projectRes.data || []).map((p: any) => [p.id, p.project_name])));
+    setUserNames(Object.fromEntries((userRes.data || []).map((u: any) => [u.id, u.name])));
     setLoading(false);
   };
 
@@ -117,7 +123,7 @@ const InvoicesView: React.FC = () => {
   };
 
   const draftLine = (b: ProjectInvoiceBalance): DraftLine => ({
-    description: `${b.project_name} — Installment ${b.installments_so_far + 1}`,
+    description: b.project_name,
     amount: b.remaining.toFixed(2),
   });
 
@@ -529,10 +535,14 @@ const InvoicesView: React.FC = () => {
               <p className="p-10 text-center text-slate-500">No invoices yet. Click “New invoice” to create the first one.</p>
             ) : (
               <div className="divide-y divide-slate-100">
-                {invoices.map(inv => (
-                  <div key={inv.id} className="p-4 sm:px-6 flex flex-col lg:flex-row lg:items-center gap-3">
-                    <div className="flex-1 min-w-0">
+                {invoices.map(inv => {
+                  const expanded = expandedInvoice === inv.id;
+                  return (
+                  <div key={inv.id}>
+                  <div className="p-4 sm:px-6 flex flex-col lg:flex-row lg:items-center gap-3">
+                    <button type="button" onClick={() => setExpandedInvoice(expanded ? null : inv.id)} aria-expanded={expanded} className="flex-1 min-w-0 text-left group">
                       <div className="flex flex-wrap items-center gap-2">
+                        <ChevronDown size={16} className={`text-slate-400 group-hover:text-slate-700 transition-transform ${expanded ? 'rotate-180' : ''}`} />
                         <span className="font-bold text-slate-800">{inv.clients?.name}</span>
                         <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${statusStyles[inv.status]}`}>{statusLabel[inv.status]}</span>
                         {inv.stripe_invoice_number && <span className="text-xs text-slate-400">{inv.stripe_invoice_number}</span>}
@@ -544,7 +554,7 @@ const InvoicesView: React.FC = () => {
                         {inv.status === 'paid' && ` · paid ${formatDate(inv.paid_at)}`}
                       </p>
                       {inv.status === 'failed' && inv.error && <p className="text-xs text-red-600 mt-1">{inv.error}</p>}
-                    </div>
+                    </button>
                     <div className="text-lg font-black text-slate-900 lg:w-32 lg:text-right">{formatCurrency(Number(inv.total))}</div>
                     <div className="flex flex-wrap gap-2 lg:w-[22rem] lg:justify-end">
                       {inv.status === 'open' && inv.hosted_invoice_url && (
@@ -567,7 +577,59 @@ const InvoicesView: React.FC = () => {
                       )}
                     </div>
                   </div>
-                ))}
+                  {expanded && (
+                    <div className="px-4 sm:px-6 pb-5 space-y-4">
+                      <div className="overflow-x-auto border border-slate-100 rounded-xl">
+                        <table className="w-full text-sm">
+                          <thead className="bg-slate-50 text-[11px] uppercase text-slate-500">
+                            <tr>
+                              <th className="p-3 w-8 text-right">#</th>
+                              <th className="p-3 text-left">Project</th>
+                              <th className="p-3 text-left">Line on the invoice</th>
+                              <th className="p-3 text-right">Amount</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100">
+                            {inv.invoice_lines.map((l, i) => (
+                              <tr key={l.id}>
+                                <td className="p-3 text-right text-xs text-slate-400 tabular-nums">{i + 1}</td>
+                                <td className="p-3 font-semibold text-slate-800">{projectNames[l.project_id] ?? `Project #${l.project_id} (deleted)`}</td>
+                                <td className="p-3 text-slate-600">{l.description}</td>
+                                <td className="p-3 text-right font-semibold tabular-nums">{formatCurrency(Number(l.amount))}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                          <tfoot>
+                            <tr className="border-t border-slate-200">
+                              <td colSpan={3} className="p-3 text-right font-bold text-slate-700">Total</td>
+                              <td className="p-3 text-right font-black text-slate-900 tabular-nums">{formatCurrency(Number(inv.total))}</td>
+                            </tr>
+                          </tfoot>
+                        </table>
+                      </div>
+                      <dl className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-6 gap-y-3 text-sm">
+                        {([
+                          ['Billed to', inv.clients?.email || '—'],
+                          ['Created by', inv.created_by ? (userNames[inv.created_by] ?? `User #${inv.created_by}`) : '—'],
+                          ['Created', formatDate(inv.created_at)],
+                          ['Due', inv.due_date ? formatDate(inv.due_date) : '—'],
+                          ['Paid', inv.paid_at ? formatDate(inv.paid_at) : '—'],
+                          ['Mirjan involved', inv.mirjan_involved ? 'Yes' : 'No'],
+                        ] as const).map(([label, value]) => (
+                          <div key={label} className="min-w-0">
+                            <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{label}</dt>
+                            <dd className="text-slate-800 break-words">{value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                      {inv.status === 'paid' && inv.invoice_lines.some(l => l.revenue_id) && (
+                        <p className="text-xs text-slate-500">Recorded as revenue entry #{[...new Set(inv.invoice_lines.map(l => l.revenue_id).filter(Boolean))].join(', #')}.</p>
+                      )}
+                    </div>
+                  )}
+                  </div>
+                  );
+                })}
               </div>
             )}
           </div>
