@@ -551,7 +551,6 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
   const toggleAllMobile = () => setSelectedProjectIds(prev => allMobileSelected
     ? prev.filter(id => !mobileProjects.some(p => p.id === id))
     : [...prev, ...mobileProjects.map(p => p.id).filter(id => !prev.includes(id))]);
-  const rowNumber = new Map(searchedProjects.map((p, i) => [p.id, i + 1]));
 
   return (
     <div className="space-y-8 pb-32 animate-in fade-in">
@@ -722,18 +721,20 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
           emptyMessage={searchTerm.trim() ? `No projects match “${searchTerm.trim()}”` : 'No records found'}
           rowKey={(p) => String(p.id)}
           columns={[
-            { header: '#', className: 'w-10', render: (p) => <span className="text-xs font-bold text-gray-300 tabular-nums">{rowNumber.get(p.id)}</span> },
-            { header: 'DATE', render: (p) => <span className="text-xs font-bold text-gray-400">{p.date}</span> },
-            { header: 'PROJECT NAME', render: (p) => <span className="font-black text-gray-900 text-sm">{p.project_name}</span> },
-            { header: 'CLIENT', render: (p) => <span className="text-xs font-bold text-gray-500">{p.client_name}</span> },
-            { header: 'REVENUE STREAM', render: (p) => {
+            { header: '#', className: 'w-10', render: (_p, i) => <span className="text-xs font-bold text-gray-300 tabular-nums">{i + 1}</span> },
+            { header: 'DATE', sortValue: (p) => p.date, render: (p) => <span className="text-xs font-bold text-gray-400">{p.date}</span> },
+            { header: 'PROJECT NAME', sortValue: (p) => p.project_name, render: (p) => <span className="font-black text-gray-900 text-sm">{p.project_name}</span> },
+            { header: 'CLIENT', sortValue: (p) => p.client_name, render: (p) => <span className="text-xs font-bold text-gray-500">{p.client_name}</span> },
+            { header: 'REVENUE STREAM', sortValue: (p) => streams.find(s => s.id === p.income_stream_id)?.name, render: (p) => {
               const stream = streams.find(s => s.id === p.income_stream_id);
               return <span className="text-xs font-bold text-gray-500">{stream ? stream.name : '-'}</span>;
             }},
-            { header: 'PROJECT VALUE', render: (p) => <span className="font-black text-gray-900">{formatCurrency(p.project_value)}</span> },
+            { header: 'PROJECT VALUE', sortValue: (p) => Number(p.project_value), render: (p) => <span className="font-black text-gray-900">{formatCurrency(p.project_value)}</span> },
             ...(true ? [
               { 
                 header: 'ASSIGNED PRODUCTION', 
+                // Number of people assigned
+                sortValue: (p: Project) => allocations.filter(a => a.project_id === p.id).length,
                 render: (p: Project) => {
                   const projAllocations = allocations.filter(a => a.project_id === p.id);
                   return (
@@ -758,6 +759,7 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
               },
               { 
                 header: 'PRODUCTION COST', 
+                sortValue: (p: Project) => allocations.filter(a => a.project_id === p.id).reduce((sum, a) => sum + Number(a.amount), 0),
                 render: (p: Project) => {
                   const cost = allocations
                     .filter(a => a.project_id === p.id)
@@ -766,7 +768,7 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
                 } 
               }
             ] : []),
-            { header: 'STATUS', render: (p) => {
+            { header: 'STATUS', sortValue: (p) => { const v = Number(p.project_value); const paid = paidForProject(p.id); return paid <= 0 ? 0 : paid >= v * 0.99 ? 2 : 1; }, render: (p) => {
               const linkedVal = paidForProject(p.id);
               const percent = p.project_value > 0 ? (linkedVal / p.project_value) * 100 : 0;
               const isFull = linkedVal >= p.project_value * 0.99; // 1% tolerance for float logic
