@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowDown, ArrowUp, ChevronsUpDown, Database } from 'lucide-react';
 import { useSort, SortValue } from '../utils/useSort';
+import { labelCase } from '../utils/labelCase';
 
 interface Column<T> {
   header: string;
@@ -80,11 +81,9 @@ function Table<T>({
 
   if (data.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 bg-gray-50 rounded-[32px] border-2 border-dashed border-gray-200">
-        <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-sm mb-4">
-          <Database className="text-gray-300" size={32} />
-        </div>
-        <p className="text-gray-500 font-semibold">{emptyMessage}</p>
+      <div className="flex flex-col items-center justify-center py-12">
+        <Database className="text-gray-300 mb-2" size={24} />
+        <p className="text-sm text-gray-500">{emptyMessage}</p>
       </div>
     );
   }
@@ -104,7 +103,7 @@ function Table<T>({
   const renderCell = (col: Column<T>, row: T, index: number) => col.render ? col.render(row, index) : String(row[col.accessor as keyof T] || '');
 
   return (
-    <div className="w-full bg-white rounded-[24px] overflow-hidden">
+    <div className="w-full bg-white overflow-hidden">
       {/* Mobile: cards */}
       <ul className="md:hidden divide-y divide-gray-100">
         {sortedData.map((row, rowIdx) => {
@@ -141,7 +140,7 @@ function Table<T>({
                   <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
                     {detailCols.map(({ c, idx }) => (
                       <div key={idx} className="min-w-0">
-                        <dt className="text-[10px] font-medium uppercase tracking-wider text-gray-500">{c.header}</dt>
+                        <dt className="text-xs text-gray-500">{labelCase(c.header)}</dt>
                         <dd className="text-[13px] text-gray-900 break-words [&_*]:text-left">{renderCell(c, row, rowIdx)}</dd>
                       </div>
                     ))}
@@ -156,13 +155,13 @@ function Table<T>({
         })}
       </ul>
 
-      {/* Desktop: table (unchanged) */}
+      {/* Desktop: table */}
       <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-gray-100 bg-gray-50/30">
+            <tr className="border-b border-gray-200 bg-gray-50">
               {selectable && (
-                <th className="px-6 py-4 w-12">
+                <th className="pl-4 pr-2 h-9 w-10">
                   <input 
                     type="checkbox" 
                     className="w-4 h-4 rounded border-gray-300 text-gray-900 focus:ring-gray-900 cursor-pointer"
@@ -178,30 +177,30 @@ function Table<T>({
                 return (
                   <th
                     key={idx}
-                    className={`px-4 py-4 text-[10px] font-extrabold text-gray-400 uppercase tracking-widest ${col.className || ''}`}
+                    className={`px-3 h-9 text-xs font-medium text-gray-500 whitespace-nowrap ${col.className || ''}`}
                     aria-sort={active ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
                   >
                     {canSort ? (
-                      <button type="button" onClick={() => handleSort(key)} className={`flex items-center gap-1.5 [text-transform:inherit] [letter-spacing:inherit] hover:text-gray-700 transition-colors ${active ? 'text-gray-800' : ''}`}>
-                        {col.header}
+                      <button type="button" onClick={() => handleSort(key)} className={`flex w-full items-center gap-1.5 hover:text-gray-800 ${/text-right/.test(col.className || '') ? 'justify-end' : ''} ${active ? 'text-gray-900' : ''}`}>
+                        {labelCase(col.header)}
                         {active ? (sortDir === 'asc' ? <ArrowUp size={12} /> : <ArrowDown size={12} />) : <ChevronsUpDown size={12} className="opacity-40" />}
                       </button>
                     ) : (
-                      <div className="flex items-center gap-1.5">{col.header}</div>
+                      <div className={`flex items-center gap-1.5 ${/text-right/.test(col.className || '') ? 'justify-end' : ''}`}>{labelCase(col.header)}</div>
                     )}
                   </th>
                 );
               })}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-50">
+          <tbody className="divide-y divide-gray-100">
             {sortedData.map((row, rowIdx) => {
               const id = rowKey(row);
               const isSelected = selectedIds.includes(id);
               return (
                 <tr
                   key={id}
-                  className={`group transition-all hover:bg-gray-50/50 ${onRowClick ? 'cursor-pointer' : ''} ${isSelected ? 'bg-gray-50' : ''}`}
+                  className={`group hover:bg-gray-50 ${onRowClick ? 'cursor-pointer' : ''} ${isSelected ? 'bg-ink-50/60' : ''}`}
                   onClick={(e) => {
                     const target = e.target as HTMLElement;
                     if (target.tagName !== 'INPUT' && target.tagName !== 'BUTTON' && !target.closest('button')) {
@@ -210,7 +209,7 @@ function Table<T>({
                   }}
                 >
                   {selectable && (
-                    <td className="px-6 py-5">
+                    <td className="pl-4 pr-2 py-2">
                       <input 
                         type="checkbox" 
                         className="w-4 h-4 rounded border-gray-300 text-gray-900 focus:ring-gray-900 cursor-pointer"
@@ -222,7 +221,7 @@ function Table<T>({
                     </td>
                   )}
                   {columns.map((col, idx) => (
-                    <td key={idx} className={`px-4 py-5 text-sm font-semibold text-gray-900 ${col.className || ''}`}>
+                    <td key={idx} className={`px-3 py-2 text-sm text-gray-900 ${col.className || ''}`}>
                       {col.render ? col.render(row, rowIdx) : String(row[col.accessor as keyof T] || '')}
                     </td>
                   ))}

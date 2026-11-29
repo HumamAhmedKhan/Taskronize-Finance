@@ -5,6 +5,7 @@ import { Project, IncomeStream, TeamMember, ProjectAllocation, Revenue } from '.
 import { extractPaidIds } from '../utils/calculations';
 import SearchableSelect from '../components/SearchableSelect';
 import Table from '../components/Table';
+import { btn, Panel, SearchInput, Stat, StatStrip } from '../components/ui';
 import Modal from '../components/Modal';
 import BulkImportModal from '../components/BulkImportModal';
 import BulkActionBar from '../components/BulkActionBar';
@@ -494,7 +495,7 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
   };
   const clearSearch = () => { setSearchTerm(''); setCommittedSearch(''); };
   const renderSearchStrip = (st: ReturnType<typeof statsFor>, total: number, compact: boolean) => (
-    <section aria-label="Search results summary" className={compact ? 'bg-indigo-50 border border-indigo-100 rounded-2xl p-4 space-y-3' : 'bg-indigo-50/60 border border-indigo-100 rounded-3xl px-8 py-5 flex flex-wrap items-center gap-x-10 gap-y-3'}>
+    <section aria-label="Search results summary" className={compact ? 'bg-indigo-50 border border-indigo-100 rounded-2xl p-4 space-y-3' : 'bg-ink-50/60 border border-ink-100 rounded-xl px-4 py-3 flex flex-wrap items-center gap-x-10 gap-y-2'}>
       <div className="flex items-center justify-between gap-3 min-w-0">
         <p className={`${compact ? 'text-[13px]' : 'text-sm'} font-semibold text-indigo-900 min-w-0`}>
           <span className="tabular-nums">{st.count}</span> of <span className="tabular-nums">{total}</span> projects match “<span className="break-all">{committedSearch}</span>”
@@ -511,12 +512,12 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
           ['Clients', String(st.clients), 'text-gray-900'],
         ].map(([label, value, cls]) => (
           <div key={label} className="min-w-0">
-            <dt className="text-[10px] font-bold uppercase tracking-widest text-indigo-400 whitespace-nowrap">{label}</dt>
-            <dd className={`text-sm font-black tabular-nums whitespace-nowrap ${cls}`}>{value}</dd>
+            <dt className="text-xs text-gray-500 whitespace-nowrap">{label}</dt>
+            <dd className={`text-sm font-semibold tabular-nums whitespace-nowrap ${cls}`}>{value}</dd>
           </div>
         ))}
       </dl>
-      {!compact && <button onClick={clearSearch} className="ml-auto text-xs font-bold text-indigo-700 hover:text-indigo-900">Clear search</button>}
+      {!compact && <button onClick={clearSearch} className="ml-auto text-xs font-semibold text-indigo-700 hover:text-indigo-900">Clear search</button>}
     </section>
   );
 
@@ -553,7 +554,7 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
     : [...prev, ...mobileProjects.map(p => p.id).filter(id => !prev.includes(id))]);
 
   return (
-    <div className="space-y-8 pb-32 animate-in fade-in">
+    <div className="space-y-5 pb-8">
       {/* ===== Mobile layout ===== */}
       <div className="md:hidden space-y-3 -mt-1">
         <section className="bg-white rounded-2xl border border-gray-200 p-4 space-y-3">
@@ -577,7 +578,7 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
           <label className="flex-1 flex items-center gap-2 h-11 px-3 rounded-xl bg-white border border-gray-200 text-gray-500">
             <Search size={18} />
             <span className="sr-only">Filter projects</span>
-            <input type="search" enterKeyHint="search" placeholder="Filter projects" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} onKeyDown={commitSearch} className="flex-1 min-w-0 bg-transparent outline-none text-[15px] text-gray-900 placeholder:text-gray-400" />
+            <input type="search" enterKeyHint="search" placeholder="Filter projects" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} onKeyDown={commitSearch} className="flex-1 min-w-0 bg-transparent outline-none text-[15px] text-gray-900 placeholder:text-gray-400 focus:border-ink-400 focus:ring-2 focus:ring-ink-100" />
           </label>
           {(!currentUser || currentUser.user_type === 'admin') && (
             <button onClick={() => setShowImportModal(true)} aria-label="Bulk AI import" className="w-11 h-11 shrink-0 rounded-xl bg-white border border-gray-200 flex items-center justify-center text-indigo-600">
@@ -592,7 +593,7 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
               key={key}
               onClick={() => setMobileFilter(key)}
               aria-pressed={mobileFilter === key}
-              className={`shrink-0 h-9 px-4 rounded-full text-[13px] font-medium border ${mobileFilter === key ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-700 border-gray-300'}`}
+              className={`shrink-0 h-9 px-4 rounded-full text-[13px] font-medium border ${mobileFilter === key ? 'bg-ink-600 text-white border-ink-600' : 'bg-white text-gray-700 border-gray-300'}`}
             >
               {label}
             </button>
@@ -662,56 +663,31 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
         )}
       </div>
 
-      {/* ===== Desktop layout (unchanged) ===== */}
-      <div className="hidden md:block md:!mt-0 space-y-8">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white rounded-3xl border border-gray-100 p-8 shadow-sm flex justify-between items-center relative overflow-hidden">
-          <div>
-            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Total Pipeline Value</p>
-            <h3 className="text-3xl font-black text-gray-900 tracking-tighter">{formatCurrency(pipelineStats.totalValue)}</h3>
-            <p className="text-[10px] font-bold text-gray-500 mt-2 uppercase">{projects.length} PROJECTS ACTIVE</p>
-          </div>
-          <div className="w-16 h-16 bg-gray-50 rounded-2xl flex items-center justify-center text-gray-200"><Layers size={32} /></div>
-        </div>
-        <div className="bg-white rounded-3xl border border-gray-100 p-8 shadow-sm flex justify-between items-center relative overflow-hidden">
-          <div>
-            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Realized Revenue</p>
-            <h3 className="text-3xl font-black text-emerald-600 tracking-tighter">{formatCurrency(pipelineStats.realizedValue)}</h3>
-            <p className="text-[10px] font-bold text-emerald-500 mt-2 uppercase">{pipelineStats.settledCount} PROJECTS SETTLED</p>
-          </div>
-          <div className="w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center text-emerald-500/20"><CheckCircle2 size={32} /></div>
-        </div>
-        <div className="bg-white rounded-3xl border border-gray-100 p-8 shadow-sm flex justify-between items-center relative overflow-hidden">
-          <div>
-            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Realization Rate</p>
-            <h3 className="text-3xl font-black text-orange-600 tracking-tighter">{pipelineStats.realizationRate.toFixed(1)}%</h3>
-            <p className="text-[10px] font-bold text-orange-500 mt-2 uppercase">OVERALL EFFICIENCY</p>
-          </div>
-          <div className="w-16 h-16 bg-orange-50 rounded-full flex items-center justify-center text-orange-500/20"><Clock size={32} /></div>
-        </div>
-      </div>
+      {/* ===== Desktop layout ===== */}
+      <div className="hidden md:block md:!mt-0 space-y-4">
+      <StatStrip cols={3}>
+        <Stat label="Pipeline value" value={formatCurrency(pipelineStats.totalValue)} sub={`${projects.length} ${projects.length === 1 ? 'project' : 'projects'}`} />
+        <Stat label="Realized revenue" value={formatCurrency(pipelineStats.realizedValue)} tone="good" sub={`${pipelineStats.settledCount} fully paid`} />
+        <Stat label="Realization rate" value={`${pipelineStats.realizationRate.toFixed(1)}%`} sub="Paid as a share of pipeline value" />
+      </StatStrip>
 
       {showSearchStrip && renderSearchStrip(desktopSearchStats, projects.length, false)}
 
-      <div className="bg-white border border-gray-200 rounded-[32px] shadow-sm overflow-hidden">
-        <header className="px-8 py-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/10">
-          <div className="relative w-80">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300" size={16} />
-            <input type="text" enterKeyHint="search" placeholder="Filter projects... (Enter for totals)" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} onKeyDown={commitSearch} className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-xs font-bold focus:ring-2 focus:ring-gray-100 transition-all outline-none" />
-          </div>
-          <div className="flex gap-3">
-            {(!currentUser || currentUser.user_type === 'admin') && (
-              <button onClick={() => setShowImportModal(true)} className="flex items-center gap-2 bg-indigo-50 text-indigo-600 px-5 py-2.5 rounded-xl font-bold text-xs hover:bg-indigo-100 transition-all">
-                <FileText size={16} /> Bulk AI Import
-              </button>
-            )}
-            {(!currentUser || currentUser.user_type === 'admin' || currentUser.user_type === 'partner') && (
-              <button onClick={() => { setFormData(initialForm); setFormAllocations([]); setFormLinks([]); setEditingId(null); setShowModal(true); }} className="flex items-center gap-2 bg-gray-900 text-white px-6 py-2.5 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg active:scale-95 transition-all">
-                <Plus size={16} /> New Project
-              </button>
-            )}
-          </div>
-        </header>
+      <Panel toolbar={<>
+        <SearchInput value={searchTerm} onChange={setSearchTerm} onKeyDown={commitSearch} placeholder="Filter projects (Enter shows totals)" className="w-80" />
+        <div className="ml-auto flex gap-2">
+          {(!currentUser || currentUser.user_type === 'admin') && (
+            <button onClick={() => setShowImportModal(true)} className={btn.secondary}>
+              <FileText size={15} /> Bulk AI import
+            </button>
+          )}
+          {(!currentUser || currentUser.user_type === 'admin' || currentUser.user_type === 'partner') && (
+            <button onClick={() => { setFormData(initialForm); setFormAllocations([]); setFormLinks([]); setEditingId(null); setShowModal(true); }} className={btn.primary}>
+              <Plus size={16} /> New project
+            </button>
+          )}
+        </div>
+      </>}>
         <Table<Project>
           key={tableKey}
           selectable={canBulkEdit}
@@ -721,15 +697,15 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
           emptyMessage={searchTerm.trim() ? `No projects match “${searchTerm.trim()}”` : 'No records found'}
           rowKey={(p) => String(p.id)}
           columns={[
-            { header: '#', className: 'w-10', render: (_p, i) => <span className="text-xs font-bold text-gray-300 tabular-nums">{i + 1}</span> },
-            { header: 'DATE', sortValue: (p) => p.date, render: (p) => <span className="text-xs font-bold text-gray-400">{p.date}</span> },
-            { header: 'PROJECT NAME', sortValue: (p) => p.project_name, render: (p) => <span className="font-black text-gray-900 text-sm">{p.project_name}</span> },
-            { header: 'CLIENT', sortValue: (p) => p.client_name, render: (p) => <span className="text-xs font-bold text-gray-500">{p.client_name}</span> },
+            { header: '#', className: 'w-10', render: (_p, i) => <span className="text-xs text-gray-400">{i + 1}</span> },
+            { header: 'DATE', sortValue: (p) => p.date, render: (p) => <span className="text-gray-500 whitespace-nowrap">{p.date}</span> },
+            { header: 'PROJECT NAME', sortValue: (p) => p.project_name, render: (p) => <span className="font-medium text-gray-900">{p.project_name}</span> },
+            { header: 'CLIENT', sortValue: (p) => p.client_name, render: (p) => <span className="text-gray-600">{p.client_name}</span> },
             { header: 'REVENUE STREAM', sortValue: (p) => streams.find(s => s.id === p.income_stream_id)?.name, render: (p) => {
               const stream = streams.find(s => s.id === p.income_stream_id);
-              return <span className="text-xs font-bold text-gray-500">{stream ? stream.name : '-'}</span>;
+              return <span className="text-gray-600 whitespace-nowrap">{stream ? stream.name : '–'}</span>;
             }},
-            { header: 'PROJECT VALUE', sortValue: (p) => Number(p.project_value), render: (p) => <span className="font-black text-gray-900">{formatCurrency(p.project_value)}</span> },
+            { header: 'PROJECT VALUE', className: 'text-right', sortValue: (p) => Number(p.project_value), render: (p) => <span className="font-medium text-gray-900">{formatCurrency(p.project_value)}</span> },
             ...(true ? [
               { 
                 header: 'ASSIGNED PRODUCTION', 
@@ -746,25 +722,26 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
                           <div 
                             key={`${p.id}-${a.id}-${idx}`} 
                             title={`${member.name} - ${formatCurrency(a.amount)}`}
-                            className={`inline-flex items-center justify-center w-8 h-8 rounded-full ring-2 ring-white text-[10px] font-black text-white cursor-help shadow-sm transition-transform hover:scale-110 hover:z-10 ${getAvatarColor(member.name)}`}
+                            className={`inline-flex items-center justify-center w-7 h-7 rounded-full ring-2 ring-white text-[11px] font-semibold text-white cursor-help ${getAvatarColor(member.name)}`}
                           >
                              {getInitials(member.name)}
                           </div>
                         )
                       })}
-                      {projAllocations.length === 0 && <span className="text-gray-300 text-xs italic font-medium px-2">Unassigned</span>}
+                      {projAllocations.length === 0 && <span className="text-gray-400 text-xs">Unassigned</span>}
                     </div>
                   )
                 }
               },
               { 
-                header: 'PRODUCTION COST', 
+                header: 'PRODUCTION COST',
+                className: 'text-right',
                 sortValue: (p: Project) => allocations.filter(a => a.project_id === p.id).reduce((sum, a) => sum + Number(a.amount), 0),
                 render: (p: Project) => {
                   const cost = allocations
                     .filter(a => a.project_id === p.id)
                     .reduce((sum, a) => sum + Number(a.amount), 0);
-                  return <span className="font-bold text-gray-700">{formatCurrency(cost)}</span>
+                  return <span className="text-gray-700">{formatCurrency(cost)}</span>
                 } 
               }
             ] : []),
@@ -775,40 +752,40 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
 
               if (isFull) {
                 return (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-black uppercase border border-emerald-100">
-                    <CheckCircle2 size={12} /> Fully Settled
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-md text-xs font-medium whitespace-nowrap">
+                    <CheckCircle2 size={12} /> Fully paid
                   </span>
                 );
               } else if (linkedVal > 0) {
                 return (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-[10px] font-black uppercase border border-blue-100">
-                    <PieChart size={12} /> Partial ({percent.toFixed(0)}%)
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-ink-50 text-ink-700 rounded-md text-xs font-medium whitespace-nowrap">
+                    <PieChart size={12} /> {percent.toFixed(0)}% paid
                   </span>
                 );
               } else {
                 return (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-gray-50 text-gray-400 rounded-full text-[10px] font-black uppercase border border-gray-100">
-                    Pending
+                  <span className="inline-flex items-center px-2 py-0.5 bg-gray-100 text-gray-600 rounded-md text-xs whitespace-nowrap">
+                    Not paid
                   </span>
                 );
               }
             }},
-            { header: 'ACTIONS', render: (p) => (
-              <div className="flex gap-2 items-center">
+            { header: 'ACTIONS', className: 'text-right', render: (p) => (
+              <div className="flex gap-0.5 items-center justify-end">
                 {p.drive_folder_url && (
-                  <a href={p.drive_folder_url} target="_blank" rel="noopener noreferrer" title="Open Drive Folder" className="p-2.5 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl transition-all">
-                    <FolderOpen size={18} />
+                  <a href={p.drive_folder_url} target="_blank" rel="noopener noreferrer" title="Open Drive folder" aria-label="Open Drive folder" className={btn.icon}>
+                    <FolderOpen size={15} />
                   </a>
                 )}
-                <button onClick={() => handleEdit(p)} className="p-2.5 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-xl transition-all"><Edit2 size={18} /></button>
+                <button aria-label="Edit" onClick={() => handleEdit(p)} className={btn.icon}><Edit2 size={15} /></button>
                 {(currentUser?.user_type === 'admin' || currentUser?.user_type === 'partner') && (
-                  <button onClick={() => handleDeleteProject(p.id)} className="p-2.5 text-gray-300 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition-all"><Trash2 size={18} /></button>
+                  <button aria-label="Delete" onClick={() => handleDeleteProject(p.id)} className={btn.iconDanger}><Trash2 size={15} /></button>
                 )}
               </div>
             )}
           ]}
         />
-      </div>
+      </Panel>
       </div>
 
       <Modal
@@ -827,32 +804,32 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
           </button>
         ) : undefined}
       >
-        <div className="space-y-6">
+        <div className="space-y-4">
           <div className="space-y-2">
-            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Project Name</label>
+            <label className="text-sm font-medium text-gray-700">Project Name</label>
             <input 
               type="text" 
               value={formData.project_name} 
               onChange={e => setFormData({...formData, project_name: e.target.value})} 
-              className="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-xl text-sm font-bold shadow-sm outline-none" 
+              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm outline-none focus:border-ink-400 focus:ring-2 focus:ring-ink-100" 
               placeholder="Enter project name..."
             />
           </div>
 
           <div className="space-y-2">
-            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Description (Optional)</label>
+            <label className="text-sm font-medium text-gray-700">Description (Optional)</label>
             <textarea 
               value={formData.project_description || ''} 
               onChange={e => setFormData({...formData, project_description: e.target.value})} 
-              className="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-xl text-sm font-bold shadow-sm outline-none h-24 resize-none" 
+              className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm outline-none h-24 resize-none focus:border-ink-400 focus:ring-2 focus:ring-ink-100" 
               placeholder="Enter details..."
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-6">
+          <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Client</label>
-              <input type="text" list="project-client-options" value={formData.client_name} onChange={e => setFormData({...formData, client_name: e.target.value})} className="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-xl text-sm font-bold" placeholder="Start typing a client..." />
+              <label className="text-sm font-medium text-gray-700">Client</label>
+              <input type="text" list="project-client-options" value={formData.client_name} onChange={e => setFormData({...formData, client_name: e.target.value})} className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm" placeholder="Start typing a client..." />
               <datalist id="project-client-options">
                 {clientNames.map(name => <option key={name} value={name} />)}
               </datalist>
@@ -861,11 +838,11 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
               )}
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Revenue Stream</label>
+              <label className="text-sm font-medium text-gray-700">Revenue Stream</label>
               <select 
                 value={formData.income_stream_id || ''} 
                 onChange={e => setFormData({...formData, income_stream_id: e.target.value ? parseInt(e.target.value) : null})}
-                className="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-xl text-sm font-bold outline-none"
+                className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm outline-none focus:border-ink-400 focus:ring-2 focus:ring-ink-100"
               >
                 <option value="">Select Stream</option>
                 {streams.map(s => (
@@ -875,21 +852,21 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-6">
+          <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Value ($)</label>
-              <input type="number" value={formData.project_value} onChange={e => setFormData({...formData, project_value: parseFloat(e.target.value)})} className="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-xl text-sm font-black" />
+              <label className="text-sm font-medium text-gray-700">Value ($)</label>
+              <input type="number" value={formData.project_value} onChange={e => setFormData({...formData, project_value: parseFloat(e.target.value)})} className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm" />
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Date</label>
-              <input type="date" value={formData.date} onChange={e => setFormData({...formData, date: e.target.value})} className="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-xl text-sm font-bold" />
+              <label className="text-sm font-medium text-gray-700">Date</label>
+              <input type="date" value={formData.date} onChange={e => setFormData({...formData, date: e.target.value})} className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm" />
             </div>
           </div>
 
           <div className="space-y-3">
             <div className="flex justify-between items-center">
-               <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Linked Revenue</label>
-               <span className={`text-[10px] font-black uppercase ${currentLinkedTotal >= (formData.project_value || 0) ? 'text-emerald-500' : 'text-slate-400'}`}>
+               <label className="text-sm font-medium text-gray-700">Linked Revenue</label>
+               <span className={`text-xs font-semibold capitalize ${currentLinkedTotal >= (formData.project_value || 0) ? 'text-emerald-500' : 'text-slate-400'}`}>
                  {formatCurrency(currentLinkedTotal)} / {formatCurrency(formData.project_value || 0)} Covered
                </span>
             </div>
@@ -903,8 +880,8 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
               {formLinks.map(rid => {
                 const rev = revenues.find(r => r.id === rid);
                 return rev ? (
-                  <div key={rid} className="flex items-center justify-between p-3 bg-emerald-50 rounded-xl border border-emerald-100 animate-in slide-in-from-left-2">
-                    <span className="text-xs font-black text-emerald-900">{rev.client_name} ({formatCurrency(rev.total_sale)})</span>
+                  <div key={rid} className="flex items-center justify-between p-3 bg-emerald-50 rounded-xl border border-emerald-100">
+                    <span className="text-xs font-semibold text-emerald-900">{rev.client_name} ({formatCurrency(rev.total_sale)})</span>
                     <button onClick={() => setFormLinks(formLinks.filter(id => id !== rid))} className="text-rose-400 hover:text-rose-600 transition-colors"><CloseIcon size={16} /></button>
                   </div>
                 ) : null;
@@ -921,7 +898,7 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
                   placeholder="Select revenue record to link..."
                 />
               ) : (
-                <div className="p-3 bg-gray-50 border border-gray-100 rounded-xl flex items-center gap-2 text-xs font-bold text-gray-500">
+                <div className="p-3 bg-gray-50 border border-gray-100 rounded-xl flex items-center gap-2 text-xs font-semibold text-gray-500">
                   <CheckCircle2 size={16} className="text-emerald-500" />
                   Project value fully covered. No further revenue can be linked.
                 </div>
@@ -931,11 +908,11 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
 
           <div className="space-y-4 pt-4 border-t border-gray-50">
               <div className="flex justify-between items-center">
-                <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Production Allocations</h4>
+                <h4 className="text-xs text-gray-500">Production Allocations</h4>
                 <button 
                   type="button" 
                   onClick={() => setFormAllocations([...formAllocations, { team_member_id: 0, amount: 0, role: 'Production' }])} 
-                  className="text-[10px] font-black text-indigo-600 uppercase tracking-widest hover:text-indigo-800"
+                  className="text-xs font-semibold text-indigo-600 capitalize hover:text-indigo-800"
                 >
                   + Add Allocation
                 </button>
@@ -946,11 +923,11 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
                   return (
                   <div key={idx} className="space-y-1">
                   {isSettled && (
-                    <p className="text-[10px] font-bold text-amber-600 flex items-center gap-1 px-1">
+                    <p className="text-xs font-semibold text-amber-600 flex items-center gap-1 px-1">
                       <AlertCircle size={11} /> Already settled — to adjust, use a Deduction on the Payments page.
                     </p>
                   )}
-                  <div className="flex items-center gap-3 animate-in slide-in-from-left-2">
+                  <div className="flex items-center gap-3">
                     <div className="flex-1">
                       <SearchableSelect
                         options={teamMembers.map(m => ({ value: m.id, label: m.name }))}
@@ -970,10 +947,10 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
                         const newAllocs = [...formAllocations];
                         newAllocs[idx] = { ...newAllocs[idx], amount: parseFloat(e.target.value) };
                         setFormAllocations(newAllocs);
-                      }} className={`w-full px-4 py-2 rounded-lg text-xs font-black outline-none ${isSettled ? 'bg-green-50 border border-green-100 text-green-700 cursor-not-allowed' : 'bg-slate-50 border border-slate-100'}`} />
+                      }} className={`w-full px-4 py-2 rounded-lg text-xs font-semibold outline-none ${isSettled ? 'bg-green-50 border border-green-100 text-green-700 cursor-not-allowed' : 'bg-slate-50 border border-slate-100'}`} />
                     </div>
                     {isSettled ? (
-                      <div className="flex items-center gap-1 text-[10px] font-bold text-green-600 whitespace-nowrap">
+                      <div className="flex items-center gap-1 text-xs font-semibold text-green-600 whitespace-nowrap">
                         <Lock size={13} /> Settled
                       </div>
                     ) : (
@@ -989,7 +966,7 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
 
           {currentUser.user_type === 'partner' && formData.income_stream_id && (
             <div className="space-y-4 pt-4 border-t border-gray-50">
-              <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Partner Financial Summary</h4>
+              <h4 className="text-xs text-gray-500">Partner Financial Summary</h4>
               <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-3">
                 {(() => {
                   const stream = streams.find(s => s.id === formData.income_stream_id);
@@ -1019,7 +996,7 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
                     <>
                       <div className="flex justify-between text-xs">
                         <span className="text-slate-500">Gross Commission ({rule.value}%)</span>
-                        <span className="font-bold text-slate-900">{formatCurrency(grossCommission)}</span>
+                        <span className="font-semibold text-slate-900">{formatCurrency(grossCommission)}</span>
                       </div>
                       {rule.deductProduction && productionDeduction > 0 && (
                         <div className="flex justify-between text-xs text-rose-500">
@@ -1027,17 +1004,17 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
                           <span>- {formatCurrency(productionDeduction)}</span>
                         </div>
                       )}
-                      <div className="pt-2 border-t border-slate-200 flex justify-between text-sm font-black">
+                      <div className="pt-2 border-t border-slate-200 flex justify-between text-sm font-semibold">
                         <span className="text-slate-700">Net Commission</span>
                         <span className="text-emerald-600">{formatCurrency(netCommission)}</span>
                       </div>
                       <div className="flex justify-between text-xs">
                         <span className="text-slate-500">Amount Paid</span>
-                        <span className="font-bold text-slate-900">{formatCurrency(amountPaid)}</span>
+                        <span className="font-semibold text-slate-900">{formatCurrency(amountPaid)}</span>
                       </div>
                       <div className="flex justify-between text-xs">
                         <span className="text-slate-500">Pending Balance</span>
-                        <span className={`font-bold ${pendingBalance > 0 ? 'text-amber-600' : 'text-slate-900'}`}>{formatCurrency(pendingBalance)}</span>
+                        <span className={`font-semibold ${pendingBalance > 0 ? 'text-amber-600' : 'text-slate-900'}`}>{formatCurrency(pendingBalance)}</span>
                       </div>
                     </>
                   );
@@ -1047,13 +1024,13 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
               {/* Team Breakdown */}
               {formAllocations.length > 0 && (
                 <div className="space-y-2">
-                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Team Breakdown</h4>
+                  <h4 className="text-xs text-gray-500">Team Breakdown</h4>
                   <div className="rounded-xl border border-slate-100 overflow-hidden">
                     {/* Header row */}
                     <div className="grid grid-cols-3 px-4 py-2 bg-slate-50 border-b border-slate-100">
-                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Member</span>
-                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Allocated</span>
-                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Paid</span>
+                      <span className="text-xs text-gray-500">Member</span>
+                      <span className="text-xs text-gray-500 text-right">Allocated</span>
+                      <span className="text-xs text-gray-500 text-right">Paid</span>
                     </div>
 
                     {(() => {
@@ -1075,22 +1052,22 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
                       return (
                         <div key={idx} className={`grid grid-cols-3 px-4 py-3 items-center bg-white ${idx < visibleAllocs.length - 1 ? 'border-b border-slate-50' : ''}`}>
                           <div className="flex items-center gap-2 min-w-0">
-                            <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-[9px] font-black shrink-0 ${getAvatarColor(member.name)}`}>
+                            <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-semibold shrink-0 ${getAvatarColor(member.name)}`}>
                               {getInitials(member.name)}
                             </div>
                             <div className="min-w-0">
                               <p className="text-xs font-semibold text-slate-800 leading-none truncate">{member.name}</p>
-                              <p className="text-[10px] text-slate-400 mt-0.5">{alloc.role || member.role}</p>
+                              <p className="text-xs text-slate-400 mt-0.5">{alloc.role || member.role}</p>
                             </div>
                           </div>
-                          <span className="text-xs font-bold text-slate-700 text-right">{formatCurrency(allocated)}</span>
+                          <span className="text-xs font-semibold text-slate-700 text-right">{formatCurrency(allocated)}</span>
                           <div className="flex items-center justify-end gap-1.5">
-                            <span className={`text-xs font-bold ${fullyPaid ? 'text-emerald-600' : paidAmount > 0 ? 'text-amber-600' : 'text-slate-500'}`}>
+                            <span className={`text-xs font-semibold ${fullyPaid ? 'text-emerald-600' : paidAmount > 0 ? 'text-amber-600' : 'text-slate-500'}`}>
                               {formatCurrency(paidAmount)}
                             </span>
                             {fullyPaid
-                              ? <span className="text-[9px] font-black text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-full whitespace-nowrap">✓ PAID</span>
-                              : <span className="text-[9px] font-black text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded-full whitespace-nowrap">⏳ DUE</span>
+                              ? <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-full whitespace-nowrap">✓ PAID</span>
+                              : <span className="text-xs font-semibold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded-full whitespace-nowrap">⏳ DUE</span>
                             }
                           </div>
                         </div>
@@ -1113,9 +1090,9 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
                       }, 0);
                       return (
                         <div className="grid grid-cols-3 px-4 py-2.5 bg-slate-50 border-t border-slate-200">
-                          <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Total</span>
-                          <span className="text-xs font-black text-slate-800 text-right">{formatCurrency(totalAllocated)}</span>
-                          <span className="text-xs font-black text-slate-800 text-right">{formatCurrency(totalPaid)}</span>
+                          <span className="text-xs font-semibold text-slate-500 capitalize">Total</span>
+                          <span className="text-xs font-semibold text-slate-800 text-right">{formatCurrency(totalAllocated)}</span>
+                          <span className="text-xs font-semibold text-slate-800 text-right">{formatCurrency(totalPaid)}</span>
                         </div>
                       );
                     })();
@@ -1131,12 +1108,12 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
                 if (relevant.length === 0) return null;
                 return (
                   <div className="space-y-2">
-                    <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Other Payments</h4>
+                    <h4 className="text-xs text-gray-500">Other Payments</h4>
                     <div className="rounded-xl border border-slate-100 overflow-hidden">
                       <div className="grid grid-cols-3 px-4 py-2 bg-slate-50 border-b border-slate-100">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Member</span>
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Description</span>
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Amount</span>
+                        <span className="text-xs text-gray-500">Member</span>
+                        <span className="text-xs text-gray-500">Description</span>
+                        <span className="text-xs text-gray-500 text-right">Amount</span>
                       </div>
                       {relevant.map((op, idx) => {
                         const member = teamMembers.find(m => m.id === op.recipient_id);
@@ -1144,14 +1121,14 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
                           <div key={op.id} className={`grid grid-cols-3 px-4 py-3 items-center bg-white ${idx < relevant.length - 1 ? 'border-b border-slate-50' : ''}`}>
                             <div className="flex items-center gap-2 min-w-0">
                               {member && (
-                                <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-[9px] font-black shrink-0 ${getAvatarColor(member.name)}`}>
+                                <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-semibold shrink-0 ${getAvatarColor(member.name)}`}>
                                   {getInitials(member.name)}
                                 </div>
                               )}
                               <p className="text-xs font-semibold text-slate-800 leading-none truncate">{op.recipient_name || member?.name}</p>
                             </div>
                             <span className="text-xs text-slate-500 truncate">{op.description}</span>
-                            <span className="text-xs font-bold text-slate-700 text-right">{formatCurrency(Number(op.amount || 0))}</span>
+                            <span className="text-xs font-semibold text-slate-700 text-right">{formatCurrency(Number(op.amount || 0))}</span>
                           </div>
                         );
                       })}
@@ -1188,11 +1165,11 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
           <p className="text-xs text-slate-500">Tick the fields to change. Unticked fields are left as they are.</p>
 
           <div className="p-4 bg-slate-50 rounded-xl space-y-2">
-            <label className="flex items-center gap-2 text-sm font-bold text-slate-700">
+            <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
               <input type="checkbox" checked={bulkFields.updateStream} onChange={e => setBulkFields({ ...bulkFields, updateStream: e.target.checked })} /> Revenue stream
             </label>
             {bulkFields.updateStream && (
-              <select value={bulkFields.income_stream_id} onChange={e => setBulkFields({ ...bulkFields, income_stream_id: Number(e.target.value) })} className="w-full px-4 py-2 border rounded-xl text-sm">
+              <select value={bulkFields.income_stream_id} onChange={e => setBulkFields({ ...bulkFields, income_stream_id: Number(e.target.value) })} className="w-full px-4 py-2 border rounded-lg text-sm">
                 <option value={0}>— No stream —</option>
                 {streams.map(s => <option key={s.id} value={s.id}>{s.name}{s.stripe_invoicing ? ' (Stripe invoicing)' : ''}</option>)}
               </select>
@@ -1200,12 +1177,12 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
           </div>
 
           <div className="p-4 bg-slate-50 rounded-xl space-y-2">
-            <label className="flex items-center gap-2 text-sm font-bold text-slate-700">
+            <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
               <input type="checkbox" checked={bulkFields.updateClient} onChange={e => setBulkFields({ ...bulkFields, updateClient: e.target.checked })} /> Client
             </label>
             {bulkFields.updateClient && (
               <>
-                <input list="bulk-client-options" value={bulkFields.client_name} onChange={e => setBulkFields({ ...bulkFields, client_name: e.target.value })} placeholder="Start typing a client..." className="w-full px-4 py-2 border rounded-xl text-sm" />
+                <input list="bulk-client-options" value={bulkFields.client_name} onChange={e => setBulkFields({ ...bulkFields, client_name: e.target.value })} placeholder="Start typing a client..." className="w-full px-4 py-2 border rounded-lg text-sm" />
                 <datalist id="bulk-client-options">{clientNames.map(n => <option key={n} value={n} />)}</datalist>
                 {bulkFields.client_name.trim() && !clientNames.some(n => n.toLowerCase() === bulkFields.client_name.trim().replace(/\s+/g, ' ').toLowerCase()) && (
                   <p className="text-[11px] font-semibold text-amber-600">New client — check the spelling, or pick an existing one from the list.</p>
@@ -1215,12 +1192,12 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
           </div>
 
           <div className="p-4 bg-slate-50 rounded-xl space-y-2">
-            <label className="flex items-center gap-2 text-sm font-bold text-slate-700">
+            <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
               <input type="checkbox" checked={bulkFields.updateDev} onChange={e => setBulkFields({ ...bulkFields, updateDev: e.target.checked })} /> Assign developer
             </label>
             {bulkFields.updateDev && (
               <>
-                <select value={bulkFields.team_member_id} onChange={e => setBulkFields({ ...bulkFields, team_member_id: Number(e.target.value) })} className="w-full px-4 py-2 border rounded-xl text-sm">
+                <select value={bulkFields.team_member_id} onChange={e => setBulkFields({ ...bulkFields, team_member_id: Number(e.target.value) })} className="w-full px-4 py-2 border rounded-lg text-sm">
                   <option value={0}>Choose team member...</option>
                   {teamMembers.map(m => <option key={m.id} value={m.id}>{m.name} · {m.role}</option>)}
                 </select>
@@ -1230,11 +1207,11 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
           </div>
 
           <div className="p-4 bg-slate-50 rounded-xl space-y-2">
-            <label className="flex items-center gap-2 text-sm font-bold text-slate-700">
+            <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
               <input type="checkbox" checked={bulkFields.updateDate} onChange={e => setBulkFields({ ...bulkFields, updateDate: e.target.checked })} /> Project date
             </label>
             {bulkFields.updateDate && (
-              <input type="date" value={bulkFields.date} onChange={e => setBulkFields({ ...bulkFields, date: e.target.value })} className="w-full px-4 py-2 border rounded-xl text-sm" />
+              <input type="date" value={bulkFields.date} onChange={e => setBulkFields({ ...bulkFields, date: e.target.value })} className="w-full px-4 py-2 border rounded-lg text-sm" />
             )}
           </div>
         </div>

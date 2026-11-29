@@ -88,19 +88,16 @@ const IncomeStreamsView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-800">Income Streams</h2>
-          <p className="text-slate-500">Configure platforms and automatic commission calculation rules.</p>
-        </div>
+        <p className="text-sm text-gray-500">Configure platforms and automatic commission calculation rules.</p>
         {auth?.canAccess('incomeStreams') && (
           <button 
             onClick={() => {
               setFormData({ name: '', platform: '', platform_fee_percent: 0, commission_structure: [], is_active: true, stripe_invoicing: false });
               setShowModal(true);
             }}
-            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl transition-all shadow-lg shadow-blue-500/20 font-bold"
+            className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg bg-ink-600 text-white text-sm font-medium hover:bg-ink-700 disabled:opacity-60 whitespace-nowrap"
           >
             <Plus size={20} />
             <span>Create Stream</span>
@@ -108,11 +105,11 @@ const IncomeStreamsView: React.FC = () => {
         )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {loading ? (
-          <div className="col-span-full text-center py-20 text-slate-400">Loading platforms...</div>
+          <div className="col-span-full text-center py-12 text-slate-400">Loading platforms...</div>
         ) : streams.length === 0 ? (
-          <div className="col-span-full py-20 bg-white rounded-2xl border border-dashed border-slate-300 text-center text-slate-400">No income streams configured.</div>
+          <div className="col-span-full py-12 bg-white rounded-2xl border border-dashed border-slate-300 text-center text-slate-400">No income streams configured.</div>
         ) : streams.map((stream) => (
           <div key={stream.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col group hover:border-blue-300 transition-all">
             <div className="p-6 flex-1">
@@ -120,29 +117,29 @@ const IncomeStreamsView: React.FC = () => {
                 <div className="p-3 bg-blue-50 text-blue-600 rounded-xl group-hover:bg-blue-600 group-hover:text-white transition-all">
                   <Database size={24} />
                 </div>
-                <button onClick={() => handleToggleActive(stream.id, stream.is_active)} className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider transition-all ${stream.is_active ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-400'}`}>
+                <button onClick={() => handleToggleActive(stream.id, stream.is_active)} className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold capitalize  transition-all ${stream.is_active ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-400'}`}>
                   {stream.is_active ? <ToggleRight size={14} /> : <ToggleLeft size={14} />}
                   {stream.is_active ? 'Active' : 'Inactive'}
                 </button>
               </div>
-              <h3 className="text-xl font-bold text-slate-800">{stream.name}</h3>
+              <h3 className="text-xl font-semibold text-slate-800">{stream.name}</h3>
               <p className="text-sm text-slate-500 mb-6">
                 {stream.platform}
-                {stream.stripe_invoicing && <span className="ml-2 px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded-md text-[10px] font-bold uppercase tracking-wider">Stripe invoicing</span>}
+                {stream.stripe_invoicing && <span className="ml-2 px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded-md text-xs font-semibold capitalize">Stripe invoicing</span>}
               </p>
               <div className="grid grid-cols-2 gap-4 mb-6">
                 <div className="bg-slate-50 p-3 rounded-xl border border-slate-100">
-                  <p className="text-[10px] font-bold text-slate-400 uppercase">Platform Fee</p>
-                  <p className="text-lg font-black text-slate-900">{stream.platform_fee_percent}%</p>
+                  <p className="text-xs text-gray-500">Platform Fee</p>
+                  <p className="text-lg font-semibold text-slate-900">{stream.platform_fee_percent}%</p>
                 </div>
                 <div className="bg-slate-50 p-3 rounded-xl border border-slate-100">
-                  <p className="text-[10px] font-bold text-slate-400 uppercase">Rules</p>
-                  <p className="text-lg font-black text-slate-900">{stream.commission_structure?.length || 0}</p>
+                  <p className="text-xs text-gray-500">Rules</p>
+                  <p className="text-lg font-semibold text-slate-900">{stream.commission_structure?.length || 0}</p>
                 </div>
               </div>
             </div>
             <div className="px-6 py-4 bg-slate-50 border-t border-slate-100 flex gap-3">
-              <button onClick={() => { setFormData(stream); setShowModal(true); }} className="flex-1 py-2 text-xs font-bold text-slate-600 bg-white border border-slate-200 rounded-lg hover:border-blue-300 hover:text-blue-600 transition-all flex items-center justify-center gap-2">
+              <button onClick={() => { setFormData(stream); setShowModal(true); }} className="flex-1 py-2 text-xs font-semibold text-slate-600 bg-white border border-slate-200 rounded-lg hover:border-blue-300 hover:text-blue-600 transition-all flex items-center justify-center gap-2">
                 <Edit2 size={14} /> Edit Settings
               </button>
               <button onClick={() => { if(confirm('Delete stream?')) db.delete('income_streams', stream.id).then(loadData); }} className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"><Trash2 size={16} /></button>
@@ -152,41 +149,41 @@ const IncomeStreamsView: React.FC = () => {
       </div>
 
       <Modal title="Income Stream Configuration" isOpen={showModal} onClose={() => setShowModal(false)} onSave={handleSave} maxWidth="max-w-3xl">
-        <div className="space-y-6">
+        <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Stream Name</label>
-              <input type="text" required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full px-4 py-2 border rounded-xl" placeholder="e.g. Upwork Main" />
+              <label className="block text-sm font-medium text-gray-700 mb-1">Stream Name</label>
+              <input type="text" required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full px-4 py-2 border rounded-lg" placeholder="e.g. Upwork Main" />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Platform</label>
-              <input type="text" required value={formData.platform} onChange={e => setFormData({...formData, platform: e.target.value})} className="w-full px-4 py-2 border rounded-xl" placeholder="e.g. Upwork" />
+              <label className="block text-sm font-medium text-gray-700 mb-1">Platform</label>
+              <input type="text" required value={formData.platform} onChange={e => setFormData({...formData, platform: e.target.value})} className="w-full px-4 py-2 border rounded-lg" placeholder="e.g. Upwork" />
             </div>
           </div>
           <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Platform Service Fee (%)</label>
-            <input type="number" step="0.01" required value={formData.platform_fee_percent} onChange={e => setFormData({...formData, platform_fee_percent: parseFloat(e.target.value)})} className="w-full px-4 py-2 border rounded-xl font-bold" />
+            <label className="block text-sm font-medium text-gray-700 mb-1">Platform Service Fee (%)</label>
+            <input type="number" step="0.01" required value={formData.platform_fee_percent} onChange={e => setFormData({...formData, platform_fee_percent: parseFloat(e.target.value)})} className="w-full px-4 py-2 border rounded-lg" />
           </div>
           <label className="flex items-start gap-3 p-4 bg-indigo-50 border border-indigo-100 rounded-xl cursor-pointer">
             <input type="checkbox" checked={!!formData.stripe_invoicing} onChange={e => setFormData({...formData, stripe_invoicing: e.target.checked})} className="mt-0.5 w-4 h-4" />
             <span>
-              <span className="block text-sm font-bold text-slate-800">Invoice through Stripe</span>
+              <span className="block text-sm font-semibold text-slate-800">Invoice through Stripe</span>
               <span className="block text-xs text-slate-500">Projects in this stream appear on the Invoices page. Paid invoices create revenue entries using this stream's platform fee.</span>
             </span>
           </label>
 
           <div className="space-y-4 pt-4 border-t border-slate-100">
             <div className="flex items-center justify-between">
-              <h4 className="font-black text-slate-400 text-[11px] uppercase tracking-widest flex items-center gap-2">Commission Rules</h4>
-              <button type="button" onClick={addCommissionRule} className="text-xs font-bold text-blue-600 hover:underline transition-all">+ Add Rule</button>
+              <h4 className="font-semibold text-slate-400 text-[11px] capitalize flex items-center gap-2">Commission Rules</h4>
+              <button type="button" onClick={addCommissionRule} className="text-xs font-semibold text-blue-600 hover:underline transition-all">+ Add Rule</button>
             </div>
             <div className="space-y-4">
               {(formData.commission_structure || []).map((rule: any, idx: number) => (
-                <div key={idx} className="bg-slate-50/50 p-6 rounded-[24px] border border-slate-100 relative group">
+                <div key={idx} className="bg-slate-50/50 p-6 rounded-xl border border-slate-100 relative group">
                   <button type="button" onClick={() => removeCommissionRule(idx)} className="absolute top-4 right-4 p-1 text-slate-300 hover:text-red-500 transition-colors"><X size={18} /></button>
                   <div className="grid grid-cols-4 gap-4 mb-4">
                     <div className="col-span-2">
-                      <label className="text-[9px] text-slate-400 font-black uppercase tracking-widest mb-1 block">Team Member</label>
+                      <label className="text-sm font-medium text-gray-700 mb-1 block">Team Member</label>
                       <SearchableSelect
                         options={teamMembers.map(tm => ({ value: tm.name, label: `${tm.name} (${tm.role})` }))}
                         value={rule.name}
@@ -195,15 +192,15 @@ const IncomeStreamsView: React.FC = () => {
                       />
                     </div>
                     <div>
-                      <label className="text-[9px] text-slate-400 font-black uppercase tracking-widest mb-1 block">Type</label>
-                      <select value={rule.type} onChange={e => updateCommissionRule(idx, 'type', e.target.value)} className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-xs bg-white font-bold outline-none">
+                      <label className="text-sm font-medium text-gray-700 mb-1 block">Type</label>
+                      <select value={rule.type} onChange={e => updateCommissionRule(idx, 'type', e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white outline-none focus:border-ink-400 focus:ring-2 focus:ring-ink-100">
                         <option value="percentage">%</option>
                         <option value="fixed">$</option>
                       </select>
                     </div>
                     <div>
-                      <label className="text-[9px] text-slate-400 font-black uppercase tracking-widest mb-1 block">Base</label>
-                      <select value={rule.calculationBase} onChange={e => updateCommissionRule(idx, 'calculationBase', e.target.value)} className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-xs bg-white font-bold outline-none">
+                      <label className="text-sm font-medium text-gray-700 mb-1 block">Base</label>
+                      <select value={rule.calculationBase} onChange={e => updateCommissionRule(idx, 'calculationBase', e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white outline-none focus:border-ink-400 focus:ring-2 focus:ring-ink-100">
                         <option value="gross">Gross</option>
                         <option value="net">Net</option>
                         <option value="remaining">Rem.</option>
@@ -212,14 +209,14 @@ const IncomeStreamsView: React.FC = () => {
                   </div>
                   <div className="grid grid-cols-4 gap-4 items-end">
                     <div>
-                      <label className="text-[9px] text-slate-400 font-black uppercase tracking-widest mb-1 block">Value</label>
-                      <input type="number" step="0.01" required value={rule.value} onChange={e => updateCommissionRule(idx, 'value', parseFloat(e.target.value))} className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-xs font-black bg-white outline-none" />
+                      <label className="text-sm font-medium text-gray-700 mb-1 block">Value</label>
+                      <input type="number" step="0.01" required value={rule.value} onChange={e => updateCommissionRule(idx, 'value', parseFloat(e.target.value))} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white outline-none focus:border-ink-400 focus:ring-2 focus:ring-ink-100" />
                     </div>
-                    <div className="col-span-3 flex gap-6 pb-2 px-1">
-                      <label className="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                    <div className="col-span-3 flex gap-4 pb-2 px-1">
+                      <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
                         <input type="checkbox" checked={rule.deductConnects} onChange={e => updateCommissionRule(idx, 'deductConnects', e.target.checked)} className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" /> Deduct Connects
                       </label>
-                      <label className="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                      <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
                         <input type="checkbox" checked={rule.deductProduction} onChange={e => updateCommissionRule(idx, 'deductProduction', e.target.checked)} className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" /> Deduct Production
                       </label>
                     </div>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowUp, ArrowDown, ChevronsUpDown } from 'lucide-react';
 import { SortDir } from '../utils/useSort';
+import { labelCase } from '../utils/labelCase';
 
 interface SortHeaderProps {
   label: React.ReactNode;
@@ -19,7 +20,7 @@ const SortHeader: React.FC<SortHeaderProps> = ({ label, sortKey, activeKey, dir,
   return (
     <th className={className} aria-sort={active ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
       <button type="button" onClick={() => onSort(sortKey)} className={`inline-flex w-full items-center gap-1 ${justify} [text-transform:inherit] [letter-spacing:inherit] hover:text-gray-700 ${active ? 'text-gray-800' : ''}`}>
-        {label}
+        {typeof label === 'string' ? labelCase(label) : label}
         {active ? (dir === 'asc' ? <ArrowUp size={12} /> : <ArrowDown size={12} />) : <ChevronsUpDown size={12} className="opacity-40" />}
       </button>
     </th>

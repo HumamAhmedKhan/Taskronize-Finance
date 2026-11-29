@@ -356,13 +356,13 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
           <div
             key={a.team_member_id}
             title={a.name}
-            className={`w-8 h-8 rounded-full ${AVATAR_COLORS[a.team_member_id % AVATAR_COLORS.length]} text-white text-[10px] font-bold flex items-center justify-center border-2 border-surface-container-lowest`}
+            className={`w-8 h-8 rounded-full ${AVATAR_COLORS[a.team_member_id % AVATAR_COLORS.length]} text-white text-xs font-semibold flex items-center justify-center border-2 border-surface-container-lowest`}
           >
             {getInitials(a.name)}
           </div>
         ))}
         {extra > 0 && (
-          <div className="w-8 h-8 rounded-full bg-surface-container-low text-outline text-[10px] font-bold flex items-center justify-center border-2 border-surface-container-lowest">
+          <div className="w-8 h-8 rounded-full bg-surface-container-low text-outline text-xs font-semibold flex items-center justify-center border-2 border-surface-container-lowest">
             +{extra}
           </div>
         )}
@@ -371,18 +371,13 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
   };
 
   return (
-    <div className="space-y-8">
-      {/* Page Header */}
-      <div className="mb-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <h1 className="text-4xl font-extrabold tracking-tight text-on-surface">Team Tasks</h1>
-      </div>
-
+    <div className="space-y-5">
       {/* Filters row */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-3">
         <select
           value={filterAssignee ?? ''}
           onChange={e => setFilterAssignee(e.target.value ? Number(e.target.value) : null)}
-          className="px-4 py-2.5 border border-outline-variant rounded-xl text-sm bg-surface-container-lowest outline-none focus:ring-2 focus:ring-primary/20 font-medium text-on-surface"
+          className="px-3 py-2 border border-outline-variant rounded-lg text-sm bg-surface-container-lowest outline-none focus:ring-2 focus:ring-primary/20 font-medium text-on-surface"
         >
           <option value="">All members</option>
           {teamMembers.map(m => (
@@ -392,7 +387,7 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
         <select
           value={filterProject ?? ''}
           onChange={e => setFilterProject(e.target.value ? Number(e.target.value) : null)}
-          className="px-4 py-2.5 border border-outline-variant rounded-xl text-sm bg-surface-container-lowest outline-none focus:ring-2 focus:ring-primary/20 font-medium text-on-surface"
+          className="px-3 py-2 border border-outline-variant rounded-lg text-sm bg-surface-container-lowest outline-none focus:ring-2 focus:ring-primary/20 font-medium text-on-surface"
         >
           <option value="">All projects</option>
           {projects.map(p => (
@@ -420,12 +415,12 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
               {/* Group header */}
               <div className="flex items-center gap-3 mb-4 px-2">
                 <span
-                  className="px-2.5 py-0.5 rounded text-xs font-bold uppercase tracking-wider"
+                  className="px-2.5 py-0.5 rounded text-xs font-semibold capitalize"
                   style={group.key === 'todo' ? { backgroundColor: '#fea619', color: '#684000' } : { backgroundColor: '#dcfce7', color: '#166534' }}
                 >
                   {group.label}
                 </span>
-                <span className="text-sm font-bold text-outline">{groupTasks.length} Tasks</span>
+                <span className="text-sm font-semibold text-outline">{groupTasks.length} Tasks</span>
                 <div className="flex-grow h-px bg-surface-container-high ml-4" />
               </div>
 
@@ -435,10 +430,10 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
                   <table className="w-full text-left border-collapse table-fixed">
                     <thead>
                       <tr className="bg-surface-container-low/50 border-b border-outline-variant/10">
-                        {th('title', 'Task Name', 'px-6 py-4 text-[11px] font-bold uppercase tracking-widest text-outline w-[45%]')}
-                        {th('assignees', 'Assignees', 'px-6 py-4 text-[11px] font-bold uppercase tracking-widest text-outline w-[25%]')}
-                        {th('due', 'Due Date', 'px-6 py-4 text-[11px] font-bold uppercase tracking-widest text-outline w-[15%] text-right', 'right')}
-                        {th('priority', 'Priority', 'px-6 py-4 text-[11px] font-bold uppercase tracking-widest text-outline w-[15%] text-right', 'right')}
+                        {th('title', 'Task Name', 'px-3 py-2.5 text-[11px] font-semibold capitalize text-outline w-[45%]')}
+                        {th('assignees', 'Assignees', 'px-3 py-2.5 text-[11px] font-semibold capitalize text-outline w-[25%]')}
+                        {th('due', 'Due Date', 'px-3 py-2.5 text-[11px] font-semibold capitalize text-outline w-[15%] text-right', 'right')}
+                        {th('priority', 'Priority', 'px-3 py-2.5 text-[11px] font-semibold capitalize text-outline w-[15%] text-right', 'right')}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-surface-container-low">
@@ -448,7 +443,7 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
                         const isCompleted = task.completed;
                         return (
                           <tr key={task.id} className={`transition-colors group ${isCompleted ? 'opacity-50' : 'hover:bg-surface-container-low/30'}`}>
-                            <td className="px-6 py-5">
+                            <td className="px-3 py-2.5">
                               <div className="flex items-center gap-3">
                                 {/* Checkbox */}
                                 <button
@@ -502,14 +497,14 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
                                 )}
                               </div>
                             </td>
-                            <td className="px-6 py-5">
+                            <td className="px-3 py-2.5">
                               {task.assignees.length > 0 ? (
                                 <AssigneeAvatars assignees={task.assignees} />
                               ) : (
                                 <span className="text-outline-variant text-xs">—</span>
                               )}
                             </td>
-                            <td className="px-6 py-5 text-right">
+                            <td className="px-3 py-2.5 text-right">
                               {task.due_date ? (
                                 <span className={`text-xs font-semibold px-2 py-1 rounded ${overdue ? 'bg-error-container text-on-error-container' : 'text-on-surface-variant bg-surface-container'}`}>
                                   {formatDueDate(task.due_date)}
@@ -518,8 +513,8 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
                                 <span className="text-outline text-xs">—</span>
                               )}
                             </td>
-                            <td className="px-6 py-5 text-right">
-                              <span className={`px-2 py-1 text-[10px] font-bold rounded uppercase ${PRIORITY_STYLES[task.priority]}`}>
+                            <td className="px-3 py-2.5 text-right">
+                              <span className={`px-2 py-1 text-xs font-semibold rounded capitalize ${PRIORITY_STYLES[task.priority]}`}>
                                 {task.priority}
                               </span>
                             </td>
@@ -535,7 +530,7 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
                   <div className="p-4 border-t border-outline-variant/10">
                     <button
                       onClick={() => openAddModal(group.key)}
-                      className="flex items-center gap-2 text-xs font-bold text-primary hover:bg-primary/5 px-3 py-2 rounded-lg transition-all active:scale-95"
+                      className="flex items-center gap-2 text-xs font-semibold text-primary hover:bg-primary/5 px-3 py-2 rounded-lg transition-all"
                     >
                       <span className="material-symbols-outlined text-sm">add</span> Add Task
                     </button>
@@ -550,7 +545,7 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
       {/* FAB */}
       <button
         onClick={() => openAddModal('todo')}
-        className="fixed bottom-8 right-8 h-14 px-6 rounded-full bg-gradient-to-br from-primary to-primary-container text-on-primary flex items-center gap-3 shadow-[0_12px_24px_rgba(0,74,198,0.25)] hover:scale-105 active:scale-95 z-50 transition-transform font-bold text-sm tracking-wide group"
+        className="fixed bottom-8 right-8 h-14 px-6 rounded-full bg-gradient-to-br from-primary to-primary-container text-on-primary flex items-center gap-3 shadow-[0_12px_24px_rgba(0,74,198,0.25)] hover:scale-105 z-50 transition-transform font-semibold text-sm group"
       >
         <span className="material-symbols-outlined group-hover:rotate-90 transition-transform duration-300">add</span>
         Create Task
@@ -561,7 +556,7 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
           <div className="bg-surface-container-lowest w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
             <div className="px-6 py-4 border-b border-outline-variant/10 flex items-center justify-between">
-              <h3 className="font-bold text-on-surface">Edit Task</h3>
+              <h3 className="font-semibold text-on-surface">Edit Task</h3>
               <button onClick={() => { setEditTask(null); setEditComments([]); setNewComment(''); }} className="p-1 hover:bg-surface-container rounded-lg transition-colors">
                 <span className="material-symbols-outlined text-lg">close</span>
               </button>
@@ -570,24 +565,24 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
             <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
               {/* Title */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-widest text-outline mb-2">Title *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Title *</label>
                 <input
                   type="text"
                   value={editForm.title}
                   onChange={e => setEditForm(p => ({ ...p, title: e.target.value }))}
                   onKeyDown={e => e.key === 'Enter' && handleEditSave()}
                   autoFocus
-                  className="w-full px-4 py-2.5 border border-outline-variant rounded-xl outline-none focus:ring-2 focus:ring-primary/20 text-sm bg-surface-container-low text-on-surface"
+                  className="w-full px-3 py-2 border border-outline-variant rounded-lg outline-none focus:ring-2 focus:ring-primary/20 text-sm bg-surface-container-low text-on-surface"
                 />
               </div>
 
               {/* Project */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-widest text-outline mb-2">Project</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Project</label>
                 <select
                   value={editForm.project_id}
                   onChange={e => setEditForm(p => ({ ...p, project_id: e.target.value }))}
-                  className="w-full px-4 py-2.5 border border-outline-variant rounded-xl outline-none focus:ring-2 focus:ring-primary/20 text-sm bg-surface-container-low text-on-surface"
+                  className="w-full px-3 py-2 border border-outline-variant rounded-lg outline-none focus:ring-2 focus:ring-primary/20 text-sm bg-surface-container-low text-on-surface"
                 >
                   <option value="">No project</option>
                   {projects.map(p => (
@@ -598,7 +593,7 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
 
               {/* Assignees */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-widest text-outline mb-2">Assignees</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Assignees</label>
                 <div className="border border-outline-variant rounded-xl p-2 max-h-36 overflow-y-auto space-y-0.5">
                   {teamMembers.map(m => (
                     <label key={m.id} className="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-surface-container-low cursor-pointer">
@@ -625,23 +620,23 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
               {/* Due date + Priority */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-widest text-outline mb-2">Due date</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Due date</label>
                   <input
                     type="date"
                     value={editForm.due_date}
                     onChange={e => setEditForm(p => ({ ...p, due_date: e.target.value }))}
-                    className="w-full px-3 py-2.5 border border-outline-variant rounded-xl outline-none focus:ring-2 focus:ring-primary/20 text-sm bg-surface-container-low text-on-surface"
+                    className="w-full px-3 py-2.5 border border-outline-variant rounded-lg outline-none focus:ring-2 focus:ring-primary/20 text-sm bg-surface-container-low text-on-surface"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-widest text-outline mb-2">Priority</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Priority</label>
                   <div className="flex gap-1">
                     {(['high', 'medium', 'low'] as const).map(p => (
                       <button
                         key={p}
                         type="button"
                         onClick={() => setEditForm(prev => ({ ...prev, priority: p }))}
-                        className={`flex-1 py-2 rounded-lg text-[10px] font-black uppercase transition-all ${
+                        className={`flex-1 py-2 rounded-lg text-xs font-semibold capitalize transition-all ${
                           editForm.priority === p
                             ? p === 'high' ? 'bg-error-container text-on-error-container'
                               : p === 'medium' ? 'bg-secondary-container text-on-secondary-container'
@@ -659,18 +654,18 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
 
             {/* Comment Thread */}
             <div className="px-6 pb-4 pt-2 border-t border-outline-variant/10 mt-2">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-outline mb-3">Comments</p>
+              <p className="text-[11px] font-semibold capitalize text-outline mb-3">Comments</p>
               {editComments.length > 0 && (
                 <div className="space-y-3 mb-4 max-h-40 overflow-y-auto pr-1">
                   {editComments.map(c => (
                     <div key={c.id} className="flex gap-2.5">
-                      <div className="w-7 h-7 rounded-full bg-surface-container flex items-center justify-center shrink-0 text-[10px] font-bold text-on-surface-variant uppercase">
+                      <div className="w-7 h-7 rounded-full bg-surface-container flex items-center justify-center shrink-0 text-xs font-semibold text-on-surface-variant capitalize">
                         {c.user_name.split(' ').map((n: string) => n[0]).join('').slice(0, 2)}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-baseline gap-1.5">
                           <span className="text-xs font-semibold text-on-surface">{c.user_name}</span>
-                          <span className="text-[10px] text-outline">
+                          <span className="text-xs text-outline">
                             {(() => {
                               const diff = Date.now() - new Date(c.created_at).getTime();
                               const mins = Math.floor(diff / 60000);
@@ -695,12 +690,12 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
                   onChange={e => setNewComment(e.target.value)}
                   onKeyDown={e => e.key === 'Enter' && !e.shiftKey && handleSaveComment()}
                   placeholder="Add a comment… use @username to mention"
-                  className="flex-1 px-3 py-2 border border-outline-variant rounded-xl text-xs bg-surface-container-low text-on-surface outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-outline/50"
+                  className="flex-1 px-3 py-2 border border-outline-variant rounded-lg text-sm bg-surface-container-low text-on-surface outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-outline/50"
                 />
                 <button
                   onClick={handleSaveComment}
                   disabled={!newComment.trim() || commentSaving}
-                  className="px-3 py-2 bg-primary text-on-primary rounded-xl text-xs font-bold disabled:opacity-40 hover:bg-primary-container transition-colors shrink-0"
+                  className="px-3 py-2 bg-primary text-on-primary rounded-xl text-xs font-semibold disabled:opacity-40 hover:bg-primary-container transition-colors shrink-0"
                 >
                   {commentSaving ? '…' : 'Post'}
                 </button>
@@ -708,13 +703,13 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
             </div>
 
             <div className="px-6 py-4 border-t border-outline-variant/10 flex gap-3">
-              <button onClick={() => { setEditTask(null); setEditComments([]); setNewComment(''); }} className="flex-1 py-2.5 px-4 border border-outline-variant rounded-xl text-on-surface font-bold text-sm hover:bg-surface-container transition-colors">
+              <button onClick={() => { setEditTask(null); setEditComments([]); setNewComment(''); }} className="flex-1 py-2.5 px-4 border border-outline-variant rounded-xl text-on-surface font-semibold text-sm hover:bg-surface-container transition-colors">
                 Cancel
               </button>
               <button
                 onClick={handleEditSave}
                 disabled={!editForm.title.trim() || editSaving}
-                className="flex-1 py-2.5 px-4 bg-primary text-on-primary rounded-xl font-bold text-sm hover:bg-primary-container transition-colors disabled:opacity-40"
+                className="flex-1 py-2.5 px-4 bg-primary text-on-primary rounded-xl font-semibold text-sm hover:bg-primary-container transition-colors disabled:opacity-40"
               >
                 {editSaving ? 'Saving...' : 'Save Changes'}
               </button>
@@ -728,7 +723,7 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
           <div className="bg-surface-container-lowest w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
             <div className="px-6 py-4 border-b border-outline-variant/10 flex items-center justify-between">
-              <h3 className="font-bold text-on-surface">Add Team Task</h3>
+              <h3 className="font-semibold text-on-surface">Add Team Task</h3>
               <button
                 onClick={() => setShowAddModal(false)}
                 className="p-1 hover:bg-surface-container rounded-lg transition-colors"
@@ -740,7 +735,7 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
             <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
               {/* Title */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-widest text-outline mb-2">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
                   Title *
                 </label>
                 <input
@@ -750,19 +745,19 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
                   onKeyDown={e => e.key === 'Enter' && handleSaveTask()}
                   placeholder="Task title..."
                   autoFocus
-                  className="w-full px-4 py-2.5 border border-outline-variant rounded-xl outline-none focus:ring-2 focus:ring-primary/20 text-sm bg-surface-container-low text-on-surface"
+                  className="w-full px-3 py-2 border border-outline-variant rounded-lg outline-none focus:ring-2 focus:ring-primary/20 text-sm bg-surface-container-low text-on-surface"
                 />
               </div>
 
               {/* Project */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-widest text-outline mb-2">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
                   Project
                 </label>
                 <select
                   value={addForm.project_id}
                   onChange={e => setAddForm(p => ({ ...p, project_id: e.target.value }))}
-                  className="w-full px-4 py-2.5 border border-outline-variant rounded-xl outline-none focus:ring-2 focus:ring-primary/20 text-sm bg-surface-container-low text-on-surface"
+                  className="w-full px-3 py-2 border border-outline-variant rounded-lg outline-none focus:ring-2 focus:ring-primary/20 text-sm bg-surface-container-low text-on-surface"
                 >
                   <option value="">No project</option>
                   {projects.map(p => (
@@ -773,7 +768,7 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
 
               {/* Assignees */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-widest text-outline mb-2">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
                   Assignees
                 </label>
                 <div className="border border-outline-variant rounded-xl p-2 max-h-36 overflow-y-auto space-y-0.5">
@@ -804,18 +799,18 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
               {/* Due date + Priority */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-widest text-outline mb-2">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
                     Due date
                   </label>
                   <input
                     type="date"
                     value={addForm.due_date}
                     onChange={e => setAddForm(p => ({ ...p, due_date: e.target.value }))}
-                    className="w-full px-3 py-2.5 border border-outline-variant rounded-xl outline-none focus:ring-2 focus:ring-primary/20 text-sm bg-surface-container-low text-on-surface"
+                    className="w-full px-3 py-2.5 border border-outline-variant rounded-lg outline-none focus:ring-2 focus:ring-primary/20 text-sm bg-surface-container-low text-on-surface"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-widest text-outline mb-2">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
                     Priority
                   </label>
                   <div className="flex gap-1">
@@ -824,7 +819,7 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
                         key={p}
                         type="button"
                         onClick={() => setAddForm(prev => ({ ...prev, priority: p }))}
-                        className={`flex-1 py-2 rounded-lg text-[10px] font-black uppercase transition-all ${
+                        className={`flex-1 py-2 rounded-lg text-xs font-semibold capitalize transition-all ${
                           addForm.priority === p
                             ? p === 'high'
                               ? 'bg-error-container text-on-error-container'
@@ -845,14 +840,14 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
             <div className="px-6 py-4 border-t border-outline-variant/10 flex gap-3">
               <button
                 onClick={() => setShowAddModal(false)}
-                className="flex-1 py-2.5 px-4 border border-outline-variant rounded-xl text-on-surface font-bold text-sm hover:bg-surface-container transition-colors"
+                className="flex-1 py-2.5 px-4 border border-outline-variant rounded-xl text-on-surface font-semibold text-sm hover:bg-surface-container transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSaveTask}
                 disabled={!addForm.title.trim() || saving}
-                className="flex-1 py-2.5 px-4 bg-primary text-on-primary rounded-xl font-bold text-sm hover:bg-primary-container transition-colors disabled:opacity-40"
+                className="flex-1 py-2.5 px-4 bg-primary text-on-primary rounded-xl font-semibold text-sm hover:bg-primary-container transition-colors disabled:opacity-40"
               >
                 {saving ? 'Saving...' : 'Add Task'}
               </button>
@@ -866,7 +861,7 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
           <div className="bg-surface-container-lowest w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
             <div className="px-6 py-4 border-b border-outline-variant/10 flex items-center justify-between">
-              <h3 className="font-bold text-on-surface">Project Details</h3>
+              <h3 className="font-semibold text-on-surface">Project Details</h3>
               <button
                 onClick={() => setProjectInfo(null)}
                 className="p-1 hover:bg-surface-container rounded-lg transition-colors"
@@ -880,17 +875,17 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
             ) : projectInfo && (
               <div className="p-6 space-y-4">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-widest text-outline mb-0.5">
+                  <p className="text-[11px] font-semibold capitalize text-outline mb-0.5">
                     Project
                   </p>
-                  <p className="font-bold text-on-surface text-lg leading-tight">
+                  <p className="font-semibold text-on-surface text-lg leading-tight">
                     {projectInfo.project.project_name}
                   </p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-widest text-outline mb-0.5">
+                    <p className="text-[11px] font-semibold capitalize text-outline mb-0.5">
                       Client
                     </p>
                     <p className="text-sm font-medium text-on-surface">
@@ -898,7 +893,7 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-widest text-outline mb-0.5">
+                    <p className="text-[11px] font-semibold capitalize text-outline mb-0.5">
                       Value
                     </p>
                     <p className="text-sm font-medium text-on-surface">
@@ -906,10 +901,10 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-widest text-outline mb-0.5">
+                    <p className="text-[11px] font-semibold capitalize text-outline mb-0.5">
                       Status
                     </p>
-                    <span className="px-2 py-0.5 bg-surface-container text-on-surface-variant rounded-md text-xs font-bold">
+                    <span className="px-2 py-0.5 bg-surface-container text-on-surface-variant rounded-md text-xs font-semibold">
                       {projectInfo.status}
                     </span>
                   </div>
@@ -917,7 +912,7 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
 
                 {projectInfo.project.project_description && (
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-widest text-outline mb-0.5">
+                    <p className="text-[11px] font-semibold capitalize text-outline mb-0.5">
                       Description
                     </p>
                     <p className="text-sm text-on-surface-variant leading-relaxed">
@@ -928,7 +923,7 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
 
                 {projectInfo.assignees.length > 0 && (
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-widest text-outline mb-2">
+                    <p className="text-[11px] font-semibold capitalize text-outline mb-2">
                       Team
                     </p>
                     <div className="space-y-2">
@@ -937,7 +932,7 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
                           <div
                             className={`w-7 h-7 rounded-full ${
                               AVATAR_COLORS[i % AVATAR_COLORS.length]
-                            } text-white text-[10px] font-bold flex items-center justify-center shrink-0`}
+                            } text-white text-xs font-semibold flex items-center justify-center shrink-0`}
                           >
                             {getInitials(a.name)}
                           </div>

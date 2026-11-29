@@ -68,11 +68,11 @@ const MyEarningsView: React.FC<MyEarningsViewProps> = ({ currentUser, globalStar
   };
 
   if (loading) {
-    return <div className="p-8 text-center text-slate-500">Loading earnings...</div>;
+    return <div className="p-5 text-center text-slate-500">Loading earnings...</div>;
   }
 
   if (!teamMember && currentUser.user_type !== 'partner') {
-    return <div className="p-8 text-center text-slate-500">No team member profile found.</div>;
+    return <div className="p-5 text-center text-slate-500">No team member profile found.</div>;
   }
 
   // ─── TEAM MEMBER VIEW ────────────────────────────────────────────────────────
@@ -112,47 +112,44 @@ const MyEarningsView: React.FC<MyEarningsViewProps> = ({ currentUser, globalStar
     }).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
     return (
-      <div className="space-y-6 max-w-7xl mx-auto w-full font-manrope">
-        <header className="mb-8">
-          <h1 className="text-3xl font-black text-slate-900 tracking-tight mb-2">My Earnings</h1>
-          <p className="text-slate-500 font-medium">Track your project allocations and payments.</p>
-        </header>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div className="space-y-4 max-w-7xl mx-auto w-full font-manrope">
+        <p className="text-sm text-gray-500">Your project allocations and payments.</p>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
             <div className="flex items-center gap-3 mb-2">
               <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600"><DollarSign size={20} /></div>
-              <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wider">Allocated (Selected Period)</h3>
+              <h3 className="text-sm font-semibold text-slate-500 capitalize">Allocated (Selected Period)</h3>
             </div>
-            <div className="text-3xl font-black text-slate-900">{formatCurrency(totalAllocatedThisMonth)}</div>
+            <div className="text-2xl font-semibold text-slate-900">{formatCurrency(totalAllocatedThisMonth)}</div>
           </div>
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
             <div className="flex items-center gap-3 mb-2">
               <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600"><CheckCircle2 size={20} /></div>
-              <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wider">Paid (Selected Period)</h3>
+              <h3 className="text-sm font-semibold text-slate-500 capitalize">Paid (Selected Period)</h3>
             </div>
-            <div className="text-3xl font-black text-slate-900">{formatCurrency(totalPaidThisMonth)}</div>
+            <div className="text-2xl font-semibold text-slate-900">{formatCurrency(totalPaidThisMonth)}</div>
           </div>
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
             <div className="flex items-center gap-3 mb-2">
               <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600"><Clock size={20} /></div>
-              <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wider">Pending Balance</h3>
+              <h3 className="text-sm font-semibold text-slate-500 capitalize">Pending Balance</h3>
             </div>
-            <div className="text-3xl font-black text-slate-900">{formatCurrency(pendingBalance)}</div>
+            <div className="text-2xl font-semibold text-slate-900">{formatCurrency(pendingBalance)}</div>
           </div>
         </div>
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="p-6 border-b border-slate-200">
-            <h3 className="text-lg font-bold text-slate-900">Allocation Details</h3>
+            <h3 className="text-lg font-semibold text-slate-900">Allocation Details</h3>
           </div>
           <Table
             data={tableData}
             rowKey={(row) => row.id}
             columns={[
-              { header: 'PROJECT', sortValue: (row) => row.project_name, render: (row) => <span className="font-bold text-slate-900">{row.project_name}</span> },
+              { header: 'PROJECT', sortValue: (row) => row.project_name, render: (row) => <span className="font-semibold text-slate-900">{row.project_name}</span> },
               { header: 'DATE', sortValue: (row) => row.date, render: (row) => <span className="text-slate-500">{row.date ? new Date(row.date).toLocaleDateString() : '—'}</span> },
-              { header: 'ALLOCATION', sortValue: (row) => Number(row.allocation), render: (row) => <span className="font-bold text-slate-700">{formatCurrency(row.allocation)}</span> },
-              { header: 'PAID', sortValue: (row) => Number(row.paid), render: (row) => <span className="text-emerald-600 font-bold">{formatCurrency(row.paid)}</span> },
-              { header: 'PENDING', sortValue: (row) => Number(row.pending), render: (row) => <span className={`font-bold ${row.pending > 0 ? 'text-amber-600' : 'text-slate-500'}`}>{formatCurrency(row.pending)}</span> }
+              { header: 'ALLOCATION', sortValue: (row) => Number(row.allocation), render: (row) => <span className="font-semibold text-slate-700">{formatCurrency(row.allocation)}</span> },
+              { header: 'PAID', sortValue: (row) => Number(row.paid), render: (row) => <span className="text-emerald-600 font-semibold">{formatCurrency(row.paid)}</span> },
+              { header: 'PENDING', sortValue: (row) => Number(row.pending), render: (row) => <span className={`font-semibold ${row.pending > 0 ? 'text-amber-600' : 'text-slate-500'}`}>{formatCurrency(row.pending)}</span> }
             ]}
           />
         </div>
@@ -160,7 +157,7 @@ const MyEarningsView: React.FC<MyEarningsViewProps> = ({ currentUser, globalStar
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="p-6 border-b border-slate-200 flex items-center gap-3">
             <Receipt size={18} className="text-slate-400" />
-            <h3 className="text-lg font-bold text-slate-900">Payment History</h3>
+            <h3 className="text-lg font-semibold text-slate-900">Payment History</h3>
           </div>
           <div className="overflow-x-auto">
             <Sorted
@@ -170,21 +167,21 @@ const MyEarningsView: React.FC<MyEarningsViewProps> = ({ currentUser, globalStar
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200">
-                  {th('date', 'Date', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
-                  {th('amount', 'Amount Paid', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
-                  {th('note', 'Note', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
-                  <th className="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider text-center">Details</th>
+                  {th('date', 'Date', 'px-3 py-2.5 text-xs font-semibold text-slate-500 capitalize ')}
+                  {th('amount', 'Amount Paid', 'px-3 py-2.5 text-xs font-semibold text-slate-500 capitalize ')}
+                  {th('note', 'Note', 'px-3 py-2.5 text-xs font-semibold text-slate-500 capitalize ')}
+                  <th className="px-3 py-2.5 text-xs font-semibold text-slate-500 capitalize text-center">Details</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {sortedMyPayments.length === 0 ? (
-                  <tr><td colSpan={4} className="p-8 text-center text-slate-500">No payments recorded yet.</td></tr>
+                  <tr><td colSpan={4} className="px-3 py-2.5 text-center text-slate-500">No payments recorded yet.</td></tr>
                 ) : sortedMyPayments.map((p: any) => (
                   <tr key={p.id} className="hover:bg-slate-50 transition-colors group cursor-pointer" onClick={() => setViewingPayment(p)}>
-                    <td className="p-4 text-sm text-slate-500 whitespace-nowrap">{new Date(p.date).toLocaleDateString()}</td>
-                    <td className="p-4 font-bold text-emerald-600">{formatCurrency(Number(p.total_amount || 0))}</td>
-                    <td className="p-4 text-sm text-slate-600">{p.notes ? p.notes.replace(/\s*PaidIDs:\[.*?\]/, '').trim() : '—'}</td>
-                    <td className="p-4 text-center">
+                    <td className="px-3 py-2.5 text-sm text-slate-500 whitespace-nowrap">{new Date(p.date).toLocaleDateString()}</td>
+                    <td className="px-3 py-2.5 font-semibold text-emerald-600">{formatCurrency(Number(p.total_amount || 0))}</td>
+                    <td className="px-3 py-2.5 text-sm text-slate-600">{p.notes ? p.notes.replace(/\s*PaidIDs:\[.*?\]/, '').trim() : '—'}</td>
+                    <td className="px-3 py-2.5 text-center">
                       <button className="p-2 text-indigo-300 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all opacity-0 group-hover:opacity-100">
                         <Eye size={16} />
                       </button>
@@ -221,7 +218,7 @@ const MyEarningsView: React.FC<MyEarningsViewProps> = ({ currentUser, globalStar
     const streamIds = currentUser.linked_income_stream_ids || [];
 
     if (!streamIds.length) {
-      return <div className="p-8 text-center text-slate-500">No linked income streams found for your partner account.</div>;
+      return <div className="p-5 text-center text-slate-500">No linked income streams found for your partner account.</div>;
     }
 
     const partnerName = teamMember?.name || currentUser.name || '';
@@ -352,23 +349,20 @@ const MyEarningsView: React.FC<MyEarningsViewProps> = ({ currentUser, globalStar
     const pendingBalance = Math.max(0, totalGross - totalProductionDeduction - totalConnectsDeduction - actualTotalPaid);
 
     return (
-      <div className="space-y-6 max-w-7xl mx-auto w-full font-manrope">
+      <div className="space-y-4 max-w-7xl mx-auto w-full font-manrope">
         {/* Header */}
-        <header className="mb-8 flex justify-between items-end">
-          <div>
-            <h1 className="text-3xl font-black text-slate-900 tracking-tight mb-2">Partner Earnings</h1>
-            <p className="text-slate-500 font-medium">Track your commissions, deductions, and payments.</p>
-          </div>
+        <header className="mb-5 flex justify-between items-end">
+          <p className="text-sm text-gray-500">Track your commissions, deductions, and payments.</p>
           <div className="flex bg-slate-100 p-1 rounded-xl">
             <button
               onClick={() => setTimeframe('month')}
-              className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${timeframe === 'month' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+              className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${timeframe === 'month' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
             >
               This Month
             </button>
             <button
               onClick={() => setTimeframe('all')}
-              className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${timeframe === 'all' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+              className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${timeframe === 'all' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
             >
               All Time
             </button>
@@ -378,32 +372,32 @@ const MyEarningsView: React.FC<MyEarningsViewProps> = ({ currentUser, globalStar
         {/* Summary cards */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-2">
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Gross Commission</h3>
-            <div className="text-xl font-black text-slate-900">{formatCurrency(totalGross)}</div>
+            <h3 className="text-xs text-gray-500 mb-2">Gross Commission</h3>
+            <div className="text-xl font-semibold text-slate-900">{formatCurrency(totalGross)}</div>
           </div>
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Prod. Deductions</h3>
-            <div className="text-xl font-black text-rose-500">
+            <h3 className="text-xs text-gray-500 mb-2">Prod. Deductions</h3>
+            <div className="text-xl font-semibold text-rose-500">
               {totalProductionDeduction > 0 ? `-${formatCurrency(totalProductionDeduction)}` : '—'}
             </div>
           </div>
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm border-l-4 border-l-orange-300">
-            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Connects (Monthly)</h3>
-            <div className="text-xl font-black text-orange-500">
+            <h3 className="text-xs text-gray-500 mb-2">Connects (Monthly)</h3>
+            <div className="text-xl font-semibold text-orange-500">
               {totalConnectsDeduction > 0 ? `-${formatCurrency(totalConnectsDeduction)}` : '—'}
             </div>
           </div>
-          <div className="bg-slate-900 p-5 rounded-2xl shadow-sm">
-            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Net Commission</h3>
-            <div className="text-xl font-black text-white">{formatCurrency(Math.max(0, totalGross - totalProductionDeduction - totalConnectsDeduction))}</div>
+          <div className="bg-ink-900 p-5 rounded-xl">
+            <h3 className="text-xs text-gray-500 mb-2">Net Commission</h3>
+            <div className="text-xl font-semibold text-white">{formatCurrency(Math.max(0, totalGross - totalProductionDeduction - totalConnectsDeduction))}</div>
           </div>
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Total Paid</h3>
-            <div className="text-xl font-black text-emerald-600">{formatCurrency(actualTotalPaid)}</div>
+            <h3 className="text-xs text-gray-500 mb-2">Total Paid</h3>
+            <div className="text-xl font-semibold text-emerald-600">{formatCurrency(actualTotalPaid)}</div>
           </div>
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm border-l-4 border-l-amber-400">
-            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Pending Balance</h3>
-            <div className={`text-xl font-black ${pendingBalance > 0 ? 'text-amber-600' : 'text-slate-500'}`}>
+            <h3 className="text-xs text-gray-500 mb-2">Pending Balance</h3>
+            <div className={`text-xl font-semibold ${pendingBalance > 0 ? 'text-amber-600' : 'text-slate-500'}`}>
               {formatCurrency(pendingBalance)}
             </div>
           </div>
@@ -424,7 +418,7 @@ const MyEarningsView: React.FC<MyEarningsViewProps> = ({ currentUser, globalStar
         {/* Project Breakdown table */}
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="p-6 border-b border-slate-200">
-            <h3 className="text-lg font-bold text-slate-900">Project Breakdown</h3>
+            <h3 className="text-lg font-semibold text-slate-900">Project Breakdown</h3>
           </div>
           <div className="overflow-x-auto">
             <Sorted
@@ -439,44 +433,44 @@ const MyEarningsView: React.FC<MyEarningsViewProps> = ({ currentUser, globalStar
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200">
-                  {th('date', 'Date', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
-                  {th('project', 'Project Name', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
-                  {th('stream', 'Revenue Stream', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
-                  {th('revenue', 'Revenue', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
-                  {th('gross', 'Gross', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
-                  {th('deduction', 'Prod. Ded.', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
-                  {th('net', 'Net', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
-                  {th('paid', 'Paid', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
-                  {th('pending', 'Pending', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
+                  {th('date', 'Date', 'px-3 py-2.5 text-xs font-semibold text-slate-500 capitalize ')}
+                  {th('project', 'Project Name', 'px-3 py-2.5 text-xs font-semibold text-slate-500 capitalize ')}
+                  {th('stream', 'Revenue Stream', 'px-3 py-2.5 text-xs font-semibold text-slate-500 capitalize ')}
+                  {th('revenue', 'Revenue', 'px-3 py-2.5 text-xs font-semibold text-slate-500 capitalize ')}
+                  {th('gross', 'Gross', 'px-3 py-2.5 text-xs font-semibold text-slate-500 capitalize ')}
+                  {th('deduction', 'Prod. Ded.', 'px-3 py-2.5 text-xs font-semibold text-slate-500 capitalize ')}
+                  {th('net', 'Net', 'px-3 py-2.5 text-xs font-semibold text-slate-500 capitalize ')}
+                  {th('paid', 'Paid', 'px-3 py-2.5 text-xs font-semibold text-slate-500 capitalize ')}
+                  {th('pending', 'Pending', 'px-3 py-2.5 text-xs font-semibold text-slate-500 capitalize ')}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {sortedBreakdown.map((row: any) => (
                   <tr key={row.id} className="hover:bg-slate-50 transition-colors">
-                    <td className="p-4 text-sm text-slate-500 whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-sm text-slate-500 whitespace-nowrap">
                       {new Date(row.date).toLocaleDateString()}
                     </td>
-                    <td className="p-4">
+                    <td className="px-3 py-2.5">
                       <span className="font-semibold text-slate-800">{row.projectName}</span>
                     </td>
-                    <td className="p-4">
+                    <td className="px-3 py-2.5">
                       <span className="text-sm text-slate-500">{row.streamName}</span>
                     </td>
-                    <td className="p-4 font-medium text-slate-700">{formatCurrency(row.revenueAmount)}</td>
-                    <td className="p-4 font-bold text-slate-900">{formatCurrency(row.grossCommission)}</td>
-                    <td className="p-4 text-sm">
+                    <td className="px-3 py-2.5 font-medium text-slate-700">{formatCurrency(row.revenueAmount)}</td>
+                    <td className="px-3 py-2.5 font-semibold text-slate-900">{formatCurrency(row.grossCommission)}</td>
+                    <td className="px-3 py-2.5 text-sm">
                       {row.productionDeduction > 0
                         ? <span className="text-rose-500">-{formatCurrency(row.productionDeduction)}</span>
                         : <span className="text-slate-400">—</span>}
                     </td>
-                    <td className="p-4 font-black text-slate-900">{formatCurrency(row.netCommission)}</td>
-                    <td className="p-4 font-bold text-emerald-600">{formatCurrency(row.amountPaid)}</td>
-                    <td className="p-4 font-bold text-amber-600">{formatCurrency(row.pending)}</td>
+                    <td className="px-3 py-2.5 font-semibold text-slate-900">{formatCurrency(row.netCommission)}</td>
+                    <td className="px-3 py-2.5 font-semibold text-emerald-600">{formatCurrency(row.amountPaid)}</td>
+                    <td className="px-3 py-2.5 font-semibold text-amber-600">{formatCurrency(row.pending)}</td>
                   </tr>
                 ))}
                 {tableData.length === 0 && (
                   <tr>
-                    <td colSpan={9} className="p-8 text-center text-slate-500">No revenue found for this period.</td>
+                    <td colSpan={9} className="px-3 py-2.5 text-center text-slate-500">No revenue found for this period.</td>
                   </tr>
                 )}
               </tbody>
@@ -489,7 +483,7 @@ const MyEarningsView: React.FC<MyEarningsViewProps> = ({ currentUser, globalStar
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="p-6 border-b border-slate-200 flex items-center gap-3">
             <Receipt size={18} className="text-slate-400" />
-            <h3 className="text-lg font-bold text-slate-900">Payment History</h3>
+            <h3 className="text-lg font-semibold text-slate-900">Payment History</h3>
           </div>
           <div className="overflow-x-auto">
             <Sorted
@@ -499,27 +493,27 @@ const MyEarningsView: React.FC<MyEarningsViewProps> = ({ currentUser, globalStar
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200">
-                  {th('date', 'Date', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
-                  {th('amount', 'Amount Paid', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
-                  {th('note', 'Note', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
-                  {th('by', 'Recorded By', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
-                  <th className="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider text-center">Details</th>
+                  {th('date', 'Date', 'px-3 py-2.5 text-xs font-semibold text-slate-500 capitalize ')}
+                  {th('amount', 'Amount Paid', 'px-3 py-2.5 text-xs font-semibold text-slate-500 capitalize ')}
+                  {th('note', 'Note', 'px-3 py-2.5 text-xs font-semibold text-slate-500 capitalize ')}
+                  {th('by', 'Recorded By', 'px-3 py-2.5 text-xs font-semibold text-slate-500 capitalize ')}
+                  <th className="px-3 py-2.5 text-xs font-semibold text-slate-500 capitalize text-center">Details</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {partnerPayments.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="p-8 text-center text-slate-500">No payments recorded yet.</td>
+                    <td colSpan={5} className="px-3 py-2.5 text-center text-slate-500">No payments recorded yet.</td>
                   </tr>
                 ) : sortedPartnerPayments.map((p: any) => (
                   <tr key={p.id} className="hover:bg-slate-50 transition-colors group cursor-pointer" onClick={() => setViewingPayment(p)}>
-                    <td className="p-4 text-sm text-slate-500 whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-sm text-slate-500 whitespace-nowrap">
                       {new Date(p.date).toLocaleDateString()}
                     </td>
-                    <td className="p-4 font-bold text-emerald-600">{formatCurrency(Number(p.total_amount || 0))}</td>
-                    <td className="p-4 text-sm text-slate-600">{p.notes ? p.notes.replace(/\s*PaidIDs:\[.*?\]/, '').trim() : '—'}</td>
-                    <td className="p-4 text-sm text-slate-500">{p.recorded_by || p.admin_name || '—'}</td>
-                    <td className="p-4 text-center">
+                    <td className="px-3 py-2.5 font-semibold text-emerald-600">{formatCurrency(Number(p.total_amount || 0))}</td>
+                    <td className="px-3 py-2.5 text-sm text-slate-600">{p.notes ? p.notes.replace(/\s*PaidIDs:\[.*?\]/, '').trim() : '—'}</td>
+                    <td className="px-3 py-2.5 text-sm text-slate-500">{p.recorded_by || p.admin_name || '—'}</td>
+                    <td className="px-3 py-2.5 text-center">
                       <button className="p-2 text-indigo-300 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all opacity-0 group-hover:opacity-100">
                         <Eye size={16} />
                       </button>

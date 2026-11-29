@@ -45,69 +45,63 @@ const Login: React.FC = () => {
     }
   };
 
+  const inputCls = 'w-full h-10 px-3 rounded-lg border border-gray-300 bg-white text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-ink-500 focus:ring-2 focus:ring-ink-100';
   return (
-    <div className="min-h-screen bg-slate-900 flex items-center justify-center p-6">
-      <div className="w-full max-w-md">
-        <div className="bg-white rounded-2xl shadow-2xl overflow-hidden p-8">
-          <div className="text-center mb-10">
-            <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center font-bold text-white text-3xl mx-auto mb-4">T</div>
-            <h1 className="text-2xl font-bold text-slate-800">Taskronize Finance</h1>
-            <p className="text-slate-500 mt-2">Sign in to manage your workspace</p>
-          </div>
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
+      <div className="w-full max-w-sm">
+        <div className="flex items-center gap-2.5 mb-5">
+          <div className="w-8 h-8 bg-brand rounded-lg flex items-center justify-center font-semibold text-white">T</div>
+          <span className="text-lg font-semibold tracking-tight text-gray-900">Taskronize</span>
+        </div>
+        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+          <h1 className="text-xl font-semibold text-gray-900">Sign in</h1>
+          <p className="text-sm text-gray-500 mt-1 mb-6">Use the username your administrator gave you.</p>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
-              <div className="bg-red-50 text-red-600 p-4 rounded-lg text-sm font-medium border border-red-100">
+              <div role="alert" className="bg-rose-50 text-rose-700 px-3 py-2.5 rounded-lg text-sm border border-rose-100">
                 {error}
               </div>
             )}
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-2">Username</label>
+              <label htmlFor="login-username" className="block text-sm font-medium text-gray-700 mb-1.5">Username</label>
               <input
+                id="login-username"
                 type="text"
                 required
+                autoComplete="username"
+                autoFocus
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
-                placeholder="Enter your username"
+                className={inputCls}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-2">Password</label>
+              <label htmlFor="login-password" className="block text-sm font-medium text-gray-700 mb-1.5">Password</label>
               <input
+                id="login-password"
                 type="password"
                 required
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
-                placeholder="••••••••"
+                className={inputCls}
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl transition-all shadow-lg shadow-blue-500/30 flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full h-10 bg-ink-600 hover:bg-ink-700 text-white text-sm font-medium rounded-lg flex items-center justify-center gap-2 disabled:opacity-60"
             >
-              {loading ? (
-                <Loader2 className="animate-spin" size={20} />
-              ) : (
-                <>
-                  <LogIn size={20} />
-                  <span>Sign In</span>
-                </>
-              )}
+              {loading ? <Loader2 className="animate-spin" size={18} /> : <LogIn size={16} />}
+              <span>{loading ? 'Signing in' : 'Sign in'}</span>
             </button>
           </form>
-
-          <div className="mt-8 pt-8 border-t border-slate-100 text-center">
-            <p className="text-sm text-slate-400">
-              Forgot password? Please contact your administrator.
-            </p>
-          </div>
         </div>
+        <p className="text-sm text-gray-500 mt-4">Forgot your password? Ask an administrator to reset it.</p>
       </div>
     </div>
   );

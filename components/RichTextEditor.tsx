@@ -415,7 +415,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({ teamMembers, onSubmit }
         <div style={{ ...getPopupStyle(slashMenu.rect, 240), background: 'white', border: '1px solid #e2e8f0', borderRadius: 12, boxShadow: '0 8px 32px rgba(0,0,0,0.12)', width: 240, maxHeight: 320, overflowY: 'auto', padding: '6px 0' }}>
           {groupedSlash.map(group => (
             <div key={group.group}>
-              <div style={{ padding: '4px 12px 2px', fontSize: 10, fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{group.group}</div>
+              <div style={{ padding: '4px 12px 2px', fontSize: 10, fontWeight: 500, color: '#646C79' }}>{group.group}</div>
               {group.items.map(cmd => {
                 const idx = slashMenu.items.indexOf(cmd);
                 const active = idx === slashMenu.selectedIndex;
@@ -438,7 +438,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({ teamMembers, onSubmit }
       {/* ── Mention popup ── */}
       {mentionMenu.open && mentionMenu.items.length > 0 && (
         <div style={{ ...getPopupStyle(mentionMenu.rect, 220), background: 'white', border: '1px solid #e2e8f0', borderRadius: 12, boxShadow: '0 8px 32px rgba(0,0,0,0.12)', width: 220, maxHeight: 260, overflowY: 'auto', padding: '6px 0' }}>
-          <div style={{ padding: '4px 12px 2px', fontSize: 10, fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Team Members</div>
+          <div style={{ padding: '4px 12px 2px', fontSize: 10, fontWeight: 500, color: '#646C79' }}>Team Members</div>
           {mentionMenu.items.map((member, idx) => {
             const active = idx === mentionMenu.selectedIndex;
             return (

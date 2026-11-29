@@ -291,7 +291,7 @@ const InvoicesView: React.FC = () => {
           {step !== 'client' && step !== 'done' && (
             <button onClick={() => setStep(step === 'review' ? 'projects' : 'client')} className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><ArrowLeft size={18} /></button>
           )}
-          <h3 className="font-bold text-slate-800">
+          <h3 className="font-semibold text-slate-800">
             {step === 'client' && 'New invoice — choose client'}
             {step === 'projects' && `New invoice — ${client?.name}`}
             {step === 'review' && 'Review invoice'}
@@ -306,7 +306,7 @@ const InvoicesView: React.FC = () => {
           <div className="max-w-xl space-y-3">
             <div className="relative">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input autoFocus value={query} onChange={e => setQuery(e.target.value)} placeholder="Type the client's name..." className="w-full pl-9 pr-4 py-3 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/20" />
+              <input autoFocus value={query} onChange={e => setQuery(e.target.value)} placeholder="Type the client's name..." className="w-full pl-9 pr-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500/20" />
             </div>
             <div className="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden">
               {suggestions.length === 0 && <p className="p-4 text-sm text-slate-500">No client matches. Add them on the Clients tab first.</p>}
@@ -335,7 +335,7 @@ const InvoicesView: React.FC = () => {
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <div className="relative flex-1 min-w-[12rem] max-w-sm">
                 <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input value={projectSearch} onChange={e => setProjectSearch(e.target.value)} placeholder="Filter projects..." className="w-full pl-8 pr-3 py-2 border border-slate-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500/20" />
+                <input value={projectSearch} onChange={e => setProjectSearch(e.target.value)} placeholder="Filter projects..." className="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500/20" />
               </div>
               <span className="text-xs text-slate-500 tabular-nums">{visibleBalances.length} shown</span>
               {doneCount > 0 && (
@@ -356,7 +356,7 @@ const InvoicesView: React.FC = () => {
                   by={{ project: b => b.project_name, value: b => b.project_value, paid: b => b.paid, open: b => b.open_invoiced, remaining: b => b.remaining }}
                 >{({ rows: sortedBalances, th }) => (
                 <table className="w-full text-sm">
-                  <thead className="md:sticky md:top-0 z-10 bg-slate-50 text-[11px] uppercase text-slate-500 shadow-[0_1px_0_0_rgb(241,245,249)]">
+                  <thead className="md:sticky md:top-0 z-10 bg-slate-50 text-[11px] capitalize text-slate-500 shadow-[0_1px_0_0_rgb(241,245,249)]">
                     <tr>
                       <th className="p-3 w-10"><input type="checkbox" aria-label="Select all shown" checked={allShownSelected} onChange={toggleAllShown} disabled={selectableShown.length === 0} /></th>
                       <th className="p-3 w-8 text-right">#</th>
@@ -378,7 +378,7 @@ const InvoicesView: React.FC = () => {
                           <td className="p-3 text-right hidden sm:table-cell">{formatCurrency(b.project_value)}</td>
                           <td className="p-3 text-right hidden sm:table-cell">{formatCurrency(b.paid)}</td>
                           <td className="p-3 text-right hidden sm:table-cell">{formatCurrency(b.open_invoiced)}</td>
-                          <td className="p-3 text-right font-bold">{done ? 'Nothing left' : formatCurrency(b.remaining)}</td>
+                          <td className="p-3 text-right font-semibold">{done ? 'Nothing left' : formatCurrency(b.remaining)}</td>
                         </tr>
                       );
                     })}
@@ -400,8 +400,8 @@ const InvoicesView: React.FC = () => {
                   ] as const).map(([label, value, cls]) => (
                     // Phones keep Value + Left to invoice; the count is already on the button.
                     <div key={label} className={`min-w-0 ${['Selected', 'Paid', 'Invoiced, unpaid'].includes(label) ? 'hidden sm:block' : ''}`}>
-                      <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap">{label}</dt>
-                      <dd className={`text-sm font-bold tabular-nums whitespace-nowrap ${cls}`}>{value}</dd>
+                      <dt className="text-xs font-semibold capitalize text-slate-400 whitespace-nowrap">{label}</dt>
+                      <dd className={`text-sm font-semibold tabular-nums whitespace-nowrap ${cls}`}>{value}</dd>
                     </div>
                   ))}
                 </dl>
@@ -409,7 +409,7 @@ const InvoicesView: React.FC = () => {
                   <p className="text-xs font-semibold text-amber-700">{selectedStreamCount} income streams selected — one invoice can only cover one stream.</p>
                 )}
               </div>
-              <button disabled={selectedBalances.length === 0} onClick={() => setStep('review')} className="shrink-0 px-4 md:px-5 py-2.5 text-sm md:text-base bg-slate-900 text-white rounded-xl font-bold disabled:opacity-40">
+              <button disabled={selectedBalances.length === 0} onClick={() => setStep('review')} className="shrink-0 px-4 md:px-5 py-2.5 text-sm md:text-base bg-ink-600 text-white rounded-xl font-semibold disabled:opacity-40">
                 <span className="md:hidden">Continue ({selectedBalances.length})</span>
                 <span className="hidden md:inline">Continue with {selectedBalances.length} project{selectedBalances.length === 1 ? '' : 's'}</span>
               </button>
@@ -419,17 +419,17 @@ const InvoicesView: React.FC = () => {
         )}
 
         {step === 'review' && client && (
-          <div className="max-w-3xl space-y-6">
-            <div className="border border-slate-200 rounded-2xl p-6 space-y-6">
+          <div className="max-w-3xl space-y-4">
+            <div className="border border-slate-200 rounded-2xl p-6 space-y-4">
               <div className="flex flex-col sm:flex-row justify-between gap-4">
                 <div>
-                  <p className="text-[11px] font-bold uppercase text-slate-400">Bill to</p>
-                  <p className="font-bold text-slate-800">{client.name}</p>
+                  <p className="text-[11px] font-semibold capitalize text-slate-400">Bill to</p>
+                  <p className="font-semibold text-slate-800">{client.name}</p>
                   <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="client@email.com" className={`mt-1 w-64 max-w-full px-3 py-1.5 border rounded-lg text-sm ${email && !emailValid ? 'border-red-300' : 'border-slate-200'}`} />
                   {!client.email && <p className="text-xs text-slate-500 mt-1">Saved to the client for next time.</p>}
                 </div>
                 <div className="sm:text-right text-sm">
-                  <p className="text-[11px] font-bold uppercase text-slate-400">Due</p>
+                  <p className="text-[11px] font-semibold capitalize text-slate-400">Due</p>
                   <p className="font-semibold text-slate-800">{formatDate(dueDate)} ({DAYS_UNTIL_DUE} days)</p>
                   <p className="text-xs text-slate-500">USD</p>
                 </div>
@@ -441,10 +441,10 @@ const InvoicesView: React.FC = () => {
                   return (
                     <div key={b.project_id} className="border-t border-slate-100 pt-4 space-y-2">
                       <div className="flex flex-col sm:flex-row gap-3">
-                        <input value={line.description} onChange={e => setLine(b.project_id, { description: e.target.value })} className="flex-1 px-3 py-2 border border-slate-200 rounded-lg text-sm" />
+                        <input value={line.description} onChange={e => setLine(b.project_id, { description: e.target.value })} className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm" />
                         <div className="relative w-full sm:w-36">
                           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">$</span>
-                          <input type="number" step="0.01" min="0" value={line.amount} onChange={e => setLine(b.project_id, { amount: e.target.value })} className="w-full pl-6 pr-3 py-2 border border-slate-200 rounded-lg text-sm text-right font-semibold" />
+                          <input type="number" step="0.01" min="0" value={line.amount} onChange={e => setLine(b.project_id, { amount: e.target.value })} className="w-full pl-6 pr-3 py-2 border border-gray-300 rounded-lg text-sm text-right" />
                         </div>
                       </div>
                       <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -460,8 +460,8 @@ const InvoicesView: React.FC = () => {
               </div>
 
               <div className="border-t border-slate-200 pt-4 flex justify-between items-center">
-                <span className="font-bold text-slate-800">Total</span>
-                <span className="text-2xl font-black text-slate-900">{formatCurrency(total)}</span>
+                <span className="font-semibold text-slate-800">Total</span>
+                <span className="text-2xl font-semibold text-slate-900">{formatCurrency(total)}</span>
               </div>
             </div>
 
@@ -478,13 +478,13 @@ const InvoicesView: React.FC = () => {
             {createError && <p className="text-sm text-red-700 bg-red-50 border border-red-100 rounded-xl p-3">{createError}</p>}
 
             {/* Stays on screen while the lines above scroll. */}
-            <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] md:bottom-0 z-10 -mx-2 px-4 py-3 bg-white/95 backdrop-blur border border-slate-200 rounded-2xl shadow-lg flex items-center gap-4">
+            <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] md:bottom-0 z-10 -mx-2 px-4 py-3 bg-white/95 backdrop-blur border border-slate-200 rounded-2xl flex items-center gap-4">
               <div className="flex-1 min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap">Total · {selectedBalances.length} line{selectedBalances.length === 1 ? '' : 's'}</p>
-                <p className="text-xl font-black text-slate-900 tabular-nums">{formatCurrency(total)}</p>
+                <p className="text-xs font-semibold capitalize text-slate-400 whitespace-nowrap">Total · {selectedBalances.length} line{selectedBalances.length === 1 ? '' : 's'}</p>
+                <p className="text-xl font-semibold text-slate-900 tabular-nums">{formatCurrency(total)}</p>
                 <p className="text-xs text-slate-500 tabular-nums truncate">of {formatCurrency(selectedTotals.remaining)} left to invoice{Object.keys(lineErrors).length > 0 ? ` · ${Object.keys(lineErrors).length} line${Object.keys(lineErrors).length === 1 ? '' : 's'} need fixing` : ''}</p>
               </div>
-              <button disabled={!canCreate} onClick={createInvoice} className="shrink-0 px-4 md:px-5 py-3 text-sm md:text-base bg-blue-600 text-white rounded-xl font-bold disabled:opacity-40 flex items-center gap-2">
+              <button disabled={!canCreate} onClick={createInvoice} className="shrink-0 px-4 md:px-5 py-3 text-sm md:text-base bg-blue-600 text-white rounded-xl font-semibold disabled:opacity-40 flex items-center gap-2">
                 {creating && <Loader2 size={16} className="animate-spin" />}
                 Create payment link
               </button>
@@ -496,8 +496,8 @@ const InvoicesView: React.FC = () => {
           <div className="max-w-xl space-y-4">
             <p className="text-slate-700">Invoice <b>{created.stripe_invoice_number}</b> for <b>{formatCurrency(Number(created.total))}</b> is ready. Send this link to {client?.name}:</p>
             <div className="flex gap-2">
-              <input readOnly value={created.hosted_invoice_url || ''} className="flex-1 px-3 py-2 border border-slate-200 rounded-lg text-sm bg-slate-50" onFocus={e => e.target.select()} />
-              <button onClick={() => copyLink(created)} className="px-4 py-2 bg-slate-900 text-white rounded-lg font-bold flex items-center gap-2">
+              <input readOnly value={created.hosted_invoice_url || ''} className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white" onFocus={e => e.target.select()} />
+              <button onClick={() => copyLink(created)} className="px-4 py-2 bg-ink-600 text-white rounded-lg font-semibold flex items-center gap-2">
                 {copiedId === created.id ? <Check size={16} /> : <Copy size={16} />} {copiedId === created.id ? 'Copied' : 'Copy'}
               </button>
             </div>
@@ -510,24 +510,21 @@ const InvoicesView: React.FC = () => {
 
   // ---------- Page ----------
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {toast && (
         <div className={`fixed top-6 right-6 z-[9999] px-5 py-3 rounded-xl shadow-xl text-sm font-semibold ${toast.type === 'success' ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'}`}>{toast.message}</div>
       )}
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-800">Invoices</h2>
-          <p className="text-slate-500">Bill clients through Stripe and copy the payment link.</p>
-        </div>
+        <p className="text-sm text-gray-500">Bill clients through Stripe and copy the payment link.</p>
         <div className="flex gap-2">
           <div className="flex bg-slate-100 rounded-xl p-1">
             <button onClick={() => setTab('invoices')} className={`px-3 py-1.5 rounded-lg text-sm font-semibold flex items-center gap-1.5 ${tab === 'invoices' ? 'bg-white shadow-sm text-slate-900' : 'text-slate-500'}`}><FileText size={14} /> Invoices</button>
             <button onClick={() => setTab('clients')} className={`px-3 py-1.5 rounded-lg text-sm font-semibold flex items-center gap-1.5 ${tab === 'clients' ? 'bg-white shadow-sm text-slate-900' : 'text-slate-500'}`}><Users size={14} /> Clients</button>
           </div>
           {tab === 'invoices'
-            ? <button onClick={startNewInvoice} className="flex items-center gap-2 bg-slate-900 text-white px-4 py-2 rounded-xl font-bold"><Plus size={18} /> New invoice</button>
-            : <button onClick={() => setEditingClient({ name: '', email: '', company: '', notes: '' })} className="flex items-center gap-2 bg-slate-900 text-white px-4 py-2 rounded-xl font-bold"><Plus size={18} /> Add client</button>}
+            ? <button onClick={startNewInvoice} className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg bg-ink-600 text-white text-sm font-medium hover:bg-ink-700 disabled:opacity-60 whitespace-nowrap"><Plus size={18} /> New invoice</button>
+            : <button onClick={() => setEditingClient({ name: '', email: '', company: '', notes: '' })} className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg bg-ink-600 text-white text-sm font-medium hover:bg-ink-700 disabled:opacity-60 whitespace-nowrap"><Plus size={18} /> Add client</button>}
         </div>
       </div>
 
@@ -536,9 +533,9 @@ const InvoicesView: React.FC = () => {
           {step && renderNewInvoice()}
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             {loading ? (
-              <p className="p-10 text-center text-slate-400">Loading invoices...</p>
+              <p className="p-6 text-center text-slate-400">Loading invoices...</p>
             ) : invoices.length === 0 ? (
-              <p className="p-10 text-center text-slate-500">No invoices yet. Click “New invoice” to create the first one.</p>
+              <p className="p-6 text-center text-slate-500">No invoices yet. Click “New invoice” to create the first one.</p>
             ) : (
               <div className="divide-y divide-slate-100">
                 {invoices.map(inv => {
@@ -549,8 +546,8 @@ const InvoicesView: React.FC = () => {
                     <button type="button" onClick={() => setExpandedInvoice(expanded ? null : inv.id)} aria-expanded={expanded} className="flex-1 min-w-0 text-left group">
                       <div className="flex flex-wrap items-center gap-2">
                         <ChevronDown size={16} className={`text-slate-400 group-hover:text-slate-700 transition-transform ${expanded ? 'rotate-180' : ''}`} />
-                        <span className="font-bold text-slate-800">{inv.clients?.name}</span>
-                        <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${statusStyles[inv.status]}`}>{statusLabel[inv.status]}</span>
+                        <span className="font-semibold text-slate-800">{inv.clients?.name}</span>
+                        <span className={`px-2 py-0.5 rounded-md text-xs font-semibold capitalize  ${statusStyles[inv.status]}`}>{statusLabel[inv.status]}</span>
                         {inv.stripe_invoice_number && <span className="text-xs text-slate-400">{inv.stripe_invoice_number}</span>}
                       </div>
                       <p className="text-xs text-slate-500 truncate">{inv.invoice_lines.map(l => l.description).join(' · ')}</p>
@@ -561,23 +558,23 @@ const InvoicesView: React.FC = () => {
                       </p>
                       {inv.status === 'failed' && inv.error && <p className="text-xs text-red-600 mt-1">{inv.error}</p>}
                     </button>
-                    <div className="text-lg font-black text-slate-900 lg:w-32 lg:text-right">{formatCurrency(Number(inv.total))}</div>
+                    <div className="text-lg font-semibold text-slate-900 lg:w-32 lg:text-right">{formatCurrency(Number(inv.total))}</div>
                     <div className="flex flex-wrap gap-2 lg:w-[22rem] lg:justify-end">
                       {inv.status === 'open' && inv.hosted_invoice_url && (
                         <>
-                          <button onClick={() => copyLink(inv)} className="px-3 py-1.5 text-xs font-bold bg-slate-900 text-white rounded-lg flex items-center gap-1.5">
+                          <button onClick={() => copyLink(inv)} className="px-3 py-1.5 text-xs font-semibold bg-ink-600 text-white rounded-lg flex items-center gap-1.5">
                             {copiedId === inv.id ? <Check size={14} /> : <Copy size={14} />} {copiedId === inv.id ? 'Copied' : 'Copy link'}
                           </button>
-                          <a href={inv.hosted_invoice_url} target="_blank" rel="noreferrer" className="px-3 py-1.5 text-xs font-bold border border-slate-200 rounded-lg flex items-center gap-1.5 text-slate-600"><ExternalLink size={14} /> Open</a>
+                          <a href={inv.hosted_invoice_url} target="_blank" rel="noreferrer" className="px-3 py-1.5 text-xs font-semibold border border-slate-200 rounded-lg flex items-center gap-1.5 text-slate-600"><ExternalLink size={14} /> Open</a>
                         </>
                       )}
                       {(inv.status === 'open' || inv.status === 'creating') && (
-                        <button disabled={busyInvoice === inv.id} onClick={() => runInvoiceAction(inv, 'refresh')} className="px-3 py-1.5 text-xs font-bold border border-slate-200 rounded-lg flex items-center gap-1.5 text-slate-600 disabled:opacity-50">
+                        <button disabled={busyInvoice === inv.id} onClick={() => runInvoiceAction(inv, 'refresh')} className="px-3 py-1.5 text-xs font-semibold border border-slate-200 rounded-lg flex items-center gap-1.5 text-slate-600 disabled:opacity-50">
                           <RefreshCw size={14} className={busyInvoice === inv.id ? 'animate-spin' : ''} /> Check payment
                         </button>
                       )}
                       {(inv.status === 'open' || inv.status === 'creating' || inv.status === 'failed') && (
-                        <button disabled={busyInvoice === inv.id} onClick={() => runInvoiceAction(inv, 'void')} className="px-3 py-1.5 text-xs font-bold border border-red-100 text-red-600 rounded-lg flex items-center gap-1.5 disabled:opacity-50">
+                        <button disabled={busyInvoice === inv.id} onClick={() => runInvoiceAction(inv, 'void')} className="px-3 py-1.5 text-xs font-semibold border border-red-100 text-red-600 rounded-lg flex items-center gap-1.5 disabled:opacity-50">
                           <XCircle size={14} /> Cancel
                         </button>
                       )}
@@ -587,7 +584,7 @@ const InvoicesView: React.FC = () => {
                     <div className="px-4 sm:px-6 pb-5 space-y-4">
                       <div className="overflow-x-auto border border-slate-100 rounded-xl">
                         <table className="w-full text-sm">
-                          <thead className="bg-slate-50 text-[11px] uppercase text-slate-500">
+                          <thead className="bg-slate-50 text-[11px] capitalize text-slate-500">
                             <tr>
                               <th className="p-3 w-8 text-right">#</th>
                               <th className="p-3 text-left">Project</th>
@@ -607,8 +604,8 @@ const InvoicesView: React.FC = () => {
                           </tbody>
                           <tfoot>
                             <tr className="border-t border-slate-200">
-                              <td colSpan={3} className="p-3 text-right font-bold text-slate-700">Total</td>
-                              <td className="p-3 text-right font-black text-slate-900 tabular-nums">{formatCurrency(Number(inv.total))}</td>
+                              <td colSpan={3} className="p-3 text-right font-semibold text-slate-700">Total</td>
+                              <td className="p-3 text-right font-semibold text-slate-900 tabular-nums">{formatCurrency(Number(inv.total))}</td>
                             </tr>
                           </tfoot>
                         </table>
@@ -623,7 +620,7 @@ const InvoicesView: React.FC = () => {
                           ['Mirjan involved', inv.mirjan_involved ? 'Yes' : 'No'],
                         ] as const).map(([label, value]) => (
                           <div key={label} className="min-w-0">
-                            <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{label}</dt>
+                            <dt className="text-xs font-semibold capitalize text-slate-400">{label}</dt>
                             <dd className="text-slate-800 break-words">{value}</dd>
                           </div>
                         ))}
@@ -647,7 +644,7 @@ const InvoicesView: React.FC = () => {
           <div className="p-4 border-b border-slate-100">
             <div className="relative max-w-sm">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input value={clientSearch} onChange={e => setClientSearch(e.target.value)} placeholder="Search clients..." className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-xl outline-none" />
+              <input value={clientSearch} onChange={e => setClientSearch(e.target.value)} placeholder="Search clients..." className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg outline-none focus:border-ink-400 focus:ring-2 focus:ring-ink-100" />
             </div>
           </div>
           <div className="divide-y divide-slate-100">
@@ -661,7 +658,7 @@ const InvoicesView: React.FC = () => {
                 <button onClick={() => setEditingClient(c)} className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg"><Edit2 size={16} /></button>
               </div>
             ))}
-            {!loading && filteredClients.length === 0 && <p className="p-8 text-center text-slate-500">No clients found.</p>}
+            {!loading && filteredClients.length === 0 && <p className="p-5 text-center text-slate-500">No clients found.</p>}
           </div>
         </div>
       )}
@@ -676,8 +673,8 @@ const InvoicesView: React.FC = () => {
               ['notes', 'Notes (optional)', ''],
             ] as const).map(([key, label, placeholder]) => (
               <div key={key}>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{label}</label>
-                <input value={(editingClient as any)[key] || ''} onChange={e => setEditingClient({ ...editingClient, [key]: e.target.value })} placeholder={placeholder} className="w-full px-4 py-2 border rounded-xl" />
+                <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+                <input value={(editingClient as any)[key] || ''} onChange={e => setEditingClient({ ...editingClient, [key]: e.target.value })} placeholder={placeholder} className="w-full px-4 py-2 border rounded-lg" />
               </div>
             ))}
             {editingClient.id && <p className="text-xs text-slate-500">Renaming a client also updates the client name on all their projects.</p>}

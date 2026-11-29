@@ -1379,6 +1379,15 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
     return BG_TO_HEX[bg] || '#94a3b8';
   };
 
+  // Light wash of a colour for board cells; full-strength colour is kept for the dot.
+  const tint = (hex?: string | null) => (hex && /^#[0-9a-f]{6}$/i.test(hex) ? `${hex}1f` : 'transparent');
+  const cellLabel = (color: string | null | undefined, label: React.ReactNode) => (
+    <span className="inline-flex items-center gap-1.5 text-slate-800 font-medium">
+      {color && <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: color }} />}
+      {label}
+    </span>
+  );
+
   const getPriorityCell = (priority: string): { color: string; label: string } => {
     switch (priority) {
       case 'high':   return { color: '#ef4444', label: 'High' };
@@ -1450,7 +1459,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
   };
 
   if (loading) {
-    return <div className="p-8 text-center text-slate-500">Loading project management...</div>;
+    return <div className="p-5 text-center text-slate-500">Loading project management...</div>;
   }
 
   // ---- Mobile helpers (read from the same state the desktop views use) ----
@@ -1509,7 +1518,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
             {people.length > 0 ? (
               <span className="flex -space-x-1.5 shrink-0">
                 {people.slice(0, 3).map(m => (
-                  <span key={m.id} title={m.name} className="w-6 h-6 rounded-full bg-indigo-50 text-indigo-700 ring-2 ring-white text-[10px] font-semibold flex items-center justify-center">{mobileInitials(m.name)}</span>
+                  <span key={m.id} title={m.name} className="w-6 h-6 rounded-full bg-indigo-50 text-indigo-700 ring-2 ring-white text-xs font-semibold flex items-center justify-center">{mobileInitials(m.name)}</span>
                 ))}
               </span>
             ) : <span className="text-gray-400">Unassigned</span>}
@@ -1603,11 +1612,11 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
         >
           <label className="block space-y-1.5">
             <span className="text-[13px] font-medium text-gray-700">Project name</span>
-            <input autoFocus value={newProjectName} onChange={e => setNewProjectName(e.target.value)} placeholder="Enter project name..." className="w-full h-12 px-3 rounded-xl border border-gray-300 text-[15px] outline-none focus:ring-2 focus:ring-indigo-100" />
+            <input autoFocus value={newProjectName} onChange={e => setNewProjectName(e.target.value)} placeholder="Enter project name..." className="w-full h-12 px-3 rounded-lg border border-gray-300 text-[15px] outline-none focus:ring-2 focus:ring-indigo-100" />
           </label>
           <label className="block space-y-1.5">
             <span className="text-[13px] font-medium text-gray-700">Status</span>
-            <select value={mobileAddStatus} onChange={e => setMobileAddStatus(e.target.value)} className="w-full h-12 px-3 rounded-xl border border-gray-300 text-[15px] bg-white">
+            <select value={mobileAddStatus} onChange={e => setMobileAddStatus(e.target.value)} className="w-full h-12 px-3 rounded-lg border border-gray-300 text-[15px] bg-white">
               {mobileStatusNames.map(n => <option key={n} value={n}>{n}</option>)}
             </select>
           </label>
@@ -1616,7 +1625,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
 
       {/* ===== Mobile project detail ===== */}
       {mobileDetailProject && !mobileFullEdit && (
-        <div className="md:hidden fixed inset-0 z-[35] bg-[#f3f4f6] flex flex-col font-sans" role="dialog" aria-modal="true" aria-label={mobileDetailProject.project_name}>
+        <div className="md:hidden fixed inset-0 z-[35] bg-gray-50 flex flex-col font-sans" role="dialog" aria-modal="true" aria-label={mobileDetailProject.project_name}>
           <header className="h-14 shrink-0 bg-white border-b border-gray-200 px-1.5 flex items-center justify-between">
             <button onClick={() => setSelectedProject(null)} className="h-11 px-2 flex items-center gap-0.5 text-[15px] font-medium text-indigo-600">
               <ChevronLeft size={22} /> Project Mgmt
@@ -1737,7 +1746,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                   </li>
                 );
               })}
-              {mobileDetailTab === 'subtasks' && mobileSubs.length === 0 && <li className="py-8 text-center text-sm text-gray-500">No subtasks. Add them with Edit.</li>}
+              {mobileDetailTab === 'subtasks' && mobileSubs.length === 0 && <li className="py-5 text-center text-sm text-gray-500">No subtasks. Add them with Edit.</li>}
 
               {mobileDetailTab === 'checklist' && mobileChecklist.map(c => (
                 <li key={c.id} className="flex items-center gap-1 pr-3 min-h-[52px]">
@@ -1747,7 +1756,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                   <span className={`flex-1 text-sm ${c.completed ? 'text-gray-400 line-through' : 'text-gray-900'}`}>{c.title}</span>
                 </li>
               ))}
-              {mobileDetailTab === 'checklist' && mobileChecklist.length === 0 && <li className="py-8 text-center text-sm text-gray-500">No checklist items.</li>}
+              {mobileDetailTab === 'checklist' && mobileChecklist.length === 0 && <li className="py-5 text-center text-sm text-gray-500">No checklist items.</li>}
 
               {mobileDetailTab === 'activity' && mobileActivities.slice(0, 30).map(a => (
                 <li key={a.id} className="px-4 py-3">
@@ -1756,45 +1765,30 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                   <p className="text-[11px] text-gray-400 mt-1">{new Date(a.created_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</p>
                 </li>
               ))}
-              {mobileDetailTab === 'activity' && mobileActivities.length === 0 && <li className="py-8 text-center text-sm text-gray-500">No activity yet.</li>}
+              {mobileDetailTab === 'activity' && mobileActivities.length === 0 && <li className="py-5 text-center text-sm text-gray-500">No activity yet.</li>}
             </ul>
           </div>
         </div>
       )}
 
-      {/* ===== Desktop layout (unchanged) ===== */}
+      {/* ===== Desktop layout ===== */}
       <div className="hidden md:block md:!mt-0 space-y-4">
-      {/* View Switcher */}
-      <div className="flex items-center gap-6 border-b border-slate-200 mb-4">
-        <button
-          onClick={() => setCurrentView('list')}
-          className={`text-sm font-semibold pb-2 -mb-[1px] border-b-2 transition-colors ${currentView === 'list' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
-        >
-          List
-        </button>
-        <button
-          onClick={() => setCurrentView('kanban')}
-          className={`text-sm font-semibold pb-2 -mb-[1px] border-b-2 transition-colors ${currentView === 'kanban' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
-        >
-          Kanban
-        </button>
-        <button
-          onClick={() => setCurrentView('gantt')}
-          className={`text-sm font-semibold pb-2 -mb-[1px] border-b-2 transition-colors ${currentView === 'gantt' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
-        >
-          Gantt
-        </button>
-        <button
-          onClick={() => setCurrentView('calendar')}
-          className={`text-sm font-semibold pb-2 -mb-[1px] border-b-2 transition-colors ${currentView === 'calendar' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
-        >
-          Calendar
-        </button>
-      </div>
-
       {/* Page Header */}
       <div className="flex justify-between items-center">
-        <h1 className="text-xl font-bold tracking-tight text-slate-900">Precision Project Management</h1>
+        {/* View switcher */}
+        <div role="tablist" aria-label="View" className="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-slate-100">
+          {([['list', 'List'], ['kanban', 'Kanban'], ['gantt', 'Gantt'], ['calendar', 'Calendar']] as const).map(([v, label]) => (
+            <button
+              key={v}
+              role="tab"
+              aria-selected={currentView === v}
+              onClick={() => setCurrentView(v)}
+              className={`h-8 px-3 rounded-md text-sm ${currentView === v ? 'bg-white text-slate-900 font-medium shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
         <div className="flex items-center gap-2">
           {(currentUser.user_type === 'admin' || currentUser.permissions?.pmBulkEdit === 'full') && (
             <>
@@ -1803,7 +1797,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                   setIsBulkMode(!isBulkMode);
                   if (isBulkMode) setSelectedProjectIds(new Set());
                 }}
-                className={`flex items-center gap-1.5 px-3 py-1.5 border rounded-lg text-xs font-bold transition-all shadow-sm ${isBulkMode ? 'bg-blue-50 border-blue-200 text-blue-700' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'}`}
+                className={`flex items-center gap-1.5 px-3 py-1.5 border rounded-lg text-xs font-semibold transition-all shadow-sm ${isBulkMode ? 'bg-blue-50 border-blue-200 text-blue-700' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'}`}
               >
                 <List size={14} />
                 {isBulkMode ? 'Cancel Bulk' : 'Bulk'}
@@ -1811,7 +1805,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
               {isBulkMode && selectedProjectIds.size > 0 && (
                 <button
                   onClick={() => setShowBulkModal(true)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 text-white rounded-lg hover:bg-slate-900 transition-all text-xs font-bold shadow-sm"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 text-white rounded-lg hover:bg-ink-600 transition-all text-xs font-semibold shadow-sm"
                 >
                   <Edit2 size={14} />
                   Bulk Edit ({selectedProjectIds.size})
@@ -1822,7 +1816,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
           {(currentUser.user_type === 'admin' || currentUser.permissions?.pmManageStatuses === 'full') && (
             <button
               onClick={() => setShowPipelineModal(true)}
-              className="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm flex items-center gap-1.5"
+              className="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shadow-sm flex items-center gap-1.5"
             >
               <Layers size={14} />
               Manage Statuses
@@ -1837,14 +1831,14 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                     .map(p => p.id);
                   persistExpanded(new Set(allIds));
                 }}
-                className="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm flex items-center gap-1.5"
+                className="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shadow-sm flex items-center gap-1.5"
               >
                 <ChevronDown size={14} />
                 Expand All
               </button>
               <button
                 onClick={() => persistExpanded(new Set())}
-                className="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm flex items-center gap-1.5"
+                className="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shadow-sm flex items-center gap-1.5"
               >
                 <ChevronUp size={14} />
                 Collapse All
@@ -1853,7 +1847,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
               <div className="relative">
                 <button
                   onMouseDown={e => { e.stopPropagation(); setShowColumnMenu(v => !v); setOpenStatusDropdown(null); setOpenCcDropdown(null); }}
-                  className="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm flex items-center gap-1.5"
+                  className="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shadow-sm flex items-center gap-1.5"
                 >
                   <Layers size={14} />
                   Columns
@@ -1861,7 +1855,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                 {showColumnMenu && (
                   <div className="absolute right-0 top-full mt-1 w-64 bg-white rounded-xl shadow-xl border border-slate-100 z-50 overflow-hidden" onMouseDown={e => e.stopPropagation()}>
                     <div className="px-3 py-2 border-b border-slate-100">
-                      <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest">Manage Columns</span>
+                      <span className="text-xs text-gray-500">Manage Columns</span>
                     </div>
                     <div className="p-2 space-y-0.5">
                       {customColumns.map(col => (
@@ -1912,7 +1906,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
 
       {/* List View Groups */}
       {currentView === 'list' && (
-        <div className="space-y-6 mb-6">
+        <div className="space-y-4 mb-6">
           {groupedProjects.map(group => (
             <div key={group.status.id} className="bg-white rounded-xl border border-slate-200 shadow-sm" style={{ overflow: 'hidden' }}>
               <section 
@@ -1938,10 +1932,10 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
               >
                 {/* Group Header */}
                 <div className="flex items-center gap-2 px-4 py-3 border-b border-slate-200 bg-slate-50/50">
-                  <div className={`px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider ${group.status.color}`}>
+                  <div className={`px-1.5 py-0.5 rounded text-xs font-semibold capitalize  ${group.status.color}`}>
                     {group.status.name}
                   </div>
-                  <span className="text-slate-400 text-[10px] ml-1 font-medium">{group.projects.length}</span>
+                  <span className="text-slate-400 text-xs ml-1 font-medium">{group.projects.length}</span>
                   {isBulkMode && group.projects.length > 0 && (() => {
                     const groupIds = group.projects.map(p => p.id);
                     const allSelected = groupIds.every(id => selectedProjectIds.has(id));
@@ -1957,7 +1951,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                           }
                           setSelectedProjectIds(next);
                         }}
-                        className="ml-2 text-[10px] font-semibold text-blue-600 hover:text-blue-800 transition-colors"
+                        className="ml-2 text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors"
                       >
                         {allSelected ? 'Deselect All' : 'Select All'}
                       </button>
@@ -2089,18 +2083,18 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                                     let h = 0; for (let i = 0; i < tagName.length; i++) h = tagName.charCodeAt(i) + ((h << 5) - h);
                                     colorClass = cols[Math.abs(h) % cols.length];
                                   }
-                                  return <span key={idx} className={`text-[0.6rem] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider truncate max-w-full ${colorClass}`}>{tagName}</span>;
+                                  return <span key={idx} className={`text-xs font-semibold px-1.5 py-0.5 rounded capitalize  truncate max-w-full ${colorClass}`}>{tagName}</span>;
                                 }) : <span className="text-slate-400 text-xs">-</span>}
-                                {pData.tags && pData.tags.length > 2 && <span className="text-[0.6rem] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 uppercase tracking-wider">+{pData.tags.length - 2}</span>}
+                                {pData.tags && pData.tags.length > 2 && <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 capitalize">+{pData.tags.length - 2}</span>}
                               </div>
                             );
                             if (key === 'assignee') return (
                               <div key="assignee" className="flex items-center px-3 -space-x-1.5 shrink-0" style={{ width: getColWidth('assignee') }}>
                                 {assignees.slice(0, 3).map((a, idx) => {
                                   const initials = a.name ? a.name.split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase() : '?';
-                                  return <div key={idx} className="relative group/av"><div className="w-6 h-6 rounded-full border-2 border-white bg-blue-100 flex items-center justify-center text-[0.5rem] font-bold text-blue-600 overflow-hidden">{a.avatar_url ? <img src={a.avatar_url} alt={a.name || ''} className="w-full h-full object-cover" referrerPolicy="no-referrer" /> : initials}</div><span className="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-[10px] px-1.5 py-0.5 rounded whitespace-nowrap opacity-0 group-hover/av:opacity-100 z-50 transition-none">{a.name}</span></div>;
+                                  return <div key={idx} className="relative group/av"><div className="w-6 h-6 rounded-full border-2 border-white bg-blue-100 flex items-center justify-center text-[0.5rem] font-semibold text-blue-600 overflow-hidden">{a.avatar_url ? <img src={a.avatar_url} alt={a.name || ''} className="w-full h-full object-cover" referrerPolicy="no-referrer" /> : initials}</div><span className="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs px-1.5 py-0.5 rounded whitespace-nowrap opacity-0 group-hover/av:opacity-100 z-50 transition-none">{a.name}</span></div>;
                                 })}
-                                {assignees.length > 3 && <div className="w-6 h-6 rounded-full border-2 border-white bg-slate-100 flex items-center justify-center text-[0.5rem] font-bold text-slate-500">+{assignees.length - 3}</div>}
+                                {assignees.length > 3 && <div className="w-6 h-6 rounded-full border-2 border-white bg-slate-100 flex items-center justify-center text-[0.5rem] font-semibold text-slate-500">+{assignees.length - 3}</div>}
                                 {assignees.length === 0 && <div className="w-6 h-6 rounded-full border-2 border-dashed border-slate-300 flex items-center justify-center text-slate-400" />}
                               </div>
                             );
@@ -2111,14 +2105,14 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                             );
                             if (key === 'priority') return (
                               <div key="priority"
-                                className="relative self-stretch flex items-center justify-center shrink-0 border-x border-slate-100 text-xs font-semibold cursor-pointer select-none"
-                                style={{ width: getColWidth('priority'), backgroundColor: pc.color, color: pc.color === '#cbd5e1' ? '#94a3b8' : 'white' }}
+                                className="relative self-stretch flex items-center justify-center shrink-0 border-x border-white text-xs cursor-pointer select-none"
+                                style={{ width: getColWidth('priority'), backgroundColor: pc.color === '#cbd5e1' ? 'transparent' : tint(pc.color) }}
                                 onMouseDown={e => { e.stopPropagation(); setOpenPriorityDropdown(openPriorityDropdown === project.id ? null : project.id); setOpenStatusDropdown(null); setOpenCcDropdown(null); setShowColumnMenu(false); }}
                                 onClick={e => e.stopPropagation()}
                               >
-                                {pc.label}
+                                {pc.color === '#cbd5e1' ? <span className="text-slate-400">{pc.label}</span> : cellLabel(pc.color, pc.label)}
                                 {openPriorityDropdown === project.id && (
-                                  <div className="absolute top-full left-0 z-50 bg-white rounded-xl shadow-xl border border-slate-100 py-1 min-w-[140px]" onMouseDown={e => e.stopPropagation()} onClick={e => e.stopPropagation()}>
+                                  <div className="absolute top-full left-0 z-50 bg-white rounded-xl border border-slate-100 py-1 min-w-[140px]" onMouseDown={e => e.stopPropagation()} onClick={e => e.stopPropagation()}>
                                     {[{ value: 'high', label: 'High', color: '#ef4444' }, { value: 'medium', label: 'Medium', color: '#f97316' }, { value: 'low', label: 'Low', color: '#3b82f6' }].map(opt => (
                                       <button key={opt.value} className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-slate-50 text-left transition-colors"
                                         onClick={() => { handlePriorityChange(project.id, opt.value); setOpenPriorityDropdown(null); }}
@@ -2134,14 +2128,14 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                             );
                             if (key === 'taskStatus') return (
                               <div key="taskStatus"
-                                className="relative self-stretch flex items-center justify-center shrink-0 border-r border-slate-100 text-xs font-semibold cursor-pointer select-none"
-                                style={{ width: getColWidth('taskStatus'), backgroundColor: statusHex, color: 'white' }}
+                                className="relative self-stretch flex items-center justify-center shrink-0 border-r border-white text-xs cursor-pointer select-none"
+                                style={{ width: getColWidth('taskStatus'), backgroundColor: tint(statusHex) }}
                                 onMouseDown={e => { e.stopPropagation(); setOpenStatusDropdown(openStatusDropdown === project.id ? null : project.id); setOpenCcDropdown(null); setOpenPriorityDropdown(null); setShowColumnMenu(false); }}
                                 onClick={e => e.stopPropagation()}
                               >
-                                {pData.status || 'Kickoff'}
+                                {cellLabel(statusHex, pData.status || 'Kickoff')}
                                 {openStatusDropdown === project.id && (
-                                  <div className="absolute top-full left-0 z-50 bg-white rounded-xl shadow-xl border border-slate-100 py-1 min-w-[160px]" onMouseDown={e => e.stopPropagation()} onClick={e => e.stopPropagation()}>
+                                  <div className="absolute top-full left-0 z-50 bg-white rounded-xl border border-slate-100 py-1 min-w-[160px]" onMouseDown={e => e.stopPropagation()} onClick={e => e.stopPropagation()}>
                                     {statuses.map(s => (
                                       <button key={s.id} className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-slate-50 text-left transition-colors"
                                         onClick={() => { handleStatusChange(project.id, s.name); setOpenStatusDropdown(null); }}
@@ -2164,14 +2158,14 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                               const isOpen = openCcDropdown?.projectId === project.id && openCcDropdown?.colId === col.id;
                               return (
                                 <div key={key}
-                                  className="relative self-stretch flex items-center justify-center shrink-0 border-r border-slate-100 text-xs font-semibold cursor-pointer select-none"
-                                  style={{ width: getColWidth(key), backgroundColor: opt?.color || 'transparent', color: opt ? 'white' : '#94a3b8' }}
+                                  className="relative self-stretch flex items-center justify-center shrink-0 border-r border-white text-xs cursor-pointer select-none"
+                                  style={{ width: getColWidth(key), backgroundColor: tint(opt?.color) }}
                                   onMouseDown={e => { e.stopPropagation(); setOpenCcDropdown(isOpen ? null : { projectId: project.id, colId: col.id }); setOpenStatusDropdown(null); setOpenPriorityDropdown(null); setShowColumnMenu(false); }}
                                   onClick={e => e.stopPropagation()}
                                 >
-                                  {val || '—'}
+                                  {val ? cellLabel(opt?.color, val) : <span className="text-slate-400">—</span>}
                                   {isOpen && (
-                                    <div className="absolute top-full left-0 z-50 bg-white rounded-xl shadow-xl border border-slate-100 py-1 min-w-[150px]" onMouseDown={e => e.stopPropagation()} onClick={e => e.stopPropagation()}>
+                                    <div className="absolute top-full left-0 z-50 bg-white rounded-xl border border-slate-100 py-1 min-w-[150px]" onMouseDown={e => e.stopPropagation()} onClick={e => e.stopPropagation()}>
                                       <button className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-slate-50 text-left transition-colors"
                                         onClick={() => { const f = { ...(pData.custom_fields || {}), [col.id]: '' }; const u = { ...pData, custom_fields: f }; setManagementData(prev => ({ ...prev, [project.id]: u })); saveManagementData(project.id, u); setOpenCcDropdown(null); }}
                                       >
@@ -2209,7 +2203,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                                   onClick={(e) => { e.stopPropagation(); if (!isReady && !isGenerating && !noPcb) handleGenerateBrief(project); }}
                                   disabled={isReady || isGenerating || noPcb}
                                   title={noPcb ? 'No PCB doc linked yet' : isReady ? 'Brief already generated' : 'Generate project brief'}
-                                  className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all whitespace-nowrap ${
+                                  className={`px-2 py-1 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
                                     isReady
                                       ? 'bg-emerald-50 text-emerald-600 border border-emerald-200 cursor-default'
                                       : isGenerating
@@ -2262,7 +2256,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                                 const initials = member?.name ? member.name.split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase() : '?';
                                 return (
                                   <div key="assignee" className="flex items-center px-3 shrink-0" style={{ width: getColWidth('assignee') }}>
-                                    {member ? <div className="relative group/av"><div className="w-6 h-6 rounded-full border-2 border-white bg-blue-100 flex items-center justify-center text-[0.5rem] font-bold text-blue-600 overflow-hidden">{member.avatar_url ? <img src={member.avatar_url} alt={member.name || ''} className="w-full h-full object-cover" referrerPolicy="no-referrer" /> : initials}</div><span className="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-[10px] px-1.5 py-0.5 rounded whitespace-nowrap opacity-0 group-hover/av:opacity-100 z-50 transition-none">{member.name}</span></div> : <div className="w-6 h-6 rounded-full border-2 border-dashed border-slate-300" />}
+                                    {member ? <div className="relative group/av"><div className="w-6 h-6 rounded-full border-2 border-white bg-blue-100 flex items-center justify-center text-[0.5rem] font-semibold text-blue-600 overflow-hidden">{member.avatar_url ? <img src={member.avatar_url} alt={member.name || ''} className="w-full h-full object-cover" referrerPolicy="no-referrer" /> : initials}</div><span className="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs px-1.5 py-0.5 rounded whitespace-nowrap opacity-0 group-hover/av:opacity-100 z-50 transition-none">{member.name}</span></div> : <div className="w-6 h-6 rounded-full border-2 border-dashed border-slate-300" />}
                                   </div>
                                 );
                               }
@@ -2288,7 +2282,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                   <div className="flex items-center gap-2 px-4 py-2 border-t border-slate-100" onClick={e => e.stopPropagation()}>
                     <input
                       autoFocus
-                      className="flex-1 text-xs border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                      className="flex-1 text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                       placeholder="Project name..."
                       value={newProjectName}
                       onChange={e => setNewProjectName(e.target.value)}
@@ -2297,7 +2291,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                         if (e.key === 'Escape') { setAddingToGroup(null); setNewProjectName(''); }
                       }}
                     />
-                    <button onClick={() => handleAddProject(group.status.name)} className="px-3 py-1.5 bg-slate-900 text-white rounded-lg text-xs font-medium hover:bg-slate-800 transition-colors">Add</button>
+                    <button onClick={() => handleAddProject(group.status.name)} className="px-3 py-1.5 bg-ink-600 text-white rounded-lg text-xs font-medium hover:bg-ink-700 transition-colors">Add</button>
                     <button onClick={() => { setAddingToGroup(null); setNewProjectName(''); }} className="px-3 py-1.5 text-slate-500 text-xs hover:text-slate-700 transition-colors">Cancel</button>
                   </div>
                 ) : (
@@ -2323,13 +2317,13 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
 
       {/* Kanban View */}
       {currentView === 'kanban' && (
-        <div className="flex gap-6 overflow-x-auto pb-8 snap-x">
+        <div className="flex gap-4 overflow-x-auto pb-8 snap-x">
           {groupedProjects.map(group => (
             <div key={group.status.id} className="min-w-[300px] w-[300px] flex-shrink-0 snap-start">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                   <div className={`w-2 h-2 rounded-full ${group.status.color.split(' ')[0]}`} />
-                  <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">{group.status.name} ({group.projects.length})</h3>
+                  <h3 className="text-xs font-semibold text-slate-700 capitalize">{group.status.name} ({group.projects.length})</h3>
                 </div>
               </div>
               
@@ -2406,13 +2400,13 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                               }
                               
                               return (
-                                <span key={idx} className={`text-[0.6rem] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider ${colorClass}`}>
+                                <span key={idx} className={`text-xs font-semibold px-1.5 py-0.5 rounded capitalize  ${colorClass}`}>
                                   {tagName}
                                 </span>
                               );
                             })
                           ) : (
-                            <span className="text-[0.6rem] font-bold px-1.5 py-0.5 rounded bg-slate-50 text-slate-500 uppercase tracking-wider">
+                            <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-slate-50 text-slate-500 capitalize">
                               Project #{project.id}
                             </span>
                           )}
@@ -2425,14 +2419,14 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                         <div className="flex -space-x-1.5">
                           {assignees.slice(0, 3).map((assignee, idx) => (
                             <div key={idx} className="relative group/av">
-                              <div className="w-5 h-5 rounded-full border-2 border-white bg-blue-100 flex items-center justify-center text-[0.45rem] font-bold text-blue-600 overflow-hidden">
+                              <div className="w-5 h-5 rounded-full border-2 border-white bg-blue-100 flex items-center justify-center text-[0.45rem] font-semibold text-blue-600 overflow-hidden">
                                 {assignee.avatar_url ? (
                                   <img src={assignee.avatar_url} alt={assignee.name || 'User'} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                 ) : (
                                   (assignee.name || 'U').charAt(0).toUpperCase()
                                 )}
                               </div>
-                              <span className="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-[10px] px-1.5 py-0.5 rounded whitespace-nowrap opacity-0 group-hover/av:opacity-100 z-50 transition-none">{assignee.name}</span>
+                              <span className="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs px-1.5 py-0.5 rounded whitespace-nowrap opacity-0 group-hover/av:opacity-100 z-50 transition-none">{assignee.name}</span>
                             </div>
                           ))}
                         </div>
@@ -2489,7 +2483,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
           {/* Day-of-week headers */}
           <div className="grid grid-cols-7 border-b border-slate-100">
             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
-              <div key={day} className="py-2 text-center text-xs font-semibold text-slate-400 uppercase tracking-wider">
+              <div key={day} className="py-2 text-center text-xs text-gray-500">
                 {day}
               </div>
             ))}
@@ -2640,11 +2634,11 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
               {/* Toolbar */}
               <div className="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <h3 className="font-bold text-slate-900 text-base">Today — {todayG.toLocaleDateString('default', { weekday: 'long', month: 'long', day: 'numeric' })}</h3>
+                  <h3 className="font-semibold text-slate-900 text-base">Today — {todayG.toLocaleDateString('default', { weekday: 'long', month: 'long', day: 'numeric' })}</h3>
                   <div className="flex bg-slate-100 p-1 rounded-lg">
                     {(['today', 'day', 'week', 'month'] as const).map(z => (
                       <button key={z} onClick={() => setGanttZoom(z)}
-                        className={`px-3 py-1 text-xs font-bold rounded-md transition-colors capitalize ${ganttZoom === z ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
+                        className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors capitalize ${ganttZoom === z ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
                         {z.charAt(0).toUpperCase() + z.slice(1)}
                       </button>
                     ))}
@@ -2662,17 +2656,17 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                       <div className="flex-1 min-w-0">
                         <div className="text-sm font-medium text-slate-800 truncate">{row.label}</div>
                         {row.kind === 'subtask' && row.projectName && (
-                          <div className="text-[10px] text-slate-400 truncate">{row.projectName}</div>
+                          <div className="text-xs text-slate-400 truncate">{row.projectName}</div>
                         )}
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
                         {row.assignees.length === 0 ? (
                           <span className="text-xs text-slate-400">Unassigned</span>
                         ) : row.assignees.map((name, idx) => (
-                          <span key={idx} className="px-2 py-0.5 bg-blue-50 text-blue-700 text-[10px] font-semibold rounded-full">{name}</span>
+                          <span key={idx} className="px-2 py-0.5 bg-blue-50 text-blue-700 text-xs font-semibold rounded-full">{name}</span>
                         ))}
                       </div>
-                      <span className="text-[10px] font-medium text-slate-500 shrink-0 w-20 text-right">{row.status}</span>
+                      <span className="text-xs font-medium text-slate-500 shrink-0 w-20 text-right">{row.status}</span>
                     </div>
                   ))}
                 </div>
@@ -2750,11 +2744,11 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
             {/* Toolbar */}
             <div className="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <h3 className="font-bold text-slate-900 text-base">Project Timeline</h3>
+                <h3 className="font-semibold text-slate-900 text-base">Project Timeline</h3>
                 <div className="flex bg-slate-100 p-1 rounded-lg">
                   {(['today', 'day', 'week', 'month'] as const).map(z => (
                     <button key={z} onClick={() => setGanttZoom(z)}
-                      className={`px-3 py-1 text-xs font-bold rounded-md transition-colors capitalize ${ganttZoom === z ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
+                      className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors capitalize ${ganttZoom === z ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
                       {z.charAt(0).toUpperCase() + z.slice(1)}
                     </button>
                   ))}
@@ -2775,7 +2769,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
               <div style={{ minWidth: nameWidthPx + totalChartW }}>
                 {/* Column headers */}
                 <div className="flex border-b border-slate-100 bg-slate-50/60">
-                  <div style={{ width: nameWidthPx, minWidth: nameWidthPx }} className="px-4 py-2 text-xs font-bold text-slate-400 uppercase tracking-wider border-r border-slate-100">
+                  <div style={{ width: nameWidthPx, minWidth: nameWidthPx }} className="px-4 py-2 text-xs text-gray-500 border-r border-slate-100">
                     Project
                   </div>
                   <div className="flex" style={{ width: totalChartW }}>
@@ -2783,7 +2777,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                       const isTodayCol = ganttZoom === 'day' && col.start.getTime() === todayG.getTime();
                       return (
                         <div key={i} style={{ width: colWidthPx, minWidth: colWidthPx }}
-                          className={`py-2 text-center border-r border-slate-100 text-[10px] font-medium select-none ${isTodayCol ? 'text-blue-600 font-bold bg-blue-50/40' : 'text-slate-400'}`}>
+                          className={`py-2 text-center border-r border-slate-100 text-xs font-medium select-none ${isTodayCol ? 'text-blue-600 font-semibold bg-blue-50/40' : 'text-slate-400'}`}>
                           {col.label}
                         </div>
                       );
@@ -2793,7 +2787,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
 
                 {/* Rows */}
                 {ganttProjects.length === 0 ? (
-                  <div className="px-4 py-8 text-center text-sm text-slate-400">No projects with due dates to display</div>
+                  <div className="px-4 py-5 text-center text-sm text-slate-400">No projects with due dates to display</div>
                 ) : ganttProjects.map((project, rowIdx) => {
                   const pData = managementData[project.id] || { status: statuses[0]?.name || 'Uncategorized' };
                   const statusObj = statuses.find(s => s.name === pData.status) || statuses[0];
@@ -2959,7 +2953,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
 
       {/* Brief error toast */}
       {briefToast && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] flex items-center gap-3 px-5 py-3 bg-red-600 text-white rounded-xl shadow-xl text-sm font-semibold animate-in fade-in slide-in-from-bottom-2">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] flex items-center gap-3 px-5 py-3 bg-red-600 text-white rounded-xl text-sm font-semibold">
           <span>{briefToast}</span>
           <button onClick={() => setBriefToast(null)} className="text-red-200 hover:text-white transition-colors ml-1">✕</button>
         </div>
@@ -2987,7 +2981,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
 
                 {/* Header */}
                 <div style={{ marginBottom: '20px' }}>
-                  <span style={{ fontSize: '11px', fontWeight: 500, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em', display: 'block', marginBottom: '6px' }}>Project</span>
+                  <span style={{ fontSize: '11px', fontWeight: 500, color: '#646C79', display: 'block', marginBottom: '6px' }}>Project</span>
                   <h2 style={{ fontSize: '20px', fontWeight: 600, color: '#0f172a', letterSpacing: '-0.01em', margin: '0 0 10px 0', lineHeight: 1.3 }}>{selectedProject.project_name}</h2>
                   {selectedProject.drive_folder_url && (
                     <a
@@ -3005,13 +2999,13 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                 {/* Grid Details */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4" style={{ marginBottom: '16px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>Task Status</label>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#646C79', marginBottom: '4px' }}>Task Status</label>
                     <div className="relative">
                       <select
                         value={editData.status}
                         onChange={e => setEditData({ ...editData, status: e.target.value })}
                         style={{ height: '38px' }}
-                        className={`w-full appearance-none border border-slate-200 rounded-lg pl-10 pr-10 text-xs font-medium uppercase tracking-wider focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all cursor-pointer ${getStatusColor(editData.status)}`}
+                        className={`w-full appearance-none border border-slate-200 rounded-lg pl-10 pr-10 text-xs font-medium capitalize  focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all cursor-pointer ${getStatusColor(editData.status)}`}
                       >
                         {statuses.map(s => (
                           <option key={s.id} value={s.name}>{s.name}</option>
@@ -3026,13 +3020,13 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>Priority</label>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#646C79', marginBottom: '4px' }}>Priority</label>
                     <div className="relative">
                       <select
                         value={editData.priority}
                         onChange={e => setEditData({ ...editData, priority: e.target.value })}
                         style={{ height: '38px' }}
-                        className="w-full appearance-none bg-white border border-slate-200 rounded-lg pl-10 pr-10 text-sm font-medium text-slate-700 focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all cursor-pointer"
+                        className="w-full appearance-none bg-white border border-gray-300 rounded-lg pl-10 pr-10 text-sm font-medium text-slate-700 focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all cursor-pointer"
                       >
                         <option value="low">Low Priority</option>
                         <option value="medium">Medium Priority</option>
@@ -3046,35 +3040,35 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>Start Date</label>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#646C79', marginBottom: '4px' }}>Start Date</label>
                     <input
                       type="date"
                       value={editData.start_date}
                       onChange={e => { setEditData({ ...editData, start_date: e.target.value }); setDateError(''); }}
                       style={{ height: '38px' }}
-                      className="w-full appearance-none bg-white border border-slate-200 rounded-lg px-3 text-sm font-medium text-slate-700 focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all"
+                      className="w-full appearance-none bg-white border border-gray-300 rounded-lg px-3 text-sm font-medium text-slate-700 focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all"
                     />
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>Due Date</label>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#646C79', marginBottom: '4px' }}>Due Date</label>
                     <input
                       type="datetime-local"
                       value={toDatetimeLocal(editData.due_date)}
                       onChange={e => { setEditData({ ...editData, due_date: e.target.value }); setDateError(''); }}
                       style={{ height: '38px' }}
-                      className="w-full appearance-none bg-white border border-slate-200 rounded-lg px-3 text-sm font-medium text-slate-700 focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all"
+                      className="w-full appearance-none bg-white border border-gray-300 rounded-lg px-3 text-sm font-medium text-slate-700 focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all"
                     />
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>Income Stream</label>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#646C79', marginBottom: '4px' }}>Income Stream</label>
                     <div className="relative">
                       <select
                         value={editData.pipeline_stage_id || ''}
                         onChange={e => setEditData({ ...editData, pipeline_stage_id: Number(e.target.value) })}
                         style={{ height: '38px' }}
-                        className="w-full appearance-none bg-white border border-slate-200 rounded-lg pl-10 pr-10 text-sm font-medium text-slate-700 focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all cursor-pointer"
+                        className="w-full appearance-none bg-white border border-gray-300 rounded-lg pl-10 pr-10 text-sm font-medium text-slate-700 focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all cursor-pointer"
                       >
                         <option value="">Uncategorized</option>
                         {incomeStreams.map(s => (
@@ -3092,7 +3086,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                 {/* Assignees & Tags */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4" style={{ marginBottom: '16px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>Assignees</label>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#646C79', marginBottom: '4px' }}>Assignees</label>
                     <div className="flex items-center gap-2">
                       <div className="flex -space-x-2">
                         {allocations.filter(a => a.project_id === selectedProject.id).map(a => teamMembers.find(tm => tm.id === a.team_member_id)).filter(Boolean).map((assignee, idx) => (
@@ -3104,7 +3098,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                                 (assignee?.name || 'U').charAt(0).toUpperCase()
                               )}
                             </div>
-                            <span className="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-[10px] px-1.5 py-0.5 rounded whitespace-nowrap opacity-0 group-hover/av:opacity-100 z-50 transition-none">{assignee?.name}</span>
+                            <span className="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs px-1.5 py-0.5 rounded whitespace-nowrap opacity-0 group-hover/av:opacity-100 z-50 transition-none">{assignee?.name}</span>
                           </div>
                         ))}
                       </div>
@@ -3119,7 +3113,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                         {showAssigneeDropdown && (
                           <div className="absolute top-full left-0 mt-2 w-64 bg-white rounded-xl shadow-xl border border-slate-100 z-50 overflow-hidden">
                             <div className="p-3 border-b border-slate-50">
-                              <h4 className="text-[0.65rem] font-semibold text-slate-400 uppercase tracking-widest">Select Team Members</h4>
+                              <h4 className="text-xs text-gray-500">Select Team Members</h4>
                             </div>
                             <div className="max-h-60 overflow-y-auto p-2">
                               {teamMembers.length === 0 ? (
@@ -3134,7 +3128,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                                       className="w-full flex items-center justify-between p-2 hover:bg-slate-50 rounded-lg transition-colors text-left"
                                     >
                                       <div className="flex items-center gap-3">
-                                        <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-xs font-bold text-blue-600 overflow-hidden">
+                                        <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-xs font-semibold text-blue-600 overflow-hidden">
                                           {member.avatar_url ? (
                                             <img src={member.avatar_url} alt={member.name || 'User'} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                           ) : (
@@ -3159,7 +3153,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>Tags</label>
+                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#646C79', marginBottom: '4px' }}>Tags</label>
                     <div className="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2 min-h-[52px]">
                       {editData.tags.map((tag, idx) => {
                         let parsedTag: any = tag;
@@ -3212,7 +3206,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                             }
                           }}
                           placeholder="Add tags..."
-                          className="flex-1 bg-transparent outline-none text-sm font-medium text-slate-700 px-2 min-w-[100px]"
+                          className="flex-1 bg-transparent outline-none text-sm font-medium text-slate-700 px-2 min-w-[100px] focus:border-ink-400 focus:ring-2 focus:ring-ink-100"
                         />
                         <div className="flex items-center gap-1">
                           {[
@@ -3240,11 +3234,11 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
 
                 {/* Project Description */}
                 <div style={{ marginBottom: '16px' }}>
-                  <label style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>Project Description</label>
+                  <label style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#646C79', marginBottom: '4px' }}>Project Description</label>
                   <textarea
                     value={editData.description}
                     onChange={e => setEditData({ ...editData, description: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-2 text-sm font-medium text-slate-700 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all min-h-[100px] resize-y shadow-inner"
+                    className="w-full bg-white border border-gray-300 rounded-lg px-4 py-2 text-sm font-medium text-slate-700 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all min-h-[100px] resize-y shadow-inner"
                     placeholder="Enter detailed project description..."
                   />
                 </div>
@@ -3252,7 +3246,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                 {/* Project Progress */}
                 <div style={{ marginBottom: '16px' }}>
                   <div className="flex justify-between items-center mb-2">
-                    <label style={{ fontSize: '11px', fontWeight: 500, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Project Progress</label>
+                    <label style={{ fontSize: '11px', fontWeight: 500, color: '#646C79' }}>Project Progress</label>
                     <span className="text-sm font-medium text-slate-900">
                       {editData.subtasks.length > 0 
                         ? Math.round((editData.subtasks.filter(s => s.completed).length / editData.subtasks.length) * 100) 
@@ -3261,7 +3255,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                   </div>
                   <div className="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
                     <div 
-                      className="bg-slate-900 h-full rounded-full transition-all duration-500" 
+                      className="bg-ink-600 h-full rounded-full transition-all duration-500" 
                       style={{ 
                         width: `${editData.subtasks.length > 0 
                           ? Math.round((editData.subtasks.filter(s => s.completed).length / editData.subtasks.length) * 100) 
@@ -3277,7 +3271,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                   <div>
                     <div className="flex justify-between items-center mb-2">
                       <h3 className="text-sm font-semibold text-slate-900">Subtasks</h3>
-                      <span className="px-2 py-0.5 bg-slate-100 text-slate-500 text-[0.65rem] font-medium rounded-full uppercase tracking-wider">
+                      <span className="px-2 py-0.5 bg-slate-100 text-slate-500 text-xs font-medium rounded-full capitalize">
                         {editData.subtasks.filter(s => s.completed).length}/{editData.subtasks.length} Complete
                       </span>
                     </div>
@@ -3291,7 +3285,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                                 const updated = editData.subtasks.map(s => s.id === subtask.id ? { ...s, completed: nowDone, due_date: nowDone ? null : s.due_date } : s);
                                 setEditData({ ...editData, subtasks: updated });
                               }}
-                              className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-colors ${subtask.completed ? 'bg-slate-900 text-white' : 'bg-slate-100 text-transparent hover:bg-slate-200 border border-slate-300'}`}
+                              className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-colors ${subtask.completed ? 'bg-ink-600 text-white' : 'bg-slate-100 text-transparent hover:bg-slate-200 border border-slate-300'}`}
                             >
                               <CheckCircle2 size={14} />
                             </button>
@@ -3320,7 +3314,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                           </div>
                           <div className="flex items-center gap-4 pl-9 flex-wrap overflow-hidden min-w-0">
                             <div className="flex items-center gap-2">
-                              <span className="text-[10px] text-slate-400 font-medium">Start</span>
+                              <span className="text-xs text-slate-400 font-medium">Start</span>
                               <input
                                 type="datetime-local"
                                 value={toDatetimeLocal(subtask.start_date)}
@@ -3328,7 +3322,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                                   const updated = editData.subtasks.map(s => s.id === subtask.id ? { ...s, start_date: e.target.value } : s);
                                   setEditData({ ...editData, subtasks: updated });
                                 }}
-                                className="text-xs text-slate-500 bg-transparent border-none p-0 focus:ring-0 w-28"
+                                className="text-sm text-slate-500 bg-transparent border-none p-0 focus:ring-0 w-28"
                               />
                             </div>
                             <div className="flex items-center gap-2">
@@ -3340,7 +3334,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                                   const updated = editData.subtasks.map(s => s.id === subtask.id ? { ...s, due_date: e.target.value } : s);
                                   setEditData({ ...editData, subtasks: updated });
                                 }}
-                                className="text-xs text-slate-500 bg-transparent border-none p-0 focus:ring-0 w-28"
+                                className="text-sm text-slate-500 bg-transparent border-none p-0 focus:ring-0 w-28"
                               />
                             </div>
                             <div className="flex items-center gap-2">
@@ -3351,7 +3345,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                                   const updated = editData.subtasks.map(s => s.id === subtask.id ? { ...s, assignee_id: e.target.value } : s);
                                   setEditData({ ...editData, subtasks: updated });
                                 }}
-                                className="text-xs text-slate-500 bg-transparent border-none p-0 focus:ring-0 w-32"
+                                className="text-sm text-slate-500 bg-transparent border-none p-0 focus:ring-0 w-32"
                               >
                                 <option value="">Unassigned</option>
                                 {teamMembers.map(tm => (
@@ -3387,7 +3381,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                             }
                           }}
                           placeholder="Add subtask..."
-                          className="flex-1 bg-transparent outline-none text-sm font-medium text-blue-600 placeholder:text-blue-400"
+                          className="flex-1 bg-transparent outline-none text-sm font-medium text-blue-600 placeholder:text-blue-400 focus:border-ink-400 focus:ring-2 focus:ring-ink-100"
                         />
                       </div>
                     </div>
@@ -3405,7 +3399,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                               <div className="flex items-center gap-3 min-w-0">
                                 <LinkIcon size={14} className="text-slate-400 shrink-0" />
                                 <span className="text-sm font-medium text-slate-700 truncate min-w-0">{depProject?.project_name || 'Unknown Project'}</span>
-                                <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${dep.type === 'blocking' ? 'bg-red-100 text-red-600' : 'bg-blue-100 text-blue-600'}`}>
+                                <span className={`text-xs font-semibold capitalize px-2 py-0.5 rounded-full ${dep.type === 'blocking' ? 'bg-red-100 text-red-600' : 'bg-blue-100 text-blue-600'}`}>
                                   {dep.type}
                                 </span>
                               </div>
@@ -3426,7 +3420,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                         <select
                           value={newDependency}
                           onChange={e => setNewDependency(e.target.value)}
-                          className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all appearance-none"
+                          className="flex-1 bg-white border border-gray-300 rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all appearance-none"
                         >
                           <option value="">Select project to depend on...</option>
                           {projects.filter(p => p.id !== selectedProject?.id && !editData.dependencies.some(d => d.dependent_on_project_id === p.id)).map(p => (
@@ -3451,7 +3445,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                             }
                           }}
                           disabled={!newDependency}
-                          className="px-4 bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="px-4 bg-ink-600 text-white rounded-xl hover:bg-ink-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           <Plus size={16} />
                         </button>
@@ -3503,7 +3497,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                             }
                           }}
                           placeholder="Add checklist item..."
-                          className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all"
+                          className="flex-1 bg-white border border-gray-300 rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all"
                         />
                         <button
                           onClick={() => {
@@ -3519,7 +3513,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                             }
                           }}
                           disabled={!newChecklistItem.trim()}
-                          className="px-4 bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="px-4 bg-ink-600 text-white rounded-xl hover:bg-ink-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           <Plus size={16} />
                         </button>
@@ -3539,7 +3533,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                   <div className="flex justify-end">
                     <button
                       onClick={handleSaveManagementData}
-                      className="px-6 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-medium transition-all shadow-xl shadow-slate-900/20 text-sm"
+                      className="px-6 py-2 bg-ink-600 hover:bg-ink-700 text-white rounded-lg font-medium transition-all text-sm"
                     >
                       Save Changes
                     </button>
@@ -3646,20 +3640,20 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
         onClose={() => setShowPipelineModal(false)}
         onSave={handleCreatePipeline}
       >
-        <div className="space-y-6">
+        <div className="space-y-4">
           <div className="bg-blue-50 text-blue-800 p-4 rounded-xl text-sm font-medium flex items-start gap-3">
             <Layers className="shrink-0 mt-0.5" size={18} />
             <p>Statuses are used to group your projects into stages or categories. They are fully customizable.</p>
           </div>
           
           <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Create New Status</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Create New Status</label>
             <input 
               type="text" 
               value={newPipelineName}
               onChange={e => setNewPipelineName(e.target.value)}
               placeholder="e.g. Kickoff, Web UI, Development"
-              className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium text-slate-700"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium text-slate-700"
             />
             <div className="flex flex-wrap gap-2 mt-3">
               {[
@@ -3683,7 +3677,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase mb-3">Existing Statuses</label>
+            <label className="block text-sm font-medium text-gray-700 mb-3">Existing Statuses</label>
             <div className="space-y-2 max-h-60 overflow-y-auto pr-2">
               {statuses.map(status => (
                 <div key={status.id} className="flex items-center justify-between p-3 bg-slate-50 border border-slate-100 rounded-xl">
@@ -3694,7 +3688,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                           type="text" 
                           value={editingPipelineName}
                           onChange={e => setEditingPipelineName(e.target.value)}
-                          className="flex-1 px-3 py-1.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-sm font-medium"
+                          className="flex-1 px-3 py-1.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-sm font-medium"
                           autoFocus
                         />
                         <button 
@@ -3753,7 +3747,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                           </button>
                         </div>
                         <div className={`w-3 h-3 rounded-full ${status.color.split(' ')[0]}`} />
-                        <span className="font-bold text-slate-700">{status.name}</span>
+                        <span className="font-semibold text-slate-700">{status.name}</span>
                         <button 
                           onClick={() => {
                             setEditingPipelineId(status.id);
@@ -3771,7 +3765,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                           <Trash2 size={14} />
                         </button>
                       </div>
-                      <span className="text-xs font-bold text-slate-400 bg-white px-2 py-1 rounded-md border border-slate-200">
+                      <span className="text-xs font-semibold text-slate-400 bg-white px-2 py-1 rounded-md border border-slate-200">
                         {projects.filter(p => managementData[p.id]?.status === status.name).length} Projects
                       </span>
                     </>
@@ -3792,7 +3786,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
         onClose={() => setShowBulkModal(false)}
         onSave={handleBulkSave}
       >
-        <div className="space-y-6">
+        <div className="space-y-4">
           <div className="bg-blue-50 text-blue-800 p-4 rounded-xl text-sm font-medium flex items-start gap-3">
             <Edit2 className="shrink-0 mt-0.5" size={18} />
             <p>
@@ -3810,12 +3804,12 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                 onChange={(e) => setBulkEditFields({ ...bulkEditFields, updateStatus: e.target.checked })}
               />
               <div className="flex-1">
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Change Status</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Change Status</label>
                 <select
                   value={bulkEditFields.status}
                   onChange={e => setBulkEditFields({ ...bulkEditFields, status: e.target.value })}
                   disabled={!bulkEditFields.updateStatus || isMoving}
-                  className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium text-slate-700 disabled:opacity-50 disabled:bg-slate-50"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium text-slate-700 disabled:opacity-50 disabled:bg-slate-50"
                 >
                   <option value="">Select Status</option>
                   {statuses.map(s => (
@@ -3834,13 +3828,13 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                 onChange={(e) => setBulkEditFields({ ...bulkEditFields, updateStartDate: e.target.checked })}
               />
               <div className="flex-1">
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Change Start Date</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Change Start Date</label>
                 <input
                   type="date"
                   value={bulkEditFields.start_date}
                   onChange={e => setBulkEditFields({ ...bulkEditFields, start_date: e.target.value })}
                   disabled={!bulkEditFields.updateStartDate || isMoving}
-                  className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium text-slate-700 disabled:opacity-50 disabled:bg-slate-50"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium text-slate-700 disabled:opacity-50 disabled:bg-slate-50"
                 />
               </div>
             </div>
@@ -3854,13 +3848,13 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                 onChange={(e) => setBulkEditFields({ ...bulkEditFields, updateDueDate: e.target.checked })}
               />
               <div className="flex-1">
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Change Due Date</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Change Due Date</label>
                 <input
                   type="datetime-local"
                   value={toDatetimeLocal(bulkEditFields.due_date)}
                   onChange={e => setBulkEditFields({ ...bulkEditFields, due_date: e.target.value })}
                   disabled={!bulkEditFields.updateDueDate || isMoving}
-                  className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium text-slate-700 disabled:opacity-50 disabled:bg-slate-50"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium text-slate-700 disabled:opacity-50 disabled:bg-slate-50"
                 />
               </div>
             </div>
@@ -3874,7 +3868,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                 onChange={(e) => setBulkEditFields({ ...bulkEditFields, updateAssignees: e.target.checked })}
               />
               <div className="flex-1">
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Change Assignees (Replaces current)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Change Assignees (Replaces current)</label>
                 <div className={`flex flex-wrap gap-2 p-3 border rounded-xl transition-all ${bulkEditFields.updateAssignees ? 'border-slate-200 bg-white' : 'border-slate-200 bg-slate-50 opacity-50'}`}>
                   {teamMembers.map(member => {
                     const isSelected = bulkEditFields.assignees.includes(member.id);
@@ -3888,7 +3882,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                             : [...bulkEditFields.assignees, member.id];
                           setBulkEditFields({ ...bulkEditFields, assignees: newAssignees });
                         }}
-                        className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-bold transition-all ${
+                        className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all ${
                           isSelected 
                             ? 'bg-blue-100 text-blue-700 border border-blue-200' 
                             : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
@@ -3898,7 +3892,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                           {member.avatar ? (
                             <img src={member.avatar} alt={member.name} className="w-full h-full object-cover" />
                           ) : (
-                            <span className="text-[10px] font-bold text-slate-500">
+                            <span className="text-xs font-semibold text-slate-500">
                               {member.name.charAt(0)}
                             </span>
                           )}
@@ -3922,7 +3916,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
         onSave={confirmDeleteStatus}
         saveLabel="Delete Status"
       >
-        <div className="space-y-6">
+        <div className="space-y-4">
           <div className="bg-red-50 text-red-800 p-4 rounded-xl text-sm font-medium flex items-start gap-3">
             <AlertCircle className="shrink-0 mt-0.5" size={18} />
             <p>
@@ -3943,18 +3937,18 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
       >
         <div className="space-y-5">
           <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Column Name</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Column Name</label>
             <input
               type="text"
               value={customColForm.name}
               onChange={e => setCustomColForm(f => ({ ...f, name: e.target.value }))}
               placeholder="e.g. Phase, Department, Region..."
-              className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium text-slate-700"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all font-medium text-slate-700"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Dropdown Options</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Dropdown Options</label>
             <div className="space-y-2 mb-3">
               {customColForm.options.map((opt, i) => (
                 <div key={i} className="flex items-center gap-2">
@@ -3973,7 +3967,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                 type="color"
                 value={customColNewColor}
                 onChange={e => setCustomColNewColor(e.target.value)}
-                className="w-9 h-9 rounded-lg border border-slate-200 cursor-pointer p-0.5 shrink-0"
+                className="w-9 h-9 rounded-lg border border-gray-300 cursor-pointer p-0.5 shrink-0"
               />
               <input
                 type="text"
@@ -3986,7 +3980,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                   }
                 }}
                 placeholder="Option label..."
-                className="flex-1 px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all"
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all"
               />
               <button
                 onClick={() => {
@@ -3994,7 +3988,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                   setCustomColForm(f => ({ ...f, options: [...f.options, { label: customColNewLabel.trim(), color: customColNewColor }] }));
                   setCustomColNewLabel('');
                 }}
-                className="px-3 py-2 bg-blue-600 text-white rounded-xl text-xs font-bold hover:bg-blue-700 transition-colors shrink-0"
+                className="px-3 py-2 bg-blue-600 text-white rounded-xl text-xs font-semibold hover:bg-blue-700 transition-colors shrink-0"
               >
                 Add
               </button>
@@ -4021,7 +4015,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
 
               {/* Header */}
               <div style={{ marginBottom: '20px' }}>
-                <span style={{ fontSize: '11px', fontWeight: 500, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em', display: 'block', marginBottom: '6px' }}>Subtask</span>
+                <span style={{ fontSize: '11px', fontWeight: 500, color: '#646C79', display: 'block', marginBottom: '6px' }}>Subtask</span>
                 <input
                   type="text"
                   value={subtaskDraft.title}
@@ -4034,11 +4028,11 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
               {/* Status + Priority */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4" style={{ marginBottom: '16px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>Status</label>
+                  <label style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#646C79', marginBottom: '4px' }}>Status</label>
                   <button
                     onClick={() => setSubtaskDraft(d => d ? { ...d, completed: !d.completed } : d)}
                     style={{ height: '38px' }}
-                    className={`w-full flex items-center justify-center gap-2 border rounded-lg text-xs font-semibold uppercase tracking-wider transition-all ${
+                    className={`w-full flex items-center justify-center gap-2 border rounded-lg text-xs font-semibold capitalize  transition-all ${
                       subtaskDraft.completed
                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                         : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
@@ -4049,13 +4043,13 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                   </button>
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>Priority</label>
+                  <label style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#646C79', marginBottom: '4px' }}>Priority</label>
                   <div className="relative">
                     <select
                       value={subtaskDraft.priority || 'medium'}
                       onChange={e => setSubtaskDraft(d => d ? { ...d, priority: e.target.value as 'high' | 'medium' | 'low' } : d)}
                       style={{ height: '38px' }}
-                      className="w-full appearance-none bg-white border border-slate-200 rounded-lg pl-10 pr-10 text-sm font-medium text-slate-700 focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all cursor-pointer"
+                      className="w-full appearance-none bg-white border border-gray-300 rounded-lg pl-10 pr-10 text-sm font-medium text-slate-700 focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all cursor-pointer"
                     >
                       <option value="low">Low Priority</option>
                       <option value="medium">Medium Priority</option>
@@ -4074,36 +4068,36 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
               {/* Dates */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4" style={{ marginBottom: '16px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>Start Date</label>
+                  <label style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#646C79', marginBottom: '4px' }}>Start Date</label>
                   <input
                     type="datetime-local"
                     value={toDatetimeLocal(subtaskDraft.start_date)}
                     onChange={e => setSubtaskDraft(d => d ? { ...d, start_date: e.target.value } : d)}
                     style={{ height: '38px' }}
-                    className="w-full appearance-none bg-white border border-slate-200 rounded-lg px-3 text-sm font-medium text-slate-700 focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all"
+                    className="w-full appearance-none bg-white border border-gray-300 rounded-lg px-3 text-sm font-medium text-slate-700 focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all"
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>Due Date</label>
+                  <label style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#646C79', marginBottom: '4px' }}>Due Date</label>
                   <input
                     type="datetime-local"
                     value={toDatetimeLocal(subtaskDraft.due_date)}
                     onChange={e => setSubtaskDraft(d => d ? { ...d, due_date: e.target.value } : d)}
                     style={{ height: '38px' }}
-                    className="w-full appearance-none bg-white border border-slate-200 rounded-lg px-3 text-sm font-medium text-slate-700 focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all"
+                    className="w-full appearance-none bg-white border border-gray-300 rounded-lg px-3 text-sm font-medium text-slate-700 focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all"
                   />
                 </div>
               </div>
 
               {/* Assignee */}
               <div style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>Assignee</label>
+                <label style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#646C79', marginBottom: '4px' }}>Assignee</label>
                 <div className="relative">
                   <select
                     value={subtaskDraft.assignee_id || ''}
                     onChange={e => setSubtaskDraft(d => d ? { ...d, assignee_id: e.target.value || undefined } : d)}
                     style={{ height: '38px' }}
-                    className="w-full appearance-none bg-white border border-slate-200 rounded-lg pl-10 pr-10 text-sm font-medium text-slate-700 focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all cursor-pointer"
+                    className="w-full appearance-none bg-white border border-gray-300 rounded-lg pl-10 pr-10 text-sm font-medium text-slate-700 focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all cursor-pointer"
                   >
                     <option value="">Unassigned</option>
                     {teamMembers.map(tm => (
@@ -4119,13 +4113,13 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
 
               {/* Description */}
               <div style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>Description</label>
+                <label style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#646C79', marginBottom: '4px' }}>Description</label>
                 <textarea
                   value={subtaskDraft.description || ''}
                   onChange={e => setSubtaskDraft(d => d ? { ...d, description: e.target.value } : d)}
                   placeholder="Add a description..."
                   rows={5}
-                  className="w-full px-4 py-3 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all resize-none outline-none"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium text-slate-700 focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all resize-none outline-none"
                 />
               </div>
 
@@ -4134,7 +4128,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
                 <div className="flex justify-end">
                   <button
                     onClick={handleSubtaskSave}
-                    className="px-6 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-medium transition-all shadow-xl shadow-slate-900/20 text-sm"
+                    className="px-6 py-2 bg-ink-600 hover:bg-ink-700 text-white rounded-lg font-medium transition-all text-sm"
                   >
                     Save Changes
                   </button>

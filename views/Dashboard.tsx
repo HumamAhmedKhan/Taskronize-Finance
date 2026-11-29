@@ -3,22 +3,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { supabase, db } from '../lib/supabase';
 import { Revenue, IncomeStream, Expense, ProductionPayment, Project, ProjectAllocation, TeamMember, OtherPayment, RecurringExpense } from '../types';
 import { calculateRevenueDetails } from '../utils/calculations';
-import { 
-  TrendingUp, 
-  TrendingDown, 
-  DollarSign, 
-  Layers, 
-  CreditCard, 
-  Repeat, 
-  PiggyBank, 
-  CheckCircle2, 
-  AlertCircle,
-  Clock,
-  Wallet,
-  ArrowDownRight,
-  ArrowUpRight,
-  Activity
-} from 'lucide-react';
+import { TrendingUp, TrendingDown } from 'lucide-react';
 
 interface DashboardProps {
   startDate: string;
@@ -112,9 +97,9 @@ const Dashboard: React.FC<DashboardProps> = ({ startDate, endDate, onNavigate, c
   const formatCurrency = (val: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val);
 
   if (loading) return (
-    <div className="flex flex-col items-center justify-center py-40 gap-4">
-      <div className="w-12 h-12 border-4 border-gray-900 border-t-transparent rounded-full animate-spin"></div>
-      <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.4em] animate-pulse">Processing Ledger...</p>
+    <div className="flex items-center justify-center py-16 gap-3 text-sm text-gray-500">
+      <div className="w-5 h-5 border-2 border-gray-300 border-t-ink-600 rounded-full animate-spin" />
+      Loading figures…
     </div>
   );
 
@@ -128,6 +113,17 @@ const Dashboard: React.FC<DashboardProps> = ({ startDate, endDate, onNavigate, c
   ];
   const canGo = (tab: string) => !!onNavigate && (!canOpen || canOpen(tab));
   const costsOut = stats.totalGross - stats.retainedProfit;
+  const partnerSum = Object.values(stats.partnerTotals).reduce((a: number, b) => a + Number(b), 0);
+  // Where revenue went. When the period ran at a loss, the bar is scaled to costs instead of revenue.
+  const split: { label: string; value: number; bar: string; tab?: string }[] = [
+    { label: 'Kept as profit', value: Math.max(0, stats.retainedProfit), bar: 'bg-emerald-600' },
+    { label: 'Partner payouts', value: partnerSum, bar: 'bg-ink-600', tab: 'payments' },
+    { label: 'Production paid', value: stats.totalDev, bar: 'bg-ink-300', tab: 'payments' },
+    { label: 'Regular expenses', value: stats.totalOpEx + stats.totalRec, bar: 'bg-amber-500', tab: 'expenses' },
+    { label: 'Platform fees', value: stats.totalFees, bar: 'bg-gray-400', tab: 'incomeStreams' },
+    { label: 'Other paid items', value: stats.totalOtherPaid, bar: 'bg-rose-400', tab: 'payments' },
+  ];
+  const splitBase = Math.max(stats.totalGross, costsOut);
   const quickActions = [
     { label: 'Revenue', tab: 'revenue', primary: true },
     { label: 'Expense', tab: 'expenses', primary: false },
@@ -135,13 +131,13 @@ const Dashboard: React.FC<DashboardProps> = ({ startDate, endDate, onNavigate, c
   ].filter(a => canGo(a.tab));
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-700 pb-20">
+    <div className="space-y-4 duration-700 pb-4">
 
       {/* ===== Mobile layout ===== */}
       <div className="md:hidden space-y-4 -mt-1">
         <section className="bg-white rounded-2xl border border-gray-200 p-5 space-y-3.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium uppercase tracking-wider text-gray-500">Net profit</span>
+            <span className="text-xs font-medium capitalize text-gray-500">Net profit</span>
             <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${stats.retainedProfit >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>
               {stats.retainedProfit >= 0 ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
               {stats.retainedProfit >= 0 ? 'Profit' : 'Loss'}
@@ -197,7 +193,7 @@ const Dashboard: React.FC<DashboardProps> = ({ startDate, endDate, onNavigate, c
 
         {Object.keys(stats.partnerTotals).length > 0 && (
           <section className="bg-white rounded-2xl border border-gray-200 px-4 py-1">
-            <h2 className="text-xs font-medium uppercase tracking-wider text-gray-500 pt-3 pb-1">Partner payouts</h2>
+            <h2 className="text-xs font-medium capitalize text-gray-500 pt-3 pb-1">Partner payouts</h2>
             <ul className="divide-y divide-gray-100">
               {Object.entries(stats.partnerTotals).map(([name, amount]) => (
                 <li key={name} className="flex items-center justify-between py-3">
@@ -210,124 +206,122 @@ const Dashboard: React.FC<DashboardProps> = ({ startDate, endDate, onNavigate, c
         )}
       </div>
 
-      {/* ===== Desktop layout (unchanged) ===== */}
-      {/* Hero Section: Net Profit */}
-      <div className="hidden md:block md:!mt-0 bg-white rounded-[32px] p-12 text-center border border-gray-200 shadow-sm relative overflow-hidden">
-        <div className="relative z-10">
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">Net Profit</p>
-          <h1 className={`text-6xl md:text-8xl font-black tracking-tighter mb-8 ${stats.retainedProfit >= 0 ? 'text-[#047857]' : 'text-rose-600'}`}>
-            {formatCurrency(stats.retainedProfit)}
-          </h1>
-          <div className="flex justify-center">
-            <span className={`px-6 py-2 rounded-full text-xs font-black uppercase tracking-widest flex items-center gap-2 ${stats.retainedProfit >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600'}`}>
-              <TrendingUp size={16} /> {stats.retainedProfit >= 0 ? 'Profitable' : 'Loss Position'}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Metrics Grid */}
-      <div className="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        
-        <DashboardCard 
-          title="Total Gross Revenue"
-          value={stats.totalGross}
-          icon={<DollarSign size={20} />}
-          iconBg="bg-emerald-50 text-emerald-600"
-          valueColor="text-gray-900"
-        />
-
-        <DashboardCard 
-          title="Planned Production Cost"
-          value={stats.plannedProductionCost}
-          subtext="ALLOCATED IN PROJECTS"
-          icon={<Clock size={20} />}
-          iconBg="bg-indigo-50 text-indigo-600"
-          valueColor="text-gray-900"
-        />
-
-        <DashboardCard 
-          title="Actual Production Cost"
-          value={stats.totalDev}
-          subtext="REALIZED VIA SETTLEMENTS"
-          icon={<Layers size={20} />}
-          iconBg="bg-rose-50 text-rose-500"
-          valueColor="text-rose-600"
-        />
-
-        <DashboardCard 
-          title="Platform Service Fees"
-          value={stats.totalFees}
-          icon={<ArrowDownRight size={20} />}
-          iconBg="bg-rose-50 text-rose-500"
-          valueColor="text-rose-600"
-        />
-
-        <DashboardCard 
-          title="Regular Expenses"
-          value={stats.totalOpEx + stats.totalRec}
-          icon={<CreditCard size={20} />}
-          iconBg="bg-rose-50 text-rose-500"
-          valueColor="text-rose-600"
-        />
-
-        <DashboardCard 
-          title="Other Paid Items"
-          value={stats.totalOtherPaid}
-          subtext="BONUSES, ADVANCES, ETC."
-          icon={<Wallet size={20} />}
-          iconBg="bg-purple-50 text-purple-600"
-          valueColor="text-rose-600"
-        />
-
-      </div>
-
-      {/* Partner Breakdown Grid */}
-      <div className="hidden md:grid grid-cols-1 md:grid-cols-2 gap-6">
-        {Object.entries(stats.partnerTotals).map(([name, amount]) => (
-          <div key={name} className="bg-white rounded-[24px] border border-gray-200 p-8 flex justify-between items-center shadow-sm">
+      {/* ===== Desktop layout ===== */}
+      <div className="hidden md:block md:!mt-0 space-y-4">
+        {/* Net profit and where the revenue went */}
+        <section className="rounded-xl border border-gray-200 bg-white p-5">
+          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
             <div>
-               <p className="text-gray-500 font-bold text-sm mb-1">{name}</p>
-               <h3 className="text-3xl font-black text-rose-600 tracking-tight">{formatCurrency(amount as number)}</h3>
+              <h2 className="text-sm text-gray-500">Net profit</h2>
+              <div className="flex items-baseline gap-3 mt-1">
+                <p className={`text-[32px] leading-none font-semibold tracking-tight ${stats.retainedProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'}`}>{formatCurrency(stats.retainedProfit)}</p>
+                {stats.totalGross > 0 && (
+                  <span className={`text-sm font-medium ${stats.retainedProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'}`}>
+                    {Math.round((stats.retainedProfit / stats.totalGross) * 100)}% margin
+                  </span>
+                )}
+              </div>
             </div>
-            <div className="w-12 h-12 bg-rose-50 text-rose-500 rounded-xl flex items-center justify-center">
-              <ArrowUpRight size={24} />
-            </div>
+            <dl className="flex gap-10">
+              <div>
+                <dt className="text-sm text-gray-500">Revenue in</dt>
+                <dd className="text-lg font-semibold text-gray-900 mt-0.5">{formatCurrency(stats.totalGross)}</dd>
+              </div>
+              <div>
+                <dt className="text-sm text-gray-500">Costs out</dt>
+                <dd className="text-lg font-semibold text-gray-900 mt-0.5">{formatCurrency(costsOut)}</dd>
+              </div>
+            </dl>
           </div>
-        ))}
-      </div>
-    </div>
-  );
-};
 
-interface DashboardCardProps {
-  title: string;
-  value: number;
-  subtext?: string;
-  icon: React.ReactNode;
-  iconBg: string;
-  valueColor: string;
-}
+          {/* Each dollar of revenue, split by where it went */}
+          {splitBase > 0 && (
+            <div className="mt-5">
+              <div className="flex h-2.5 rounded-full overflow-hidden bg-gray-100" role="img" aria-label="Where revenue went">
+                {split.filter(s => s.value > 0).map(s => (
+                  <div key={s.label} className={s.bar} style={{ width: `${(s.value / splitBase) * 100}%` }} title={`${s.label}: ${formatCurrency(s.value)}`} />
+                ))}
+              </div>
+              <ul className="mt-4 grid grid-cols-3 xl:grid-cols-6 gap-px bg-gray-100 rounded-lg overflow-hidden border border-gray-100">
+                {split.map(s => {
+                  const body = (
+                    <>
+                      <span className="flex items-center gap-1.5 text-xs text-gray-500">
+                        <span className={`w-2 h-2 rounded-sm ${s.bar}`} aria-hidden="true" />
+                        {s.label}
+                      </span>
+                      <span className="block text-[15px] font-semibold text-gray-900 mt-1">{formatCurrency(s.value)}</span>
+                      <span className="block text-xs text-gray-500">{splitBase > 0 ? `${((s.value / splitBase) * 100).toFixed(1)}%` : '—'}</span>
+                    </>
+                  );
+                  return (
+                    <li key={s.label} className="bg-white">
+                      {s.tab && canGo(s.tab) ? (
+                        <button onClick={() => onNavigate?.(s.tab!)} className="w-full h-full text-left px-3 py-2.5 hover:bg-gray-50">{body}</button>
+                      ) : (
+                        <div className="px-3 py-2.5">{body}</div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+        </section>
 
-const DashboardCard: React.FC<DashboardCardProps> = ({ title, value, subtext, icon, iconBg, valueColor }) => {
-  const formatCurrency = (val: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val);
-  
-  return (
-    <div className="bg-white rounded-[24px] border border-gray-200 p-8 shadow-sm flex flex-col justify-between h-full">
-      <div className="flex justify-between items-start mb-6">
-        <div className="space-y-1">
-          <p className="text-sm font-medium text-gray-500">{title}</p>
-          <h3 className={`text-3xl font-black tracking-tight ${valueColor}`}>{formatCurrency(value)}</h3>
-        </div>
-        <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${iconBg}`}>
-          {icon}
+        <div className="grid grid-cols-2 gap-4">
+          {/* Production: what was allocated vs what has actually been paid */}
+          <section className="rounded-xl border border-gray-200 bg-white p-5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-gray-900">Production</h2>
+              {canGo('payments') && <button onClick={() => onNavigate?.('payments')} className="text-sm text-ink-600 hover:underline">Open payments</button>}
+            </div>
+            <dl className="grid grid-cols-2 gap-4 mt-3">
+              <div>
+                <dt className="text-sm text-gray-500">Planned (allocated in projects)</dt>
+                <dd className="text-lg font-semibold text-gray-900 mt-0.5">{formatCurrency(stats.plannedProductionCost)}</dd>
+              </div>
+              <div>
+                <dt className="text-sm text-gray-500">Paid (settled)</dt>
+                <dd className="text-lg font-semibold text-gray-900 mt-0.5">{formatCurrency(stats.totalDev)}</dd>
+              </div>
+            </dl>
+            {stats.plannedProductionCost > 0 && (
+              <div className="mt-4">
+                <div className="h-1.5 rounded-full bg-gray-100 overflow-hidden">
+                  <div className="h-full bg-ink-500" style={{ width: `${Math.min(100, (stats.totalDev / stats.plannedProductionCost) * 100)}%` }} />
+                </div>
+                <p className="text-xs text-gray-500 mt-1.5">
+                  {Math.round((stats.totalDev / stats.plannedProductionCost) * 100)}% of planned production paid this period
+                </p>
+              </div>
+            )}
+          </section>
+
+          {/* Partner payouts */}
+          <section className="rounded-xl border border-gray-200 bg-white p-5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-gray-900">Partner payouts</h2>
+              <span className="text-sm font-semibold text-gray-900">{formatCurrency(partnerSum)}</span>
+            </div>
+            {Object.keys(stats.partnerTotals).length === 0 ? (
+              <p className="text-sm text-gray-500 mt-3">No partners set up. Add one on the Team page.</p>
+            ) : (
+              <ul className="mt-2 divide-y divide-gray-100">
+                {Object.entries(stats.partnerTotals).map(([name, amount]) => (
+                  <li key={name} className="flex items-center gap-3 py-2">
+                    <span className="text-sm text-gray-700 w-32 truncate">{name}</span>
+                    <div className="flex-1 h-1.5 rounded-full bg-gray-100 overflow-hidden">
+                      <div className="h-full bg-ink-600" style={{ width: `${partnerSum > 0 ? ((amount as number) / partnerSum) * 100 : 0}%` }} />
+                    </div>
+                    <span className="text-sm font-medium text-gray-900 w-28 text-right">{formatCurrency(amount as number)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         </div>
       </div>
-      {subtext && (
-        <div className="pt-4 border-t border-gray-50">
-          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{subtext}</p>
-        </div>
-      )}
     </div>
   );
 };

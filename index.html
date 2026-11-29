@@ -6,88 +6,77 @@
     <title>Taskronize Finance</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            colors: {
-              "surface-tint": "#0053db",
-              "on-surface-variant": "#434655",
-              "outline-variant": "#c3c6d7",
-              "surface-container-high": "#e4e9ed",
-              "primary-fixed-dim": "#b4c5ff",
-              "surface-dim": "#d6dade",
-              "outline": "#737686",
-              "tertiary-container": "#8343f4",
-              "on-primary-fixed": "#00174b",
-              "on-surface": "#171c1f",
-              "surface-bright": "#f6fafe",
-              "on-primary-container": "#eeefff",
-              "on-background": "#171c1f",
-              "surface-variant": "#dfe3e7",
-              "surface-container": "#eaeef2",
-              "primary-container": "#2563eb",
-              "surface-container-lowest": "#ffffff",
-              "surface": "#f6fafe",
-              "inverse-primary": "#b4c5ff",
-              "surface-container-low": "#f0f4f8",
-              "background": "#f6fafe",
-              "surface-container-highest": "#dfe3e7",
-              "primary": "#004ac6",
-              "primary-fixed": "#dbe1ff",
-              "on-primary": "#ffffff",
-              "error": "#ba1a1a",
+      /* Design tokens ("quiet ledger"). gray and slate share one neutral scale; indigo and blue share
+         one ink accent, so every existing class picks up the new look. Emerald/rose = money in/out. */
+      (function () {
+        var neutral = { 50: '#F7F8FA', 100: '#EEF0F3', 200: '#E1E4E9', 300: '#C9CED6', 400: '#868E9B', 500: '#646C79', 600: '#4C5361', 700: '#3A404A', 800: '#262A31', 900: '#16191E', 950: '#0D0F12' };
+        var ink = { 50: '#F1F4FA', 100: '#E1E8F4', 200: '#C3D0E8', 300: '#98ADD5', 400: '#6A86BC', 500: '#4867A6', 600: '#2F4C8A', 700: '#273F73', 800: '#20345E', 900: '#1B2B4C', 950: '#111B31' };
+        tailwind.config = {
+          theme: {
+            extend: {
+              fontFamily: { sans: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'] },
+              colors: {
+                gray: neutral, slate: neutral, zinc: neutral, indigo: ink, blue: ink, ink: ink,
+                brand: '#ff5a1f',
+                /* Material-style names still used by the Tasks views, mapped onto the same tokens */
+                'surface-tint': ink[600], 'on-surface-variant': neutral[600], 'outline-variant': neutral[200],
+                'surface-container-high': neutral[200], 'primary-fixed-dim': ink[200], 'surface-dim': neutral[200],
+                'outline': neutral[500], 'tertiary-container': '#7c3aed', 'on-primary-fixed': ink[950],
+                'on-surface': neutral[900], 'surface-bright': '#ffffff', 'on-primary-container': ink[50],
+                'on-background': neutral[900], 'surface-variant': neutral[100], 'surface-container': neutral[100],
+                'primary-container': ink[600], 'surface-container-lowest': '#ffffff', 'surface': '#ffffff',
+                'inverse-primary': ink[200], 'surface-container-low': neutral[50], 'background': neutral[50],
+                'surface-container-highest': neutral[200], 'primary': ink[600], 'primary-fixed': ink[100],
+                'on-primary': '#ffffff', 'on-secondary-container': neutral[700], 'error': '#b42318'
+              },
+              borderRadius: { lg: '6px', xl: '8px', '2xl': '10px', '3xl': '12px' },
+              boxShadow: {
+                sm: '0 1px 2px rgba(16,24,40,.04)',
+                DEFAULT: '0 1px 2px rgba(16,24,40,.05)',
+                md: '0 2px 6px rgba(16,24,40,.06)',
+                lg: '0 4px 12px rgba(16,24,40,.07)',
+                xl: '0 12px 28px rgba(16,24,40,.12)',
+                '2xl': '0 24px 48px rgba(16,24,40,.18)'
+              }
             }
           }
-        }
-      }
+        };
+      })();
     </script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Icon font used by the Tasks views -->
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
     <style>
       body {
-        font-family: 'Plus Jakarta Sans', sans-serif;
-        background-color: #f3f4f6;
-        color: #1a1c1e;
+        font-family: 'IBM Plex Sans', system-ui, sans-serif;
+        background-color: #F7F8FA;
+        color: #16191E;
+        font-variant-numeric: tabular-nums;
+        -webkit-font-smoothing: antialiased;
       }
-      /* Custom scrollbar for better aesthetics */
-      ::-webkit-scrollbar {
-        width: 6px;
-        height: 6px;
-      }
-      ::-webkit-scrollbar-track {
-        background: transparent;
-      }
-      ::-webkit-scrollbar-thumb {
-        background: #d1d5db;
-        border-radius: 10px;
-      }
-      ::-webkit-scrollbar-thumb:hover {
-        background: #9ca3af;
-      }
-      .meetalo-card {
-        background: white;
-        border: 1px solid #e5e7eb;
-        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
-      }
-      .sidebar-active {
-        background-color: #f3f4f6;
-        color: #111827 !important;
-      }
+      ::-webkit-scrollbar { width: 8px; height: 8px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: #C9CED6; border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+      ::-webkit-scrollbar-thumb:hover { background: #868E9B; background-clip: padding-box; }
+      :focus-visible { outline: 2px solid #2F4C8A; outline-offset: 2px; }
+      /* Full-screen overlays often sit inside space-y-* stacks; never let the stack's margin shift them */
+      .fixed.inset-0 { margin: 0 !important; }
+      input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 0; }
       @keyframes ticker-scroll {
         0%   { transform: translateX(0); }
         100% { transform: translateX(-50%); }
       }
-      .animate-ticker {
-        animation: ticker-scroll 22s linear infinite;
+      .animate-ticker { animation: ticker-scroll 30s linear infinite; }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
       }
       @media print {
         .no-print { display: none !important; }
       }
-      /* Mobile only: calmer type. Desktop is untouched. */
+      /* Phones: smaller display sizes */
       @media (max-width: 767px) {
-        body .font-black, body .font-extrabold { font-weight: 600; }
-        body .font-bold { font-weight: 600; }
-        body .tracking-tighter { letter-spacing: -0.01em; }
         body .text-3xl { font-size: 1.375rem; line-height: 1.85rem; }
         body .text-4xl { font-size: 1.625rem; line-height: 2.1rem; }
         body .text-5xl { font-size: 1.875rem; line-height: 2.3rem; }

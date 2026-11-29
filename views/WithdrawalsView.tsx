@@ -539,9 +539,9 @@ const WithdrawalsView: React.FC = () => {
   };
 
   const statusBadge = (status: Withdrawal['status']) => {
-    if (status === 'completed') return <span className="px-2 py-0.5 bg-green-100 text-green-700 rounded-md text-[10px] font-bold uppercase">Completed</span>;
-    if (status === 'pending') return <span className="px-2 py-0.5 bg-amber-100 text-amber-700 rounded-md text-[10px] font-bold uppercase">Pending</span>;
-    return <span className="px-2 py-0.5 bg-slate-100 text-slate-400 rounded-md text-[10px] font-bold uppercase">Cancelled</span>;
+    if (status === 'completed') return <span className="px-2 py-0.5 bg-green-100 text-green-700 rounded-md text-xs font-semibold capitalize">Completed</span>;
+    if (status === 'pending') return <span className="px-2 py-0.5 bg-amber-100 text-amber-700 rounded-md text-xs font-semibold capitalize">Pending</span>;
+    return <span className="px-2 py-0.5 bg-slate-100 text-slate-400 rounded-md text-xs font-semibold capitalize">Cancelled</span>;
   };
 
   if (loading) {
@@ -560,9 +560,9 @@ const WithdrawalsView: React.FC = () => {
           <div className="flex gap-2 mb-4">
             <button
               onClick={() => handleSourceChange('recurring')}
-              className={`rounded-xl py-2 px-4 text-sm font-bold transition-colors ${
+              className={`rounded-xl py-2 px-4 text-sm font-semibold transition-colors ${
                 lbeForm.source === 'recurring'
-                  ? 'bg-slate-900 text-white'
+                  ? 'bg-ink-600 text-white'
                   : 'border border-slate-200 text-slate-600 hover:bg-slate-50'
               }`}
             >
@@ -570,9 +570,9 @@ const WithdrawalsView: React.FC = () => {
             </button>
             <button
               onClick={() => handleSourceChange('manual')}
-              className={`rounded-xl py-2 px-4 text-sm font-bold transition-colors ${
+              className={`rounded-xl py-2 px-4 text-sm font-semibold transition-colors ${
                 lbeForm.source === 'manual'
-                  ? 'bg-slate-900 text-white'
+                  ? 'bg-ink-600 text-white'
                   : 'border border-slate-200 text-slate-600 hover:bg-slate-50'
               }`}
             >
@@ -587,7 +587,7 @@ const WithdrawalsView: React.FC = () => {
                 <select
                   value={lbeForm.recurring_expense_id}
                   onChange={e => handleRecurringSelect(e.target.value)}
-                  className="border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
+                  className="border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
                 >
                   <option value="">Select subscription...</option>
                   {recurringPlans.map(plan => (
@@ -600,7 +600,7 @@ const WithdrawalsView: React.FC = () => {
                   type="number"
                   value={lbeForm.pkr_amount}
                   readOnly
-                  className="border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-900"
+                  className="border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-slate-900"
                   placeholder="PKR amount"
                 />
               </>
@@ -609,7 +609,7 @@ const WithdrawalsView: React.FC = () => {
                 type="number"
                 value={lbeForm.pkr_amount}
                 onChange={e => setLbeForm(f => ({ ...f, pkr_amount: e.target.value }))}
-                className="border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
+                className="border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
                 placeholder="PKR amount"
               />
             )}
@@ -618,12 +618,12 @@ const WithdrawalsView: React.FC = () => {
               placeholder="Note..."
               value={lbeForm.description}
               onChange={e => setLbeForm(f => ({ ...f, description: e.target.value }))}
-              className="border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
+              className="border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
             />
             <select
               value={lbeForm.bank_id}
               onChange={e => setLbeForm(f => ({ ...f, bank_id: e.target.value }))}
-              className="border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
+              className="border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
             >
               <option value="">Select bank...</option>
               {localBanks.map(bank => (
@@ -635,7 +635,7 @@ const WithdrawalsView: React.FC = () => {
             <button
               onClick={handleRecordLocalExpense}
               disabled={lbeLoading}
-              className="bg-slate-900 text-white px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-slate-800 transition-all disabled:opacity-60 flex items-center gap-2"
+              className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg bg-ink-600 text-white text-sm font-medium hover:bg-ink-700 disabled:opacity-60 whitespace-nowrap"
             >
               {lbeLoading ? <Loader2 size={16} className="animate-spin" /> : null}
               Record & Deduct
@@ -658,7 +658,7 @@ const WithdrawalsView: React.FC = () => {
   const sortedWithdrawals = [...withdrawals].sort((a, b) => b.date.localeCompare(a.date));
 
   return (
-    <div className="space-y-8 pb-16">
+    <div className="space-y-5 pb-16">
       {/* ===== Mobile layout ===== */}
       <div className="md:hidden space-y-3 -mt-1">
         <div className="flex items-baseline justify-between">
@@ -670,7 +670,7 @@ const WithdrawalsView: React.FC = () => {
             <div key={t.name} className="py-3">
               <div className="flex items-center gap-2.5">
                 <span className={`w-7 h-7 rounded-lg flex items-center justify-center text-[13px] font-semibold shrink-0 ${t.tone}`}>{t.step}</span>
-                <span className="flex-1 text-xs font-semibold uppercase tracking-wider text-gray-700">{t.name}</span>
+                <span className="flex-1 text-xs font-semibold capitalize text-gray-700">{t.name}</span>
                 <span className="text-base font-semibold text-gray-900">{t.total}</span>
               </div>
               {t.rows.length > 0 ? (
@@ -717,7 +717,7 @@ const WithdrawalsView: React.FC = () => {
                     <span className="block text-sm font-semibold text-gray-900 truncate">{getFromLabel(w)} → {getToLabel(w)}</span>
                     <span className="flex items-center gap-1.5 text-xs text-gray-500 mt-0.5">
                       {w.date}
-                      {w.status !== 'completed' && <span className={`px-1.5 rounded text-[10px] font-medium ${w.status === 'pending' ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-500'}`}>{w.status === 'pending' ? 'Pending' : 'Cancelled'}</span>}
+                      {w.status !== 'completed' && <span className={`px-1.5 rounded text-xs font-medium ${w.status === 'pending' ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-500'}`}>{w.status === 'pending' ? 'Pending' : 'Cancelled'}</span>}
                     </span>
                   </span>
                   <span className="shrink-0 text-right">
@@ -758,25 +758,22 @@ const WithdrawalsView: React.FC = () => {
         )}
       </div>
 
-      {/* ===== Desktop layout (unchanged) ===== */}
-      <div className="hidden md:block md:!mt-0 space-y-8">
+      {/* ===== Desktop layout ===== */}
+      <div className="hidden md:block md:!mt-0 space-y-5">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-800">Withdrawals</h2>
-          <p className="text-slate-500">Manage platform withdrawals and bank balances.</p>
-        </div>
+        <p className="text-sm text-gray-500">Manage platform withdrawals and bank balances.</p>
         <div className="flex gap-3">
           <button
             onClick={() => setShowAddBank(true)}
-            className="flex items-center gap-2 border border-slate-300 text-slate-700 px-4 py-2.5 rounded-xl font-bold hover:bg-slate-50 transition-all"
+            className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg border border-gray-200 bg-white text-gray-800 text-sm font-medium hover:bg-gray-50 whitespace-nowrap"
           >
             <Plus size={18} />
             Add Bank
           </button>
           <button
             onClick={openWithdrawModal}
-            className="flex items-center gap-2 bg-slate-900 text-white px-4 py-2.5 rounded-xl font-bold hover:bg-slate-800 transition-all"
+            className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg bg-ink-600 text-white text-sm font-medium hover:bg-ink-700 disabled:opacity-60 whitespace-nowrap"
           >
             <ArrowRight size={18} />
             New Withdrawal
@@ -784,152 +781,109 @@ const WithdrawalsView: React.FC = () => {
         </div>
       </div>
 
-      {/* Platform Balances */}
-      {platformBalances.some(pb => pb.balance > 0) && (
-        <section>
-          <h3 className="text-sm font-semibold text-slate-500 mb-3">Platform Balances</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {/* Where the money is: platforms -> US banks -> local banks */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+        {/* Platform Balances */}
+        <section className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+          <header className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
+            <h3 className="text-sm font-semibold text-gray-900">On platforms</h3>
+            <span className="text-sm font-medium text-gray-900">${fmt(platformBalances.reduce((t, pb) => t + Math.max(0, pb.balance), 0))}</span>
+          </header>
+          <ul className="divide-y divide-gray-100">
             {platformBalances.filter(pb => pb.balance > 0).map(({ stream, balance }) => {
               const col = platformColor(stream.platform || stream.name);
-              const healthDot = balance > 500
-                ? { background: 'var(--color-success, #22c55e)' }
-                : { background: 'var(--color-warning, #f59e0b)' };
               return (
-                <div
-                  key={stream.id}
-                  className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 overflow-hidden"
-                  style={{ borderLeft: `4px solid ${col.border}` }}
-                >
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <span
-                        className="inline-block px-2 py-0.5 rounded text-[10px] font-bold mb-1.5"
-                        style={{ background: col.bg, color: col.text }}
-                      >
-                        {stream.platform || 'Platform'}
-                      </span>
-                      <p className="text-base font-bold text-slate-800">{stream.name}</p>
-                    </div>
-                    <div className="flex items-center gap-1.5 mt-1">
-                      <span className="w-2 h-2 rounded-full" style={healthDot} />
-                      <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background: col.bg }}>
-                        <DollarSign size={16} style={{ color: col.text }} />
-                      </div>
-                    </div>
+                <li key={stream.id} className="flex items-center gap-3 px-4 py-2.5">
+                  <span className="w-2 h-2 rounded-full shrink-0" style={{ background: col.border }} />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium text-gray-900 truncate">{stream.name}</p>
+                    <p className="text-xs text-gray-500">{stream.platform || 'Platform'}{balance <= 500 ? ' · low balance' : ''}</p>
                   </div>
-                  <p className="text-2xl font-black mt-3 text-slate-900">${fmt(balance)}</p>
-                  <p className="text-xs text-slate-400 mt-1">Available USD</p>
-                </div>
+                  <p className="text-sm font-semibold text-gray-900">${fmt(balance)}</p>
+                </li>
               );
             })}
-          </div>
+            {!platformBalances.some(pb => pb.balance > 0) && (
+              <li className="px-4 py-6 text-sm text-gray-500 text-center">Nothing waiting on platforms.</li>
+            )}
+          </ul>
         </section>
-      )}
 
-      {/* US Banks */}
-      <section>
-        <h3 className="text-sm font-semibold text-slate-500 mb-3">US Bank Accounts <span className="text-slate-400 font-normal">(USD)</span></h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {usBanks.map(bank => (
-            <div
-              key={bank.id}
-              className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100"
-              style={{ borderLeft: '4px solid var(--color-us-bank, #3b82f6)' }}
-            >
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-base font-bold text-slate-800">{bank.name}</p>
-                  {bank.account_number && <p className="text-xs text-slate-400 mt-0.5">···{bank.account_number.slice(-4)}</p>}
+        {/* US Banks */}
+        <section className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+          <header className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
+            <h3 className="text-sm font-semibold text-gray-900">US banks <span className="text-gray-500 font-normal">USD</span></h3>
+            <span className="text-sm font-medium text-gray-900">${fmt(usBanks.reduce((t, b) => t + Number(b.balance || 0), 0))}</span>
+          </header>
+          <ul className="divide-y divide-gray-100">
+            {usBanks.map(bank => (
+              <li key={bank.id} className="flex items-center gap-3 px-4 py-2.5">
+                <Building2 size={16} className="text-gray-400 shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium text-gray-900 truncate">{bank.name}</p>
+                  {bank.account_number && <p className="text-xs text-gray-500">···{bank.account_number.slice(-4)}</p>}
                 </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-9 h-9 bg-blue-50 rounded-xl flex items-center justify-center">
-                    <Building2 size={18} className="text-blue-500" />
+                <p className="text-sm font-semibold text-gray-900">${fmt(bank.balance)}</p>
+                <button onClick={() => handleDeleteBank(bank)} aria-label={`Remove ${bank.name}`} className="w-7 h-7 inline-flex items-center justify-center rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50">
+                  <Trash2 size={14} />
+                </button>
+              </li>
+            ))}
+            {usBanks.length === 0 && (
+              <li className="px-4 py-6 text-sm text-gray-500 text-center">No US bank accounts yet. Use Add bank.</li>
+            )}
+          </ul>
+        </section>
+
+        {/* Local Banks */}
+        <section className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+          <header className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
+            <h3 className="text-sm font-semibold text-gray-900">Local banks <span className="text-gray-500 font-normal">PKR</span></h3>
+            <span className="text-sm font-medium text-gray-900">PKR {fmtPKR(localBanks.reduce((t, b) => t + Number(b.balance || 0), 0))}</span>
+          </header>
+          <ul className="divide-y divide-gray-100">
+            {localBanks.map(bank => {
+              const lastW = [...withdrawals]
+                .filter(w => w.to_id === bank.id && w.status !== 'cancelled' && w.local_amount != null)
+                .sort((a, b) => b.date.localeCompare(a.date))[0];
+              const lastPkrIn = lastW ? (lastW.local_amount ?? 0) - totalPkrOut(lastW.settlement_ids || []) : null;
+              const lastPkrOut = lastW ? totalPkrOut(lastW.settlement_ids || []) : null;
+              return (
+                <li key={bank.id} className="flex items-center gap-3 px-4 py-2.5">
+                  <Landmark size={16} className="text-gray-400 shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium text-gray-900 truncate">{bank.name}{bank.account_number && <span className="text-gray-500 font-normal"> ···{bank.account_number.slice(-4)}</span>}</p>
+                    {lastW && lastPkrIn !== null && lastPkrOut !== null ? (
+                      <p className="text-xs text-gray-500 truncate">
+                        Last: <span className="text-emerald-700">PKR {fmtPKR(lastPkrIn)} in</span>
+                        {lastPkrOut > 0 && <> · <span className="text-rose-600">PKR {fmtPKR(lastPkrOut)} out</span></>}
+                      </p>
+                    ) : (
+                      <p className="text-xs text-gray-500">No withdrawals yet</p>
+                    )}
                   </div>
-                  <button onClick={() => handleDeleteBank(bank)} className="text-slate-300 hover:text-red-500 transition-colors">
-                    <Trash2 size={16} />
+                  <p className="text-sm font-semibold text-gray-900 whitespace-nowrap">PKR {fmtPKR(bank.balance)}</p>
+                  <button onClick={() => handleDeleteBank(bank)} aria-label={`Remove ${bank.name}`} className="w-7 h-7 inline-flex items-center justify-center rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50">
+                    <Trash2 size={14} />
                   </button>
-                </div>
-              </div>
-              <p className="text-2xl font-black mt-3 text-slate-900">${fmt(bank.balance)}</p>
-              <p className="text-xs text-slate-400 mt-1">USD Balance</p>
-            </div>
-          ))}
-          {usBanks.length === 0 && (
-            <div className="col-span-3 flex flex-col items-center justify-center py-12 text-slate-400">
-              <Building2 size={28} className="mb-2 opacity-30" />
-              <p className="text-sm">No US bank accounts added yet.</p>
-              <p className="text-xs mt-1">Click <span className="font-semibold">Add Bank</span> to get started.</p>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Divider */}
-      <div className="border-t border-dashed border-slate-200" />
-
-      {/* Local Banks */}
-      <section>
-        <h3 className="text-sm font-semibold text-slate-500 mb-3">Local Bank Accounts <span className="text-slate-400 font-normal">(PKR)</span></h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {localBanks.map(bank => {
-            const lastW = [...withdrawals]
-              .filter(w => w.to_id === bank.id && w.status !== 'cancelled' && w.local_amount != null)
-              .sort((a, b) => b.date.localeCompare(a.date))[0];
-            const lastPkrIn = lastW ? (lastW.local_amount ?? 0) - totalPkrOut(lastW.settlement_ids || []) : null;
-            const lastPkrOut = lastW ? totalPkrOut(lastW.settlement_ids || []) : null;
-            return (
-              <div
-                key={bank.id}
-                className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100"
-                style={{ borderLeft: '4px solid var(--color-local-bank, #22c55e)' }}
-              >
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="text-base font-bold text-slate-800">{bank.name}</p>
-                    {bank.account_number && <p className="text-xs text-slate-400 mt-0.5">···{bank.account_number.slice(-4)}</p>}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-9 h-9 bg-green-50 rounded-xl flex items-center justify-center">
-                      <Landmark size={18} className="text-green-500" />
-                    </div>
-                    <button onClick={() => handleDeleteBank(bank)} className="text-slate-300 hover:text-red-500 transition-colors">
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
-                </div>
-                <p className="text-2xl font-black mt-3 text-slate-900">PKR {fmtPKR(bank.balance)}</p>
-                {lastW && lastPkrIn !== null && lastPkrOut !== null ? (
-                  <p className="text-xs text-slate-400 mt-1">
-                    Last: <span className="text-emerald-600 font-medium">PKR {fmtPKR(lastPkrIn)} in</span>
-                    {lastPkrOut > 0 && <> · <span className="text-red-400 font-medium">PKR {fmtPKR(lastPkrOut)} out</span></>}
-                  </p>
-                ) : (
-                  <p className="text-xs text-slate-400 mt-1">PKR Balance</p>
-                )}
-              </div>
-            );
-          })}
-          {localBanks.length === 0 && (
-            <div className="col-span-3 flex flex-col items-center justify-center py-12 text-slate-400">
-              <Landmark size={28} className="mb-2 opacity-30" />
-              <p className="text-sm">No local bank accounts added yet.</p>
-              <p className="text-xs mt-1">Click <span className="font-semibold">Add Bank</span> to get started.</p>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Divider */}
-      <div className="border-t border-dashed border-slate-200" />
+                </li>
+              );
+            })}
+            {localBanks.length === 0 && (
+              <li className="px-4 py-6 text-sm text-gray-500 text-center">No local bank accounts yet. Use Add bank.</li>
+            )}
+          </ul>
+        </section>
+      </div>
 
       {/* Local Bank Expenses */}
       <section>
-        <h3 className="text-sm font-semibold text-slate-500 mb-3">Local Bank Expenses</h3>
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Local bank expenses</h3>
 
         {lbeFormBar}
 
         {/* Log table */}
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
           {localBankExpenses.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-slate-400">
               <p className="text-sm">No local bank expenses recorded yet.</p>
@@ -966,16 +920,16 @@ const WithdrawalsView: React.FC = () => {
                     <td className="px-4 py-3 font-medium text-slate-800">{lbe.description}</td>
                     <td className="px-4 py-3">
                       {lbe.source === 'recurring' ? (
-                        <span className="px-2 py-0.5 bg-violet-100 text-violet-700 rounded text-[10px] font-bold uppercase">
+                        <span className="px-2 py-0.5 bg-violet-100 text-violet-700 rounded text-xs font-semibold capitalize">
                           Recurring
                         </span>
                       ) : (
-                        <span className="px-2 py-0.5 bg-slate-100 text-slate-500 rounded text-[10px] font-bold uppercase">
+                        <span className="px-2 py-0.5 bg-slate-100 text-slate-500 rounded text-xs font-semibold capitalize">
                           Manual
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-right font-bold text-red-500">
+                    <td className="px-4 py-3 text-right font-semibold text-red-500">
                       −PKR {fmtPKR(lbe.pkr_amount)}
                     </td>
                     <td className="px-4 py-3 text-right text-slate-500 text-sm">
@@ -986,11 +940,11 @@ const WithdrawalsView: React.FC = () => {
                     </td>
                     <td className="px-4 py-3">
                       {isMarkedPaidThisMonth(lbe) ? (
-                        <span className="px-2 py-0.5 bg-green-100 text-green-700 rounded text-[10px] font-bold">
+                        <span className="px-2 py-0.5 bg-green-100 text-green-700 rounded text-xs font-semibold">
                           ✓ Marked paid
                         </span>
                       ) : lbe.source === 'recurring' ? (
-                        <span className="px-2 py-0.5 bg-amber-100 text-amber-700 rounded text-[10px] font-bold">
+                        <span className="px-2 py-0.5 bg-amber-100 text-amber-700 rounded text-xs font-semibold">
                           Paid (prior)
                         </span>
                       ) : (
@@ -1008,8 +962,8 @@ const WithdrawalsView: React.FC = () => {
 
       {/* Transaction History */}
       <section>
-        <h3 className="text-sm font-semibold text-slate-500 mb-3">Transaction History</h3>
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Withdrawal history</h3>
+        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
           {withdrawals.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-slate-400">
               <ArrowRight size={28} className="mb-2 opacity-30" />
@@ -1029,14 +983,14 @@ const WithdrawalsView: React.FC = () => {
             <table className="w-full text-sm">
               <thead className="sticky top-0 z-10">
                 <tr className="border-b border-slate-100 bg-slate-50/60">
-                  {th('date', 'Date', 'px-5 py-3.5 text-left text-xs font-semibold text-slate-400')}
-                  {th('from', 'From', 'px-5 py-3.5 text-left text-xs font-semibold text-slate-400')}
-                  {th('to', 'To', 'px-5 py-3.5 text-left text-xs font-semibold text-slate-400')}
-                  {th('usd', 'USD Amount', 'px-5 py-3.5 text-right text-xs font-semibold text-slate-400', 'right')}
-                  {th('net', 'Net USD', 'px-5 py-3.5 text-right text-xs font-semibold text-slate-400', 'right')}
-                  {th('local', 'Local', 'px-5 py-3.5 text-right text-xs font-semibold text-slate-400', 'right')}
-                  {th('status', 'Status', 'px-5 py-3.5 text-center text-xs font-semibold text-slate-400', 'center')}
-                  <th className="px-5 py-3.5" />
+                  {th('date', 'Date', 'px-3 py-3.5 text-left text-xs font-semibold text-slate-400')}
+                  {th('from', 'From', 'px-3 py-3.5 text-left text-xs font-semibold text-slate-400')}
+                  {th('to', 'To', 'px-3 py-3.5 text-left text-xs font-semibold text-slate-400')}
+                  {th('usd', 'USD Amount', 'px-3 py-3.5 text-right text-xs font-semibold text-slate-400', 'right')}
+                  {th('net', 'Net USD', 'px-3 py-3.5 text-right text-xs font-semibold text-slate-400', 'right')}
+                  {th('local', 'Local', 'px-3 py-3.5 text-right text-xs font-semibold text-slate-400', 'right')}
+                  {th('status', 'Status', 'px-3 py-3.5 text-center text-xs font-semibold text-slate-400', 'center')}
+                  <th className="px-3 py-3.5" />
                 </tr>
               </thead>
               <tbody>
@@ -1045,16 +999,16 @@ const WithdrawalsView: React.FC = () => {
                     key={w.id}
                     className={`border-b border-slate-50 hover:bg-blue-50/30 transition-colors ${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/40'}`}
                   >
-                    <td className="px-5 py-3.5 text-slate-600 whitespace-nowrap">{w.date}</td>
-                    <td className="px-5 py-3.5 font-medium text-slate-800">{getFromLabel(w)}</td>
-                    <td className="px-5 py-3.5 text-slate-600">{getToLabel(w)}</td>
-                    <td className="px-5 py-3.5 text-right font-bold text-slate-800">${fmt(w.usd_amount)}</td>
-                    <td className="px-5 py-3.5 text-right text-slate-600">${fmt(w.net_amount ?? w.usd_amount)}</td>
-                    <td className="px-5 py-3.5 text-right text-slate-500">
+                    <td className="px-3 py-3.5 text-slate-600 whitespace-nowrap">{w.date}</td>
+                    <td className="px-3 py-3.5 font-medium text-slate-800">{getFromLabel(w)}</td>
+                    <td className="px-3 py-3.5 text-slate-600">{getToLabel(w)}</td>
+                    <td className="px-3 py-3.5 text-right font-semibold text-slate-800">${fmt(w.usd_amount)}</td>
+                    <td className="px-3 py-3.5 text-right text-slate-600">${fmt(w.net_amount ?? w.usd_amount)}</td>
+                    <td className="px-3 py-3.5 text-right text-slate-500">
                       {w.local_amount != null ? `PKR ${fmtPKR(w.local_amount)}` : '—'}
                     </td>
-                    <td className="px-5 py-3.5 text-center">{statusBadge(w.status)}</td>
-                    <td className="px-5 py-3.5 text-right">
+                    <td className="px-3 py-3.5 text-center">{statusBadge(w.status)}</td>
+                    <td className="px-3 py-3.5 text-right">
                       <button
                         onClick={() => setDetailWithdrawal(w)}
                         className="text-slate-400 hover:text-blue-500 transition-colors"
@@ -1078,7 +1032,7 @@ const WithdrawalsView: React.FC = () => {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg" style={{ maxHeight: '90vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
             <div className="flex items-center justify-between p-6 border-b border-slate-100">
-              <h3 className="text-lg font-bold text-slate-800">New Withdrawal</h3>
+              <h3 className="text-lg font-semibold text-slate-800">New Withdrawal</h3>
               <button onClick={() => setShowWithdrawModal(false)} className="text-slate-400 hover:text-slate-600">
                 <X size={20} />
               </button>
@@ -1086,10 +1040,10 @@ const WithdrawalsView: React.FC = () => {
             <div className="p-6 space-y-5" style={{ overflowY: 'auto', flex: 1, minHeight: 0 }}>
               {/* From */}
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">From</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">From</label>
                 <div className="relative">
                   <select
-                    className="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium text-slate-800 appearance-none focus:outline-none focus:ring-2 focus:ring-slate-900"
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-medium text-slate-800 appearance-none focus:outline-none focus:ring-2 focus:ring-slate-900"
                     value={wForm.from_type && wForm.from_id ? `${wForm.from_type}:${wForm.from_id}` : ''}
                     onChange={e => {
                       const val = e.target.value;
@@ -1118,19 +1072,19 @@ const WithdrawalsView: React.FC = () => {
                   <ChevronDown size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                 </div>
                 {selectedFrom && (
-                  <p className="text-xs text-slate-400 mt-1">Available: <span className="font-bold text-slate-600">${fmt(selectedFrom.balance)}</span></p>
+                  <p className="text-xs text-slate-400 mt-1">Available: <span className="font-semibold text-slate-600">${fmt(selectedFrom.balance)}</span></p>
                 )}
               </div>
 
               {/* To */}
               {(wForm.from_type === 'platform' || wForm.from_type === 'bank') && (
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">
+                  <label className="block text-sm font-medium text-gray-700 mb-1.5">
                     To {wForm.from_type === 'platform' ? '(US Bank)' : '(Local Bank)'}
                   </label>
                   <div className="relative">
                     <select
-                      className="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium text-slate-800 appearance-none focus:outline-none focus:ring-2 focus:ring-slate-900"
+                      className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-medium text-slate-800 appearance-none focus:outline-none focus:ring-2 focus:ring-slate-900"
                       value={wForm.to_id}
                       onChange={e => setWForm(f => ({ ...f, to_id: e.target.value }))}
                     >
@@ -1151,10 +1105,10 @@ const WithdrawalsView: React.FC = () => {
 
               {/* Date */}
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Date</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">Date</label>
                 <input
                   type="date"
-                  className="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
                   value={wForm.date}
                   onChange={e => setWForm(f => ({ ...f, date: e.target.value }))}
                 />
@@ -1162,13 +1116,13 @@ const WithdrawalsView: React.FC = () => {
 
               {/* USD Amount */}
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">USD Amount</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">USD Amount</label>
                 <input
                   type="number"
                   min="0"
                   step="0.01"
                   placeholder="0.00"
-                  className="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
                   value={wForm.usd_amount}
                   onChange={e => setWForm(f => ({ ...f, usd_amount: e.target.value }))}
                 />
@@ -1176,20 +1130,20 @@ const WithdrawalsView: React.FC = () => {
 
               {/* Fee */}
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Fee</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">Fee</label>
                 <div className="flex gap-2">
-                  <div className="flex border border-slate-200 rounded-xl overflow-hidden text-xs font-bold">
+                  <div className="flex border border-slate-200 rounded-xl overflow-hidden text-xs font-semibold">
                     <button
                       type="button"
                       onClick={() => setWForm(f => ({ ...f, fee_type: 'fixed' }))}
-                      className={`px-3 py-2 transition-colors ${wForm.fee_type === 'fixed' ? 'bg-slate-900 text-white' : 'text-slate-500 hover:bg-slate-50'}`}
+                      className={`px-3 py-2 transition-colors ${wForm.fee_type === 'fixed' ? 'bg-ink-600 text-white' : 'text-slate-500 hover:bg-slate-50'}`}
                     >
                       $
                     </button>
                     <button
                       type="button"
                       onClick={() => setWForm(f => ({ ...f, fee_type: 'percentage' }))}
-                      className={`px-3 py-2 transition-colors ${wForm.fee_type === 'percentage' ? 'bg-slate-900 text-white' : 'text-slate-500 hover:bg-slate-50'}`}
+                      className={`px-3 py-2 transition-colors ${wForm.fee_type === 'percentage' ? 'bg-ink-600 text-white' : 'text-slate-500 hover:bg-slate-50'}`}
                     >
                       %
                     </button>
@@ -1199,15 +1153,15 @@ const WithdrawalsView: React.FC = () => {
                     min="0"
                     step="0.01"
                     placeholder={wForm.fee_type === 'percentage' ? '0%' : '0.00'}
-                    className="flex-1 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
+                    className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
                     value={wForm.fee_value}
                     onChange={e => setWForm(f => ({ ...f, fee_value: e.target.value }))}
                   />
                 </div>
                 {derivedFee > 0 && (
                   <p className="text-xs text-slate-400 mt-1">
-                    Fee: <span className="font-bold text-red-500">−${fmt(derivedFee)}</span>
-                    {' '}→ Net received: <span className="font-bold text-emerald-600">${fmt(derivedNet)}</span>
+                    Fee: <span className="font-semibold text-red-500">−${fmt(derivedFee)}</span>
+                    {' '}→ Net received: <span className="font-semibold text-emerald-600">${fmt(derivedNet)}</span>
                   </p>
                 )}
               </div>
@@ -1215,19 +1169,19 @@ const WithdrawalsView: React.FC = () => {
               {/* Exchange Rate (local only) */}
               {isToLocal && (
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Exchange Rate (USD → PKR)</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1.5">Exchange Rate (USD → PKR)</label>
                   <input
                     type="number"
                     min="0"
                     step="0.01"
                     placeholder="e.g. 278.50"
-                    className="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
                     value={wForm.exchange_rate}
                     onChange={e => setWForm(f => ({ ...f, exchange_rate: e.target.value }))}
                   />
                   {derivedLocal > 0 && (
                     <p className="text-xs text-slate-400 mt-1">
-                      You receive: <span className="font-bold text-emerald-600">PKR {fmtPKR(derivedLocal)}</span>
+                      You receive: <span className="font-semibold text-emerald-600">PKR {fmtPKR(derivedLocal)}</span>
                     </p>
                   )}
                 </div>
@@ -1236,7 +1190,7 @@ const WithdrawalsView: React.FC = () => {
               {/* Settlement Tags (US bank → local bank only) */}
               {isToLocal && availablePayments.length > 0 && (
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">
+                  <label className="block text-sm font-medium text-gray-700 mb-1.5">
                     Mark Payments as Settled (optional)
                   </label>
                   <div className="space-y-2 border border-slate-200 rounded-xl p-3" style={{ maxHeight: '240px', overflowY: 'auto' }}>
@@ -1249,7 +1203,7 @@ const WithdrawalsView: React.FC = () => {
                         <label key={p.id} className="flex items-start gap-3 cursor-pointer group">
                           <div
                             className={`mt-0.5 w-4 h-4 rounded border-2 flex-shrink-0 flex items-center justify-center transition-colors ${
-                              selected ? 'bg-slate-900 border-slate-900' : 'border-slate-300 group-hover:border-slate-500'
+                              selected ? 'bg-ink-600 border-ink-600' : 'border-slate-300 group-hover:border-slate-500'
                             }`}
                             onClick={() => setWForm(f => ({
                               ...f,
@@ -1291,9 +1245,9 @@ const WithdrawalsView: React.FC = () => {
                       )}
                       <div className="flex justify-between text-red-500 border-t border-violet-100 pt-1">
                         <span>Total PKR paid out:</span>
-                        <span className="font-bold">PKR {fmtPKR(pkrSummary.totalOut)}</span>
+                        <span className="font-semibold">PKR {fmtPKR(pkrSummary.totalOut)}</span>
                       </div>
-                      <div className="flex justify-between text-emerald-600 font-bold">
+                      <div className="flex justify-between text-emerald-600 font-semibold">
                         <span>PKR added to bank:</span>
                         <span>PKR {fmtPKR(pkrSummary.pkrAddedToBank)}</span>
                       </div>
@@ -1307,7 +1261,7 @@ const WithdrawalsView: React.FC = () => {
                 <div className="bg-slate-50 rounded-xl p-4 text-sm space-y-1">
                   <div className="flex justify-between">
                     <span className="text-slate-500">Gross withdrawn:</span>
-                    <span className="font-bold">${fmt(parseFloat(wForm.usd_amount) || 0)}</span>
+                    <span className="font-semibold">${fmt(parseFloat(wForm.usd_amount) || 0)}</span>
                   </div>
                   {derivedFee > 0 && (
                     <div className="flex justify-between text-red-500">
@@ -1317,12 +1271,12 @@ const WithdrawalsView: React.FC = () => {
                   )}
                   <div className="flex justify-between border-t border-slate-200 pt-1 mt-1">
                     <span className="text-slate-500">Net received:</span>
-                    <span className="font-bold text-emerald-600">${fmt(derivedNet)}</span>
+                    <span className="font-semibold text-emerald-600">${fmt(derivedNet)}</span>
                   </div>
                   {isToLocal && derivedLocal > 0 && (
                     <div className="flex justify-between text-violet-600">
                       <span>In PKR:</span>
-                      <span className="font-bold">PKR {fmtPKR(derivedLocal)}</span>
+                      <span className="font-semibold">PKR {fmtPKR(derivedLocal)}</span>
                     </div>
                   )}
                 </div>
@@ -1332,7 +1286,7 @@ const WithdrawalsView: React.FC = () => {
               <button
                 onClick={handleWithdraw}
                 disabled={wLoading}
-                className="w-full bg-slate-900 text-white py-3 rounded-xl font-bold hover:bg-slate-800 transition-all disabled:opacity-60 flex items-center justify-center gap-2"
+                className="w-full bg-ink-600 text-white py-3 rounded-xl font-semibold hover:bg-ink-700 transition-all disabled:opacity-60 flex items-center justify-center gap-2"
               >
                 {wLoading ? <Loader2 size={18} className="animate-spin" /> : <ArrowRight size={18} />}
                 Process Withdrawal
@@ -1347,23 +1301,23 @@ const WithdrawalsView: React.FC = () => {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm">
             <div className="flex items-center justify-between p-6 border-b border-slate-100">
-              <h3 className="text-lg font-bold text-slate-800">Add Bank Account</h3>
+              <h3 className="text-lg font-semibold text-slate-800">Add Bank Account</h3>
               <button onClick={() => setShowAddBank(false)} className="text-slate-400 hover:text-slate-600">
                 <X size={20} />
               </button>
             </div>
             <div className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Type</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">Type</label>
                 <div className="flex gap-2">
                   {(['us', 'local'] as const).map(t => (
                     <button
                       key={t}
                       type="button"
                       onClick={() => setBankForm(f => ({ ...f, type: t }))}
-                      className={`flex-1 py-2.5 rounded-xl text-sm font-bold border transition-colors ${
+                      className={`flex-1 py-2.5 rounded-xl text-sm font-semibold border transition-colors ${
                         bankForm.type === t
-                          ? 'bg-slate-900 text-white border-slate-900'
+                          ? 'bg-ink-600 text-white border-ink-600'
                           : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                       }`}
                     >
@@ -1373,21 +1327,21 @@ const WithdrawalsView: React.FC = () => {
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Bank Name</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">Bank Name</label>
                 <input
                   type="text"
                   placeholder="e.g. Wise, Meezan Bank"
-                  className="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
                   value={bankForm.name}
                   onChange={e => setBankForm(f => ({ ...f, name: e.target.value }))}
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Account Number (optional)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">Account Number (optional)</label>
                 <input
                   type="text"
                   placeholder="Last 4 digits or full number"
-                  className="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
                   value={bankForm.account_number}
                   onChange={e => setBankForm(f => ({ ...f, account_number: e.target.value }))}
                 />
@@ -1395,7 +1349,7 @@ const WithdrawalsView: React.FC = () => {
               <button
                 onClick={handleAddBank}
                 disabled={bankLoading}
-                className="w-full bg-slate-900 text-white py-3 rounded-xl font-bold hover:bg-slate-800 transition-all disabled:opacity-60 flex items-center justify-center gap-2"
+                className="w-full bg-ink-600 text-white py-3 rounded-xl font-semibold hover:bg-ink-700 transition-all disabled:opacity-60 flex items-center justify-center gap-2"
               >
                 {bankLoading ? <Loader2 size={18} className="animate-spin" /> : <Plus size={18} />}
                 Add Bank
@@ -1410,7 +1364,7 @@ const WithdrawalsView: React.FC = () => {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md" style={{ maxHeight: '90vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
             <div className="flex items-center justify-between p-6 border-b border-slate-100" style={{ flexShrink: 0 }}>
-              <h3 className="text-lg font-bold text-slate-800">Transaction Detail</h3>
+              <h3 className="text-lg font-semibold text-slate-800">Transaction Detail</h3>
               <button onClick={() => setDetailWithdrawal(null)} className="text-slate-400 hover:text-slate-600">
                 <X size={20} />
               </button>
@@ -1418,27 +1372,27 @@ const WithdrawalsView: React.FC = () => {
             <div className="p-6 space-y-4" style={{ overflowY: 'auto', flex: 1, minHeight: 0 }}>
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <p className="text-xs text-slate-400 uppercase font-bold">Date</p>
+                  <p className="text-xs text-slate-400 capitalize font-semibold">Date</p>
                   <p className="font-medium text-slate-800 mt-0.5">{detailWithdrawal.date}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-slate-400 uppercase font-bold">Status</p>
+                  <p className="text-xs text-slate-400 capitalize font-semibold">Status</p>
                   <div className="mt-0.5">{statusBadge(detailWithdrawal.status)}</div>
                 </div>
                 <div>
-                  <p className="text-xs text-slate-400 uppercase font-bold">From</p>
+                  <p className="text-xs text-slate-400 capitalize font-semibold">From</p>
                   <p className="font-medium text-slate-800 mt-0.5">{getFromLabel(detailWithdrawal)}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-slate-400 uppercase font-bold">To</p>
+                  <p className="text-xs text-slate-400 capitalize font-semibold">To</p>
                   <p className="font-medium text-slate-800 mt-0.5">{getToLabel(detailWithdrawal)}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-slate-400 uppercase font-bold">USD Amount</p>
-                  <p className="font-bold text-slate-800 mt-0.5">${fmt(detailWithdrawal.usd_amount)}</p>
+                  <p className="text-xs text-slate-400 capitalize font-semibold">USD Amount</p>
+                  <p className="font-semibold text-slate-800 mt-0.5">${fmt(detailWithdrawal.usd_amount)}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-slate-400 uppercase font-bold">Fee</p>
+                  <p className="text-xs text-slate-400 capitalize font-semibold">Fee</p>
                   <p className="font-medium text-red-500 mt-0.5">
                     {detailWithdrawal.fee_amount > 0
                       ? `−$${fmt(detailWithdrawal.fee_amount)}${detailWithdrawal.fee_type === 'percentage' ? ` (${detailWithdrawal.fee_value}%)` : ''}`
@@ -1446,19 +1400,19 @@ const WithdrawalsView: React.FC = () => {
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-slate-400 uppercase font-bold">Net (USD)</p>
-                  <p className="font-bold text-emerald-600 mt-0.5">${fmt(detailWithdrawal.net_amount ?? detailWithdrawal.usd_amount)}</p>
+                  <p className="text-xs text-slate-400 capitalize font-semibold">Net (USD)</p>
+                  <p className="font-semibold text-emerald-600 mt-0.5">${fmt(detailWithdrawal.net_amount ?? detailWithdrawal.usd_amount)}</p>
                 </div>
                 {detailWithdrawal.exchange_rate != null && (
                   <div>
-                    <p className="text-xs text-slate-400 uppercase font-bold">Rate</p>
+                    <p className="text-xs text-slate-400 capitalize font-semibold">Rate</p>
                     <p className="font-medium text-slate-800 mt-0.5">{detailWithdrawal.exchange_rate} PKR/USD</p>
                   </div>
                 )}
                 {detailWithdrawal.local_amount != null && (
                   <div className="col-span-2">
-                    <p className="text-xs text-slate-400 uppercase font-bold">Received (PKR)</p>
-                    <p className="font-bold text-violet-600 mt-0.5">PKR {fmtPKR(detailWithdrawal.local_amount)}</p>
+                    <p className="text-xs text-slate-400 capitalize font-semibold">Received (PKR)</p>
+                    <p className="font-semibold text-violet-600 mt-0.5">PKR {fmtPKR(detailWithdrawal.local_amount)}</p>
                   </div>
                 )}
               </div>
@@ -1472,13 +1426,13 @@ const WithdrawalsView: React.FC = () => {
                 const pkrAddedToBank = pkrReceived - pkrOut;
                 return (
                   <div>
-                    <p className="text-xs text-slate-400 uppercase font-bold mb-2">Settlements Covered</p>
+                    <p className="text-xs text-slate-400 capitalize font-semibold mb-2">Settlements Covered</p>
                     <div className="space-y-1.5" style={{ maxHeight: '240px', overflowY: 'auto' }}>
                       {items.length > 0 ? items.map(item => (
                         <div key={item.id} className="bg-slate-50 rounded-lg px-3 py-2 text-sm">
                           <div className="flex items-center justify-between">
                             <span className="text-slate-700 font-medium">{item.recipient_name}</span>
-                            <span className="font-bold text-slate-800">${fmt(item.usd_amount)}</span>
+                            <span className="font-semibold text-slate-800">${fmt(item.usd_amount)}</span>
                           </div>
                           <div className="flex items-center justify-between mt-0.5">
                             <span className="text-xs text-slate-400">
@@ -1492,7 +1446,7 @@ const WithdrawalsView: React.FC = () => {
                         return (
                           <div key={pid} className="flex items-center justify-between bg-slate-50 rounded-lg px-3 py-2 text-sm">
                             <span className="text-slate-700">{p ? `${p.date} — ${p.recipient_name}` : `Payment #${pid}`}</span>
-                            <span className="font-bold text-slate-800">{p ? `$${fmt(p.total_amount)}` : ''}</span>
+                            <span className="font-semibold text-slate-800">{p ? `$${fmt(p.total_amount)}` : ''}</span>
                           </div>
                         );
                       })}
@@ -1507,7 +1461,7 @@ const WithdrawalsView: React.FC = () => {
                           <span>PKR received:</span>
                           <span className="font-semibold">PKR {fmtPKR(pkrReceived)}</span>
                         </div>
-                        <div className="flex justify-between border-t border-slate-100 pt-1 font-bold">
+                        <div className="flex justify-between border-t border-slate-100 pt-1 font-semibold">
                           <span className="text-slate-700">PKR added to bank:</span>
                           <span className="text-emerald-600">PKR {fmtPKR(pkrAddedToBank)}</span>
                         </div>
@@ -1523,7 +1477,7 @@ const WithdrawalsView: React.FC = () => {
                 <button
                   onClick={() => handleCancelWithdrawal(detailWithdrawal)}
                   disabled={cancelLoading}
-                  className="w-full border border-red-200 text-red-600 py-3 rounded-xl font-bold hover:bg-red-50 transition-all disabled:opacity-60 flex items-center justify-center gap-2"
+                  className="w-full border border-red-200 text-red-600 py-3 rounded-xl font-semibold hover:bg-red-50 transition-all disabled:opacity-60 flex items-center justify-center gap-2"
                 >
                   {cancelLoading ? <Loader2 size={18} className="animate-spin" /> : <X size={18} />}
                   Cancel & Restore Balances

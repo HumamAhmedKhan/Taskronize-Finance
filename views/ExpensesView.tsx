@@ -4,6 +4,7 @@ import { supabase, db } from '../lib/supabase';
 import { Expense, RecurringExpense, IncomeStream } from '../types';
 import SearchableSelect from '../components/SearchableSelect';
 import Table from '../components/Table';
+import { btn, Panel, SearchInput } from '../components/ui';
 import Modal from '../components/Modal';
 import BulkImportModal from '../components/BulkImportModal';
 import { Plus, Search, Upload, Info, Loader2, Edit2, Trash2, Repeat, CreditCard, Link2, FileText } from 'lucide-react';
@@ -148,7 +149,7 @@ const ExpensesView: React.FC<ExpensesViewProps> = ({ globalStart, globalEnd }) =
   const openNewRecurring = () => { setRecData({ name: '', amount: 0, category: 'Fixed: Operational Quota', day_of_month: 1, is_active: true }); setShowRecModal(true); };
 
   return (
-    <div className="space-y-12 pb-32 animate-in fade-in">
+    <div className="space-y-4 pb-8">
       {/* ===== Mobile layout ===== */}
       <div className="md:hidden space-y-3 -mt-1">
         <div role="tablist" className="grid grid-cols-2 gap-1 p-1 bg-gray-100 rounded-xl">
@@ -175,7 +176,7 @@ const ExpensesView: React.FC<ExpensesViewProps> = ({ globalStart, globalEnd }) =
           <label className="flex-1 flex items-center gap-2 h-11 px-3 rounded-xl bg-white border border-gray-200 text-gray-500">
             <Search size={18} />
             <span className="sr-only">{mobileTab === 'expenses' ? 'Search expenses' : 'Search subscriptions'}</span>
-            <input type="search" placeholder={mobileTab === 'expenses' ? 'Search expenses' : 'Search subscriptions'} value={searchTerm} onChange={e => setSearchTerm(e.target.value)} className="flex-1 min-w-0 bg-transparent outline-none text-[15px] text-gray-900 placeholder:text-gray-400" />
+            <input type="search" placeholder={mobileTab === 'expenses' ? 'Search expenses' : 'Search subscriptions'} value={searchTerm} onChange={e => setSearchTerm(e.target.value)} className="flex-1 min-w-0 bg-transparent outline-none text-[15px] text-gray-900 placeholder:text-gray-400 focus:border-ink-400 focus:ring-2 focus:ring-ink-100" />
           </label>
           {mobileTab === 'expenses' && (
             <button onClick={() => setShowImportModal(true)} aria-label="Bulk AI import" className="w-11 h-11 shrink-0 rounded-xl bg-white border border-gray-200 flex items-center justify-center text-indigo-600">
@@ -237,67 +238,66 @@ const ExpensesView: React.FC<ExpensesViewProps> = ({ globalStart, globalEnd }) =
         </button>
       </div>
 
-      {/* ===== Desktop layout (unchanged) ===== */}
-      <div className="hidden md:flex md:!mt-0 flex-col md:flex-row md:items-center justify-between gap-6">
-        <div><h2 className="text-3xl font-extrabold text-gray-900 tracking-tight">Expense Tracker</h2><p className="text-gray-500 font-medium text-sm">Synchronized with range {globalStart} — {globalEnd}</p></div>
-        <div className="flex gap-3">
-          <button onClick={() => setShowImportModal(true)} className="flex items-center gap-2 bg-indigo-50 text-indigo-600 px-5 py-2.5 rounded-xl font-bold text-xs hover:bg-indigo-100 transition-all">
-            <FileText size={18} /> Bulk AI Import
-          </button>
-          <button onClick={() => { setRecData({ name: '', amount: 0, category: 'Fixed: Operational Quota', day_of_month: 1, is_active: true }); setShowRecModal(true); }} className="flex items-center gap-2 bg-gray-50 text-gray-400 px-5 py-2.5 rounded-xl font-bold text-xs hover:bg-gray-100 transition-all border border-gray-100"><Repeat size={16} /> Recurring Plan</button>
-          <button onClick={() => { setFormData(initialFormState); setShowModal(true); }} className="flex items-center gap-2 bg-gray-900 text-white px-6 py-2.5 rounded-xl font-black text-sm shadow-lg"><Plus size={18} /> New Expense</button>
-        </div>
-      </div>
-
-      <div className="hidden md:grid grid-cols-1 lg:grid-cols-3 gap-10">
-        <div className="lg:col-span-2 space-y-6">
-          <div className="bg-white border border-gray-200 rounded-[32px] shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-3"><Search size={16} className="text-gray-400" /><input type="text" placeholder="Search operational burn..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} className="flex-1 bg-transparent outline-none text-xs font-bold" /></div>
+      {/* ===== Desktop layout ===== */}
+      <div className="hidden md:grid md:!mt-0 grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+        <div className="lg:col-span-2 space-y-4">
+          <Panel toolbar={<>
+            <SearchInput value={searchTerm} onChange={setSearchTerm} placeholder="Search expenses" className="w-64" />
+            <span className="text-sm text-gray-500">{formatCurrency(expenses.filter(e => e.description.toLowerCase().includes(searchTerm.toLowerCase())).reduce((s, e) => s + Number(e.amount), 0))} this period</span>
+            <div className="ml-auto flex gap-2">
+              <button onClick={() => setShowImportModal(true)} className={btn.secondary}><FileText size={15} /> Bulk AI import</button>
+              <button onClick={() => { setFormData(initialFormState); setShowModal(true); }} className={btn.primary}><Plus size={16} /> New expense</button>
+            </div>
+          </>}>
             <Table<Expense>
               data={expenses.filter(e => e.description.toLowerCase().includes(searchTerm.toLowerCase()))}
               rowKey={(e) => String(e.id)}
               columns={[
-                { header: 'Date', sortValue: (e) => e.date, render: (e) => <span className="text-xs font-bold text-gray-400">{e.date}</span> },
-                { header: 'Description', sortValue: (e) => e.description, render: (e) => <span className="font-black text-gray-900">{e.description}</span> },
+                { header: 'Date', sortValue: (e) => e.date, render: (e) => <span className="text-gray-500 whitespace-nowrap">{e.date}</span> },
+                { header: 'Description', sortValue: (e) => e.description, render: (e) => <span className="font-medium text-gray-900">{e.description}</span> },
                 { header: 'Category', sortValue: (e) => e.category, render: (e) => (
                   <div className="flex flex-col">
-                    <span className="text-[10px] font-bold text-gray-400 uppercase tracking-tighter">{e.category}</span>
+                    <span className="text-sm text-gray-600">{e.category}</span>
                     {e.income_stream_id && (
-                      <span className="text-[9px] font-black text-indigo-500 uppercase flex items-center gap-1">
+                      <span className="text-xs text-ink-600 flex items-center gap-1">
                         <Link2 size={10} /> {streams.find(s => s.id === e.income_stream_id)?.name}
                       </span>
                     )}
                   </div>
                 )},
-                { header: 'Amount', sortValue: (e) => Number(e.amount), render: (e) => <span className="font-black text-rose-500">{formatCurrency(e.amount)}</span>, className: 'text-right' },
-                { header: 'Actions', render: (e) => <div className="flex justify-center gap-1"><button onClick={() => { setFormData(e); setShowModal(true); }} className="p-2 text-gray-300 hover:text-indigo-600"><Edit2 size={14} /></button><button onClick={() => handleDelete(e.id)} className="p-2 text-gray-300 hover:text-rose-600"><Trash2 size={14} /></button></div> }
+                { header: 'Amount', sortValue: (e) => Number(e.amount), render: (e) => <span className="font-medium text-gray-900">{formatCurrency(e.amount)}</span>, className: 'text-right' },
+                { header: 'Actions', className: 'text-right', render: (e) => <div className="flex justify-end gap-0.5"><button aria-label="Edit" onClick={() => { setFormData(e); setShowModal(true); }} className={btn.icon}><Edit2 size={15} /></button><button aria-label="Delete" onClick={() => handleDelete(e.id)} className={btn.iconDanger}><Trash2 size={15} /></button></div> }
               ]}
             />
-          </div>
+          </Panel>
         </div>
 
-        <div className="space-y-6">
-          <div className="bg-gray-900 rounded-[32px] p-8 text-white shadow-xl">
-            <div className="flex items-center gap-3 mb-6 text-indigo-400"><Repeat size={20} /><h3 className="font-black text-xs uppercase tracking-widest">Monthly Subscriptions</h3></div>
-            <div className="space-y-5">
+        <div className="space-y-4">
+          <section className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+            <header className="flex items-center gap-2 px-4 py-3 border-b border-gray-200">
+              <Repeat size={15} className="text-gray-400" />
+              <h3 className="text-sm font-semibold text-gray-900">Monthly subscriptions</h3>
+              <button onClick={() => { setRecData({ name: '', amount: 0, category: 'Fixed: Operational Quota', day_of_month: 1, is_active: true }); setShowRecModal(true); }} className={`${btn.ghost} ml-auto -mr-1`}><Plus size={15} /> Add</button>
+            </header>
+            <div className="divide-y divide-gray-100">
               {recurring.map(r => {
                 const now = new Date();
                 const paidAt = r.paid_at ? new Date(r.paid_at) : null;
                 const isPaidThisMonth = paidAt !== null && paidAt.getMonth() === now.getMonth() && paidAt.getFullYear() === now.getFullYear();
                 return (
-                  <div key={r.id} className="flex justify-between items-center group">
-                    <div><p className="text-sm font-black">{r.name}</p><p className="text-[9px] text-gray-400 font-bold uppercase">Day {r.day_of_month} • {r.category}</p></div>
-                    <div className="flex items-center gap-4">
-                      {isPaidThisMonth && <span className="px-2 py-0.5 bg-green-500/20 text-green-400 rounded text-[9px] font-bold uppercase">Paid</span>}
-                      <span className="text-sm font-black text-rose-400">{formatCurrency(r.amount)}</span>
-                      <button onClick={() => { setRecData(r); setShowRecModal(true); }} className="opacity-0 group-hover:opacity-100 transition-all p-1.5 hover:bg-white/10 rounded-lg"><Edit2 size={12} /></button>
+                  <div key={r.id} className="flex justify-between items-center gap-3 px-4 py-2.5">
+                    <div className="min-w-0"><p className="text-sm font-medium text-gray-900 truncate">{r.name}</p><p className="text-xs text-gray-500">Day {r.day_of_month} · {r.category}</p></div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {isPaidThisMonth && <span className="px-1.5 py-0.5 bg-emerald-50 text-emerald-700 rounded text-xs font-medium">Paid</span>}
+                      <span className="text-sm font-medium text-gray-900">{formatCurrency(r.amount)}</span>
+                      <button aria-label={`Edit ${r.name}`} onClick={() => { setRecData(r); setShowRecModal(true); }} className={btn.icon}><Edit2 size={14} /></button>
                     </div>
                   </div>
                 );
               })}
-              <div className="pt-5 border-t border-white/10 flex justify-between items-center"><span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Fixed Monthly Burn</span><span className="text-lg font-black text-rose-400">{formatCurrency(recurring.reduce((s, r) => s + r.amount, 0))}</span></div>
+              <div className="px-4 py-3 bg-gray-50 flex justify-between items-center"><span className="text-sm text-gray-600">Fixed monthly total</span><span className="text-base font-semibold text-gray-900">{formatCurrency(recurring.reduce((s, r) => s + r.amount, 0))}</span></div>
             </div>
-          </div>
+          </section>
         </div>
       </div>
 
@@ -305,14 +305,14 @@ const ExpensesView: React.FC<ExpensesViewProps> = ({ globalStart, globalEnd }) =
         footerExtra={formData.id ? (
           <button onClick={() => { const id = formData.id as number; setShowModal(false); handleDelete(id); }} className="md:hidden mr-auto -order-1 text-sm font-medium text-rose-600">Delete</button>
         ) : undefined}>
-        <div className="space-y-6">
+        <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
-            <div><label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Date</label><input type="date" value={formData.date} onChange={e => setFormData({...formData, date: e.target.value})} className="w-full px-4 py-3 bg-gray-50 border-none rounded-2xl text-sm font-bold outline-none shadow-sm focus:ring-2 focus:ring-indigo-100 transition-all" /></div>
-            <div><label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Category</label><select value={formData.category} onChange={e => handleCategoryChange(e.target.value)} className="w-full px-4 py-3 bg-gray-50 border-none rounded-2xl text-sm font-bold outline-none shadow-sm focus:ring-2 focus:ring-indigo-100 transition-all">{CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}</select></div>
+            <div><label className="text-sm font-medium text-gray-700">Date</label><input type="date" value={formData.date} onChange={e => setFormData({...formData, date: e.target.value})} className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-100 transition-all" /></div>
+            <div><label className="text-sm font-medium text-gray-700">Category</label><select value={formData.category} onChange={e => handleCategoryChange(e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-100 transition-all">{CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}</select></div>
           </div>
           
           <div className="space-y-1.5">
-            <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Link to Income Stream (Optional)</label>
+            <label className="text-sm font-medium text-gray-700">Link to Income Stream (Optional)</label>
             <SearchableSelect 
               options={streams.map(s => ({ value: s.id, label: `${s.name} (${s.platform})` }))} 
               value={formData.income_stream_id} 
@@ -321,19 +321,19 @@ const ExpensesView: React.FC<ExpensesViewProps> = ({ globalStart, globalEnd }) =
             />
           </div>
 
-          <div><label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Description</label><input type="text" value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} className="w-full px-4 py-3 bg-gray-50 border-none rounded-2xl text-sm font-bold outline-none shadow-sm focus:ring-2 focus:ring-indigo-100 transition-all" /></div>
-          <div><label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Amount ($)</label><input type="number" step="0.01" value={formData.amount} onChange={e => setFormData({...formData, amount: parseFloat(e.target.value)})} className="w-full px-4 py-3 bg-gray-50 border-none rounded-2xl text-xl font-black outline-none shadow-sm focus:ring-2 focus:ring-indigo-100 transition-all" /></div>
+          <div><label className="text-sm font-medium text-gray-700">Description</label><input type="text" value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-100 transition-all" /></div>
+          <div><label className="text-sm font-medium text-gray-700">Amount ($)</label><input type="number" step="0.01" value={formData.amount} onChange={e => setFormData({...formData, amount: parseFloat(e.target.value)})} className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xl outline-none focus:ring-2 focus:ring-indigo-100 transition-all" /></div>
         </div>
       </Modal>
 
       <Modal title="Recurring Cost Config" isOpen={showRecModal} onClose={() => setShowRecModal(false)} onSave={handleSaveRec}>
-        <div className="space-y-6">
+        <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
-            <div><label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Day of Month</label><input type="number" min="1" max="31" value={recData.day_of_month} onChange={e => setRecData({...recData, day_of_month: parseInt(e.target.value)})} className="w-full px-4 py-3 bg-gray-50 border-none rounded-2xl text-sm font-bold outline-none" /></div>
-            <div><label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Category</label><select value={recData.category} onChange={e => setRecData({...recData, category: e.target.value})} className="w-full px-4 py-3 bg-gray-50 border-none rounded-2xl text-sm font-bold outline-none">{CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}</select></div>
+            <div><label className="text-sm font-medium text-gray-700">Day of Month</label><input type="number" min="1" max="31" value={recData.day_of_month} onChange={e => setRecData({...recData, day_of_month: parseInt(e.target.value)})} className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm outline-none focus:border-ink-400 focus:ring-2 focus:ring-ink-100" /></div>
+            <div><label className="text-sm font-medium text-gray-700">Category</label><select value={recData.category} onChange={e => setRecData({...recData, category: e.target.value})} className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm outline-none focus:border-ink-400 focus:ring-2 focus:ring-ink-100">{CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}</select></div>
           </div>
-          <div><label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Subscription Name</label><input type="text" value={recData.name} onChange={e => setRecData({...recData, name: e.target.value})} className="w-full px-4 py-3 bg-gray-50 border-none rounded-2xl text-sm font-bold outline-none" /></div>
-          <div><label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Monthly Amount ($)</label><input type="number" step="0.01" value={recData.amount} onChange={e => setRecData({...recData, amount: parseFloat(e.target.value)})} className="w-full px-4 py-3 bg-gray-50 border-none rounded-2xl text-xl font-black outline-none" /></div>
+          <div><label className="text-sm font-medium text-gray-700">Subscription Name</label><input type="text" value={recData.name} onChange={e => setRecData({...recData, name: e.target.value})} className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm outline-none focus:border-ink-400 focus:ring-2 focus:ring-ink-100" /></div>
+          <div><label className="text-sm font-medium text-gray-700">Monthly Amount ($)</label><input type="number" step="0.01" value={recData.amount} onChange={e => setRecData({...recData, amount: parseFloat(e.target.value)})} className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xl outline-none focus:border-ink-400 focus:ring-2 focus:ring-ink-100" /></div>
         </div>
       </Modal>
 

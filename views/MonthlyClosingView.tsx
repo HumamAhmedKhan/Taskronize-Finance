@@ -10,6 +10,7 @@ import {
   ChevronDown, ChevronRight, AlertTriangle, CheckCircle2,
   Loader2, Download
 } from 'lucide-react';
+import { btn } from '../components/ui';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -321,7 +322,7 @@ const GrossRevenueDropdown: React.FC<{
           {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
           <span>Gross Revenue</span>
         </button>
-        <span className="font-bold text-slate-800">{fmt(gross)}</span>
+        <span className="font-semibold text-slate-800">{fmt(gross)}</span>
       </div>
       {open && (
         <div className="ml-4 pb-3 space-y-1">
@@ -333,9 +334,9 @@ const GrossRevenueDropdown: React.FC<{
                 <div className="flex flex-col">
                   <span className="text-xs font-medium text-slate-700">{rev.client_name}</span>
                   {rev.project_description && (
-                    <span className="text-[10px] text-slate-400">{rev.project_description}</span>
+                    <span className="text-xs text-slate-400">{rev.project_description}</span>
                   )}
-                  <span className="text-[10px] text-slate-400">{rev.date}</span>
+                  <span className="text-xs text-slate-400">{rev.date}</span>
                 </div>
                 <span className="text-xs font-semibold text-slate-700">{fmt(Number(rev.total_sale))}</span>
               </div>
@@ -364,7 +365,7 @@ const ProductionDropdown: React.FC<{
           {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
           <span>Production</span>
         </button>
-        <span className="text-rose-500 font-bold text-sm">−{fmt(ownerShare)}</span>
+        <span className="text-rose-500 font-semibold text-sm">−{fmt(ownerShare)}</span>
       </div>
 
       {open && (
@@ -380,7 +381,7 @@ const ProductionDropdown: React.FC<{
                     setExpandedMember(expandedMember === row.member.id ? null : row.member.id)
                   }
                 >
-                  <span className="text-xs font-bold text-slate-700">{row.member.name}</span>
+                  <span className="text-xs font-semibold text-slate-700">{row.member.name}</span>
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-slate-600 font-semibold">{fmt(row.total)}</span>
                     {expandedMember === row.member.id
@@ -403,25 +404,25 @@ const ProductionDropdown: React.FC<{
                           </span>
                         </div>
                         {pd.isSettledAlloc && !pd.hasRevenueLink && (
-                          <div className="flex items-center gap-1 text-rose-500 text-[10px] font-medium">
+                          <div className="flex items-center gap-1 text-rose-500 text-xs font-medium">
                             <AlertTriangle size={10} />
                             <span>Settled but revenue unlinked</span>
                           </div>
                         )}
                         {!pd.hasRevenueLink && !pd.isSettledAlloc && (
-                          <div className="flex items-center gap-1 text-amber-500 text-[10px] font-medium">
+                          <div className="flex items-center gap-1 text-amber-500 text-xs font-medium">
                             <AlertTriangle size={10} />
                             <span>Revenue not logged</span>
                           </div>
                         )}
                         {!pd.isSettledAlloc && (
-                          <div className="flex items-center gap-1 text-slate-400 text-[10px]">
+                          <div className="flex items-center gap-1 text-slate-400 text-xs">
                             <AlertTriangle size={10} />
                             <span>Not yet settled</span>
                           </div>
                         )}
                         {pd.isSettledAlloc && pd.hasRevenueLink && (
-                          <div className="flex items-center gap-1 text-emerald-500 text-[10px]">
+                          <div className="flex items-center gap-1 text-emerald-500 text-xs">
                             <CheckCircle2 size={10} />
                             <span>Settled</span>
                           </div>
@@ -440,7 +441,7 @@ const ProductionDropdown: React.FC<{
 };
 
 const UnsettledBadge: React.FC<{ name: string; amount: number }> = ({ name, amount }) => (
-  <div className="flex items-center gap-1 text-amber-600 text-[10px] font-medium mt-0.5 ml-1">
+  <div className="flex items-center gap-1 text-amber-600 text-xs font-medium mt-0.5 ml-1">
     <AlertTriangle size={10} />
     <span>{name} not yet settled — {fmt(amount)} owed</span>
   </div>
@@ -493,25 +494,25 @@ const StreamCard: React.FC<{ data: StreamCardData }> = ({ data }) => {
   const sortedGrossComms = sortCommissionRows(grossComms);
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
       {/* Header */}
-      <div className="px-6 py-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+      <div className="px-4 py-3 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
         <div>
-          <h3 className="font-black text-slate-800 text-base">{stream.name}</h3>
-          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-0.5">
+          <h3 className="font-semibold text-slate-800 text-base">{stream.name}</h3>
+          <p className="text-xs text-slate-400 font-semibold capitalize mt-0.5">
             {stream.platform}
           </p>
         </div>
         <div className="text-right">
-          <p className="text-[10px] text-slate-400 uppercase font-bold mb-0.5">Your take</p>
-          <p className={`text-xl font-black ${ownerTake >= 0 ? 'text-emerald-600' : 'text-rose-500'}`}>
+          <p className="text-xs text-slate-400 capitalize font-semibold mb-0.5">Your take</p>
+          <p className={`text-xl font-semibold ${ownerTake >= 0 ? 'text-emerald-600' : 'text-rose-500'}`}>
             {fmt(ownerTake)}
           </p>
         </div>
       </div>
 
       {/* Waterfall */}
-      <div className="px-6 py-4 divide-y divide-slate-50">
+      <div className="px-4 py-2 divide-y divide-gray-100">
 
         {/* Gross — expandable revenue list */}
         <GrossRevenueDropdown streamRevs={streamRevs} gross={gross} />
@@ -522,14 +523,14 @@ const StreamCard: React.FC<{ data: StreamCardData }> = ({ data }) => {
             <span className="text-sm text-slate-500">
               Platform fee ({stream.platform_fee_percent}%)
             </span>
-            <span className="text-rose-500 font-bold">−{fmt(platformFees)}</span>
+            <span className="text-rose-500 font-semibold">−{fmt(platformFees)}</span>
           </div>
         )}
 
         {/* Net */}
         <div className="flex justify-between items-center py-2.5">
-          <span className="text-sm font-bold text-slate-700">Net</span>
-          <span className="font-black text-slate-800">{fmt(net)}</span>
+          <span className="text-sm font-semibold text-slate-700">Net</span>
+          <span className="font-semibold text-slate-800">{fmt(net)}</span>
         </div>
 
         {/* Commission waterfall with deduction rows interleaved */}
@@ -546,7 +547,7 @@ const StreamCard: React.FC<{ data: StreamCardData }> = ({ data }) => {
                 <div key="connects" className="py-2">
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-slate-500">Connects</span>
-                    <span className="text-rose-500 font-bold">
+                    <span className="text-rose-500 font-semibold">
                       −{fmt(isYHType ? connects : connectsOwnerShare)}
                     </span>
                   </div>
@@ -596,7 +597,7 @@ const StreamCard: React.FC<{ data: StreamCardData }> = ({ data }) => {
                     {c.name}{' '}
                     <span className="text-slate-400 text-xs">({c.percent}% of {baseLabel})</span>
                   </span>
-                  <span className="text-rose-500 font-bold">−{fmt(c.amount)}</span>
+                  <span className="text-rose-500 font-semibold">−{fmt(c.amount)}</span>
                 </div>
                 {s && !s.isSettled && <UnsettledBadge name={c.name} amount={s.owed} />}
               </div>
@@ -612,7 +613,7 @@ const StreamCard: React.FC<{ data: StreamCardData }> = ({ data }) => {
                   <div key="connects" className="py-2">
                     <div className="flex justify-between items-center">
                       <span className="text-sm text-slate-500">Connects</span>
-                      <span className="text-rose-500 font-bold">
+                      <span className="text-rose-500 font-semibold">
                         −{fmt(isYHType ? connects : connectsOwnerShare)}
                       </span>
                     </div>
@@ -662,7 +663,7 @@ const StreamCard: React.FC<{ data: StreamCardData }> = ({ data }) => {
                       {c.name}{' '}
                       <span className="text-slate-400 text-xs">({c.percent}% of {baseLabel})</span>
                     </span>
-                    <span className="text-rose-500 font-bold">−{fmt(c.amount)}</span>
+                    <span className="text-rose-500 font-semibold">−{fmt(c.amount)}</span>
                   </div>
                   {s && !s.isSettled && <UnsettledBadge name={c.name} amount={s.owed} />}
                 </div>
@@ -676,7 +677,7 @@ const StreamCard: React.FC<{ data: StreamCardData }> = ({ data }) => {
               <div key="connects" className="py-2">
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-slate-500">Connects</span>
-                  <span className="text-rose-500 font-bold">
+                  <span className="text-rose-500 font-semibold">
                     −{fmt(isYHType ? connects : connectsOwnerShare)}
                   </span>
                 </div>
@@ -716,8 +717,8 @@ const StreamCard: React.FC<{ data: StreamCardData }> = ({ data }) => {
         {/* YH only: = Remaining subtotal */}
         {isYHType && yhRemaining !== undefined && (
           <div className="flex justify-between items-center py-2.5 !border-t-2 border-slate-200">
-            <span className="text-sm font-bold text-slate-700">= Remaining</span>
-            <span className="font-black text-slate-800">{fmt(yhRemaining)}</span>
+            <span className="text-sm font-semibold text-slate-700">= Remaining</span>
+            <span className="font-semibold text-slate-800">{fmt(yhRemaining)}</span>
           </div>
         )}
 
@@ -732,17 +733,17 @@ const StreamCard: React.FC<{ data: StreamCardData }> = ({ data }) => {
                     {c.name}{' '}
                     <span className="text-slate-400 text-xs">({c.percent}% of remaining)</span>
                   </span>
-                  <span className="text-rose-500 font-bold">−{fmt(c.amount)}</span>
+                  <span className="text-rose-500 font-semibold">−{fmt(c.amount)}</span>
                 </div>
                 {s && !s.isSettled && <UnsettledBadge name={c.name} amount={s.owed} />}
               </div>
               {/* Show "= Final pot" after first remaining commission */}
               {idx === 0 && yhFinalPot !== undefined && (
                 <div className="flex justify-between items-center py-2 px-3 bg-slate-50 rounded-lg my-1">
-                  <span className="text-xs font-bold text-slate-600">
+                  <span className="text-xs font-semibold text-slate-600">
                     = Final pot{remComms.length > 1 ? ` (you: ${ownerFinalPct}%)` : ''}
                   </span>
-                  <span className="text-sm font-black text-slate-700">{fmt(yhFinalPot)}</span>
+                  <span className="text-sm font-semibold text-slate-700">{fmt(yhFinalPot)}</span>
                 </div>
               )}
             </React.Fragment>
@@ -753,10 +754,10 @@ const StreamCard: React.FC<{ data: StreamCardData }> = ({ data }) => {
         <div className={`flex justify-between items-center py-3 px-4 rounded-xl mt-1 !border-t-0 ${
           ownerTake >= 0 ? 'bg-emerald-50' : 'bg-rose-50'
         }`}>
-          <span className="font-black text-slate-700 text-sm">
+          <span className="font-semibold text-slate-700 text-sm">
             Your Take{isYHType && ownerFinalPct < 100 ? ` (${ownerFinalPct}%)` : ''}
           </span>
-          <span className={`text-xl font-black ${ownerTake >= 0 ? 'text-emerald-600' : 'text-rose-500'}`}>
+          <span className={`text-xl font-semibold ${ownerTake >= 0 ? 'text-emerald-600' : 'text-rose-500'}`}>
             {fmt(ownerTake)}
           </span>
         </div>
@@ -887,10 +888,10 @@ const MonthlyClosingView: React.FC = () => {
   const totalCosts = useMemo(() => totalGross - yourTakeTotal, [totalGross, yourTakeTotal]);
 
   if (loading) return (
-    <div className="flex items-center justify-center py-40">
+    <div className="flex items-center justify-center py-16">
       <div className="flex flex-col items-center gap-4">
         <Loader2 className="animate-spin text-gray-400" size={40} />
-        <p className="text-xs font-black text-gray-400 uppercase tracking-[0.4em]">
+        <p className="text-xs text-gray-500">
           Computing Income Statement...
         </p>
       </div>
@@ -901,66 +902,60 @@ const MonthlyClosingView: React.FC = () => {
   const deficit = TARGET - yourTakeTotal;
 
   return (
-    <div className="space-y-8 pb-20">
+    <div className="space-y-5 pb-4">
 
       {/* Header + Month Selector */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-black text-slate-800">My Income Statement</h2>
-          <p className="text-slate-500 text-sm mt-1">
-            Owner's residual after all commissions, connects & production
-          </p>
-        </div>
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+        <p className="text-sm text-gray-500">What you keep after commissions, connects and production.</p>
         <div className="flex items-center gap-2 flex-wrap">
-          {monthOptions.slice(0, 4).map(opt => (
-            <button
-              key={opt.value}
-              onClick={() => setSelectedMonth(opt.value)}
-              className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${
-                selectedMonth === opt.value
-                  ? 'bg-slate-900 text-white shadow'
-                  : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
-          <button
-            onClick={() => window.print()}
-            className="flex items-center gap-2 bg-white border border-slate-200 text-slate-700 px-4 py-2 rounded-xl font-bold text-xs hover:bg-slate-50 transition-all"
-          >
-            <Download size={14} /> PDF
+          <div role="tablist" aria-label="Month" className="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-gray-100">
+            {monthOptions.slice(0, 4).map(opt => (
+              <button
+                key={opt.value}
+                role="tab"
+                aria-selected={selectedMonth === opt.value}
+                onClick={() => setSelectedMonth(opt.value)}
+                className={`h-8 px-3 rounded-md text-sm whitespace-nowrap ${
+                  selectedMonth === opt.value ? 'bg-white text-gray-900 font-medium shadow-sm' : 'text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+          <button onClick={() => window.print()} className={btn.secondary}>
+            <Download size={15} /> PDF
           </button>
         </div>
       </div>
 
       {/* 3 Summary Metric Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">
-            Total Gross
+        <div className="bg-white rounded-xl border border-gray-200 px-4 py-3">
+          <p className="text-xs text-gray-500 mb-2">
+            Total gross
           </p>
-          <p className="text-3xl font-black text-slate-800">{fmt(totalGross)}</p>
+          <p className="text-2xl font-semibold text-slate-800">{fmt(totalGross)}</p>
           <p className="text-xs text-slate-400 mt-1">All streams combined</p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">
-            Total Costs
+        <div className="bg-white rounded-xl border border-gray-200 px-4 py-3">
+          <p className="text-xs text-gray-500 mb-2">
+            Total costs
           </p>
-          <p className="text-3xl font-black text-rose-500">{fmt(totalCosts)}</p>
+          <p className="text-2xl font-semibold text-rose-500">{fmt(totalCosts)}</p>
           <p className="text-xs text-slate-400 mt-1">Fees, commissions, production</p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">
-            Your Take This Month
+        <div className="bg-white rounded-xl border border-gray-200 px-4 py-3">
+          <p className="text-xs text-gray-500 mb-2">
+            Your take this month
           </p>
-          <p className={`text-3xl font-black ${yourTakeTotal >= 0 ? 'text-emerald-600' : 'text-rose-500'}`}>
+          <p className={`text-2xl font-semibold ${yourTakeTotal >= 0 ? 'text-emerald-700' : 'text-rose-600'}`}>
             {fmt(yourTakeTotal)}
           </p>
           <div className="mt-3">
-            <div className="flex justify-between text-[10px] text-slate-400 mb-1">
+            <div className="flex justify-between text-xs text-slate-400 mb-1">
               <span>Target: {fmt(TARGET)}</span>
               <span>{progressPct.toFixed(0)}%</span>
             </div>
@@ -973,11 +968,11 @@ const MonthlyClosingView: React.FC = () => {
               />
             </div>
             {deficit > 0 ? (
-              <p className="text-[10px] text-rose-500 font-bold mt-1">
+              <p className="text-xs text-rose-500 font-semibold mt-1">
                 {fmt(deficit)} short of target
               </p>
             ) : (
-              <p className="text-[10px] text-emerald-600 font-bold mt-1">
+              <p className="text-xs text-emerald-600 font-semibold mt-1">
                 {fmt(Math.abs(deficit))} above target ✓
               </p>
             )}
@@ -985,10 +980,10 @@ const MonthlyClosingView: React.FC = () => {
         </div>
       </div>
 
-      {/* Stream Cards */}
-      <div className="space-y-6">
+      {/* Stream Cards: side by side on wide screens */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
         {streamData.length === 0 ? (
-          <div className="text-center py-20 text-slate-400 bg-white rounded-2xl border border-slate-200">
+          <div className="xl:col-span-2 text-center py-12 text-gray-500 bg-white rounded-xl border border-gray-200">
             No revenue recorded for this month.
           </div>
         ) : (
@@ -998,23 +993,23 @@ const MonthlyClosingView: React.FC = () => {
 
       {/* Bottom Summary Card */}
       {streamData.length > 0 && (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="px-6 py-4 bg-slate-50 border-b border-slate-100">
-            <h3 className="font-black text-slate-800">Monthly Summary</h3>
+        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div className="px-4 py-3 bg-gray-50 border-b border-gray-200">
+            <h3 className="font-semibold text-slate-800">Monthly Summary</h3>
             <p className="text-xs text-slate-400 mt-0.5">Your take per stream</p>
           </div>
           <div className="p-6 space-y-3">
             {streamData.map(sd => (
               <div key={sd.stream.id} className="flex justify-between items-center text-sm">
                 <span className="text-slate-600 font-medium">{sd.stream.name}</span>
-                <span className={`font-bold ${sd.ownerTake >= 0 ? 'text-emerald-600' : 'text-rose-500'}`}>
+                <span className={`font-semibold ${sd.ownerTake >= 0 ? 'text-emerald-600' : 'text-rose-500'}`}>
                   {fmt(sd.ownerTake)}
                 </span>
               </div>
             ))}
             <div className="border-t-2 border-slate-200 pt-3 flex justify-between items-center">
-              <span className="font-black text-slate-800">Total Your Take</span>
-              <span className={`text-2xl font-black ${yourTakeTotal >= 0 ? 'text-emerald-600' : 'text-rose-500'}`}>
+              <span className="font-semibold text-slate-800">Total Your Take</span>
+              <span className={`text-2xl font-semibold ${yourTakeTotal >= 0 ? 'text-emerald-600' : 'text-rose-500'}`}>
                 {fmt(yourTakeTotal)}
               </span>
             </div>
@@ -1032,7 +1027,7 @@ const MonthlyClosingView: React.FC = () => {
                   style={{ width: `${progressPct}%` }}
                 />
               </div>
-              <p className={`text-sm font-bold mt-2 ${deficit > 0 ? 'text-rose-500' : 'text-emerald-600'}`}>
+              <p className={`text-sm font-semibold mt-2 ${deficit > 0 ? 'text-rose-500' : 'text-emerald-600'}`}>
                 {deficit > 0
                   ? `${fmt(deficit)} deficit vs target`
                   : `${fmt(Math.abs(deficit))} surplus vs target`

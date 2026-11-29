@@ -133,3 +133,5 @@ supabase/functions/            # Edge functions: admin-users, stripe-invoices, s
 - Await supabase.auth.signOut() before clearing user; fast reloads otherwise restore session.
 - Projects INSERT fires a Make.com webhook; disable trigger "taskronize-crm" for test inserts.
 - Tailwind comes from a CDN; for container screenshots, build CSS locally with tailwindcss@3.
+- Fixed overlays inside space-y-* get margin-top; index.html resets .fixed.inset-0.
+- Use btn/StatStrip/Panel from components/ui.tsx, not ad-hoc button classes.

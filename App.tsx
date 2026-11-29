@@ -6,17 +6,13 @@ import {
   Briefcase,
   CreditCard,
   Receipt,
-  Database,
   Users,
   Settings,
   Calendar,
   LogOut,
   Menu,
   X,
-  Plus,
   Sparkles,
-  ChevronLeft,
-  ChevronRight,
   DollarSign,
   Zap,
   Lock,
@@ -24,7 +20,12 @@ import {
   CheckSquare,
   ChevronDown,
   Bell,
-  FileText
+  FileText,
+  SquareKanban,
+  Layers,
+  HardDrive,
+  PanelLeftClose,
+  PanelLeftOpen
 } from 'lucide-react';
 import { User, PagePermissions, AppNotification } from './types';
 import { supabase, loginEmail } from './lib/supabase';
@@ -64,7 +65,11 @@ const App: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [activeTab, setActiveTab] = useState<keyof PagePermissions>('dashboard');
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(() => { try { return localStorage.getItem('tz_sidebar_open') !== '0'; } catch { return true; } });
+  const [showPeriodPopover, setShowPeriodPopover] = useState(false);
+  const [showAccountMenu, setShowAccountMenu] = useState(false);
+  const periodRef = useRef<HTMLDivElement>(null);
+  const accountRef = useRef<HTMLDivElement>(null);
   
   // Global Date State for consistent filtering across Dashboard & views
   const [startDate, setStartDate] = useState(() => {
@@ -174,6 +179,19 @@ const App: React.FC = () => {
       setNotifAdminUserId(prev => prev ?? (user?.id ?? null));
     });
   }, [user?.id, user?.user_type]);
+
+  // Close the period popover and account menu on outside click or Escape
+  useEffect(() => {
+    if (!showPeriodPopover && !showAccountMenu) return;
+    const onDown = (e: MouseEvent) => {
+      if (periodRef.current && !periodRef.current.contains(e.target as Node)) setShowPeriodPopover(false);
+      if (accountRef.current && !accountRef.current.contains(e.target as Node)) setShowAccountMenu(false);
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setShowPeriodPopover(false); setShowAccountMenu(false); } };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
+  }, [showPeriodPopover, showAccountMenu]);
 
   // Close dropdown on click outside
   useEffect(() => {
@@ -287,7 +305,7 @@ const App: React.FC = () => {
   };
 
   if (!authChecked) {
-    return <div className="min-h-screen bg-slate-900" />;
+    return <div className="min-h-screen bg-gray-50" />;
   }
 
   if (!user) {
@@ -303,22 +321,22 @@ const App: React.FC = () => {
     { id: 'aiAdvisor', name: 'AI Advisor', icon: Sparkles },
     { id: 'revenue', name: 'Revenue', icon: TrendingUp },
     { id: 'projects', name: 'Projects', icon: Briefcase },
-    { id: 'projectManagement', name: 'Project Mgmt', icon: Briefcase },
+    { id: 'projectManagement', name: 'Project Mgmt', icon: SquareKanban },
     { id: 'payments', name: 'Payments', icon: CreditCard },
     { id: 'invoices', name: 'Invoices', icon: FileText },
     { id: 'expenses', name: 'Expenses', icon: Receipt },
-    { id: 'incomeStreams', name: 'Income Streams', icon: Database },
+    { id: 'incomeStreams', name: 'Income Streams', icon: Layers },
     { id: 'tasks', name: 'Tasks', icon: CheckSquare },
     { id: 'team', name: 'Team', icon: Users },
     { id: 'users', name: 'Users', icon: Settings },
     { id: 'monthlyClosing', name: 'Monthly Closing', icon: Calendar },
-    { id: 'backup', name: 'Backup & Restore', icon: Database },
+    { id: 'backup', name: 'Backup & Restore', icon: HardDrive },
     ...(user?.user_type === 'admin' ? [{ id: 'automations', name: 'Automations', icon: Zap }] : []),
     ...(user?.user_type === 'admin' ? [{ id: 'withdrawals', name: 'Withdrawals', icon: Landmark }] : []),
     ...(user?.user_type === 'partner' || user?.user_type === 'team_member' ? [{ id: 'myEarnings', name: 'My Earnings', icon: DollarSign }] : [])
   ];
 
-  // ---- Mobile navigation (data-driven: every item is filtered through isTabVisible) ----
+  // ---- Navigation (data-driven: every item is filtered through isTabVisible; one grouping for desktop and mobile) ----
   const visibleNav = navigation.filter(item => isTabVisible(item.id as keyof PagePermissions));
   const navById = (id: string) => visibleNav.find(item => item.id === id);
   const MOBILE_PRIMARY_IDS = ['dashboard', 'revenue', 'projects', 'payments'];
@@ -328,30 +346,40 @@ const App: React.FC = () => {
     ...visibleNav.filter(item => !MOBILE_PRIMARY_IDS.includes(item.id)),
   ].slice(0, 4) as typeof navigation;
   const isMoreActive = !mobilePrimary.some(item => item.id === activeTab);
-  const MOBILE_MORE_GROUPS: { label: string; ids: string[] }[] = [
+  const NAV_GROUPS: { label: string; ids: string[] }[] = [
     { label: 'Main', ids: ['dashboard', 'revenue', 'projects', 'payments'] },
     { label: 'Money', ids: ['invoices', 'expenses', 'incomeStreams', 'monthlyClosing', 'withdrawals', 'myEarnings'] },
     { label: 'Work', ids: ['projectManagement', 'tasks', 'automations', 'aiAdvisor'] },
     { label: 'People & admin', ids: ['team', 'users', 'backup'] },
   ];
-  const groupedIds = MOBILE_MORE_GROUPS.flatMap(g => g.ids);
-  const mobileMoreGroups = [
-    ...MOBILE_MORE_GROUPS.map(g => ({ label: g.label, items: g.ids.map(navById).filter(Boolean) as typeof navigation })),
-    // Any page added to `navigation` later still shows up here automatically
+  const groupedIds = NAV_GROUPS.flatMap(g => g.ids);
+  const navGroups = [
+    ...NAV_GROUPS.map(g => ({ label: g.label, items: g.ids.map(navById).filter(Boolean) as typeof navigation })),
+    // Any page added to `navigation` later still shows up automatically
     { label: 'Other', items: visibleNav.filter(item => !groupedIds.includes(item.id)) },
   ].filter(g => g.items.length > 0);
   const goToTab = (id: string) => { setActiveTab(id as keyof PagePermissions); setShowMoreSheet(false); };
   const activePageName = navigation.find(item => item.id === activeTab)?.name ?? 'Dashboard';
   const periodLabel = (() => {
     const fmt = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const iso = (d: Date) => d.toISOString().split('T')[0];
     const now = new Date();
-    const today = now.toISOString().split('T')[0];
-    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+    const today = iso(now);
+    const monthStart = iso(new Date(now.getFullYear(), now.getMonth(), 1));
     if (!startDate || startDate <= '2020-01-01') return 'All time';
     if (startDate === monthStart && endDate === today) return 'This month';
+    if (startDate === iso(new Date(now.getFullYear(), now.getMonth() - 1, 1)) && endDate === iso(new Date(now.getFullYear(), now.getMonth(), 0))) return 'Last month';
     if (startDate === today && endDate === today) return 'Today';
     return `${fmt(startDate)} – ${endDate ? fmt(endDate) : 'Now'}`;
   })();
+  const periodRange = (() => {
+    if (!startDate || startDate <= '2020-01-01') return '';
+    const fmt = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return /–/.test(periodLabel) ? '' : `${fmt(startDate)} – ${endDate ? fmt(endDate) : 'now'}`;
+  })();
+  const openChangePassword = () => { setShowAccountMenu(false); setShowMoreSheet(false); setChangePwForm({ currentPassword: '', newPassword: '', confirmPassword: '' }); setChangePwError(''); setShowChangePasswordModal(true); };
+  const toggleSidebar = () => setSidebarOpen(prev => { try { localStorage.setItem('tz_sidebar_open', prev ? '0' : '1'); } catch {} return !prev; });
+  const initials = user.name.trim().split(/\s+/).map(w => w.charAt(0).toUpperCase()).slice(0, 2).join('');
 
   const renderContent = () => {
     switch (activeTab) {
@@ -376,125 +404,174 @@ const App: React.FC = () => {
     }
   };
 
+  const unreadBadge = unreadCount > 0 && (
+    <span className="absolute top-1 right-1 min-w-[16px] h-4 bg-rose-600 text-white text-[11px] font-semibold rounded-full flex items-center justify-center px-1 leading-none ring-2 ring-white">
+      {unreadCount > 99 ? '99+' : unreadCount}
+    </span>
+  );
+
   return (
     <AuthContext.Provider value={{ user, login, logout, canAccess }}>
-      <div className="flex flex-col md:flex-row h-screen bg-[#f3f4f6] overflow-hidden">
-        
-        {/* Mobile Header */}
-        <header className="md:hidden bg-white px-4 py-3 flex items-center justify-between gap-3 border-b border-gray-200 z-40">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 bg-[#ff5a1f] rounded-lg flex items-center justify-center font-semibold text-white shrink-0 text-sm">T</div>
-            <h1 className="text-lg font-semibold tracking-tight text-gray-900 truncate">{activePageName}</h1>
-          </div>
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              onClick={() => setShowDateModal(true)}
-              aria-label="Change period"
-              className="h-9 px-3 flex items-center gap-1.5 bg-gray-100 rounded-full text-[13px] font-medium text-gray-800"
-            >
-              <Calendar size={15} className="text-indigo-600" />
-              <span className="max-w-[120px] truncate">{periodLabel}</span>
-              <ChevronDown size={14} className="text-gray-500" />
-            </button>
-            <button
-              ref={mobileBellRef}
-              onClick={handleBellClick}
-              aria-label="Notifications"
-              className="relative w-10 h-10 flex items-center justify-center text-gray-600 rounded-xl"
-            >
-              <Bell size={20} />
-              {unreadCount > 0 && (
-                <span className="absolute top-1 right-1 min-w-[16px] h-4 bg-red-500 text-white text-[9px] font-semibold rounded-full flex items-center justify-center px-0.5 leading-none">
-                  {unreadCount > 99 ? '99+' : unreadCount}
-                </span>
-              )}
-            </button>
-          </div>
-        </header>
+      <div className="flex h-screen bg-gray-50 overflow-hidden">
 
         {/* Sidebar (Desktop) */}
-        <aside className={`hidden md:flex ${sidebarOpen ? 'w-64' : 'w-20'} bg-white flex-col transition-all duration-300 z-30 overflow-hidden shadow-xl m-3 rounded-[32px] border border-gray-200`}>
-          <div className="p-6 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 overflow-hidden">
-              <div className="w-8 h-8 bg-[#ff5a1f] rounded-lg flex items-center justify-center font-black text-white shrink-0">T</div>
-              {sidebarOpen && <span className="text-xl font-extrabold tracking-tight text-gray-900 truncate uppercase">Taskronize</span>}
-            </div>
-            <div className="flex items-center gap-1 shrink-0">
-              {/* BELL_ICON — Haiku replaces this comment with bell button JSX */}
-              <button ref={bellRef} onClick={handleBellClick} className="relative p-1.5 text-gray-400 hover:bg-gray-100 rounded-lg transition-all">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                {unreadCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 bg-red-500 text-white text-[9px] font-black rounded-full flex items-center justify-center px-0.5 leading-none">
-                    {unreadCount > 99 ? '99+' : unreadCount}
-                  </span>
-                )}
-              </button>
-              <button
-                onClick={() => setSidebarOpen(!sidebarOpen)}
-                className="p-1.5 text-gray-400 hover:bg-gray-100 rounded-lg transition-all"
-              >
-                {sidebarOpen ? <ChevronLeft size={18} /> : <Menu size={18} />}
-              </button>
-            </div>
+        <aside className={`hidden md:flex ${sidebarOpen ? 'w-56' : 'w-[60px]'} shrink-0 flex-col bg-gray-50 border-r border-gray-200 transition-[width] duration-200 z-30`}>
+          <div className={`h-14 flex items-center gap-2.5 shrink-0 ${sidebarOpen ? 'px-4' : 'justify-center'}`}>
+            <div className="w-7 h-7 bg-brand rounded-lg flex items-center justify-center font-semibold text-white shrink-0 text-sm">T</div>
+            {sidebarOpen && <span className="text-[15px] font-semibold tracking-tight text-gray-900 truncate">Taskronize</span>}
           </div>
 
-          <nav className="flex-1 px-4 py-2 space-y-1 overflow-y-auto scrollbar-hide">
-            {navigation.filter(item => isTabVisible(item.id as keyof PagePermissions)).map((item) => {
-              const Icon = item.icon;
-              const isActive = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => setActiveTab(item.id as keyof PagePermissions)}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all font-semibold ${
-                    isActive ? 'bg-gray-900 text-white shadow-lg shadow-gray-200' : 'text-gray-500 hover:bg-gray-50'
-                  }`}
-                >
-                  <Icon size={20} className={isActive ? 'text-white' : 'text-gray-400'} />
-                  {sidebarOpen && <span className="text-sm truncate">{item.name}</span>}
-                </button>
-              );
-            })}
+          <nav aria-label="Pages" className={`flex-1 overflow-y-auto overflow-x-hidden pb-3 ${sidebarOpen ? 'px-2.5' : 'px-2'}`}>
+            {navGroups.map((group, gi) => (
+              <div key={group.label} className={gi > 0 ? 'mt-4' : 'mt-1'}>
+                {gi > 0 && (sidebarOpen
+                  ? <h2 className="px-2.5 mb-1 text-xs font-medium text-gray-500">{group.label}</h2>
+                  : <div className="mx-2 mb-2 border-t border-gray-200" />)}
+                <ul className="space-y-px">
+                  {group.items.map(item => {
+                    const Icon = item.icon;
+                    const isActive = activeTab === item.id;
+                    return (
+                      <li key={item.id}>
+                        <button
+                          onClick={() => setActiveTab(item.id as keyof PagePermissions)}
+                          title={sidebarOpen ? undefined : item.name}
+                          aria-label={sidebarOpen ? undefined : item.name}
+                          aria-current={isActive ? 'page' : undefined}
+                          className={`w-full h-8 flex items-center gap-2.5 rounded-lg text-sm transition-colors ${sidebarOpen ? 'px-2.5' : 'justify-center'} ${
+                            isActive ? 'bg-white text-gray-900 font-medium shadow-sm ring-1 ring-gray-200' : 'text-gray-600 hover:bg-gray-200/60 hover:text-gray-900'
+                          }`}
+                        >
+                          <Icon size={16} strokeWidth={isActive ? 2.25 : 1.75} className={`shrink-0 ${isActive ? 'text-ink-600' : 'text-gray-500'}`} />
+                          {sidebarOpen && <span className="truncate">{item.name}</span>}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
           </nav>
 
-          <div className="p-4 border-t border-gray-100 space-y-2">
-            <div className="relative no-print mb-2">
-              <button 
-                onClick={() => setShowDateModal(true)} 
-                className={`w-full flex items-center gap-2 bg-gray-50 px-3 py-2.5 rounded-xl border border-gray-200 hover:bg-gray-100 transition-all font-bold text-[9px] uppercase tracking-widest text-gray-600 ${!sidebarOpen && 'justify-center'}`}
-              >
-                <Calendar size={14} className="text-gray-400 shrink-0" />
-                {sidebarOpen && <span className="truncate">{startDate || 'All'} — {endDate || 'Now'}</span>}
-              </button>
-            </div>
-
-            <div className={`flex items-center gap-3 px-3 py-3 rounded-2xl group transition-all ${!sidebarOpen && 'justify-center'}`}>
-              <div className="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center font-bold text-orange-600 text-sm shrink-0">
-                {user.name.charAt(0)}
-              </div>
-              {sidebarOpen && (
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold text-gray-900 truncate">{user.name}</p>
-                  <p className="text-[10px] text-gray-500 truncate font-medium">@{user.username}</p>
-                </div>
-              )}
-            </div>
+          <div className={`shrink-0 border-t border-gray-200 p-2 ${sidebarOpen ? '' : 'flex justify-center'}`}>
             <button
-              onClick={() => { setChangePwForm({ currentPassword: '', newPassword: '', confirmPassword: '' }); setChangePwError(''); setShowChangePasswordModal(true); }}
-              className={`w-full flex items-center gap-3 px-3 py-2 text-gray-400 hover:text-blue-600 font-bold transition-all text-sm ${!sidebarOpen && 'justify-center'}`}
+              onClick={toggleSidebar}
+              aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+              title={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+              className={`h-8 flex items-center gap-2.5 rounded-lg text-sm text-gray-500 hover:bg-gray-200/60 hover:text-gray-900 ${sidebarOpen ? 'w-full px-2.5' : 'w-8 justify-center'}`}
             >
-              <Lock size={18} />
-              {sidebarOpen && <span>Change Password</span>}
-            </button>
-            <button
-              onClick={logout}
-              className={`w-full flex items-center gap-3 px-3 py-2 text-gray-400 hover:text-red-500 font-bold transition-all text-sm ${!sidebarOpen && 'justify-center'}`}
-            >
-              <LogOut size={18} />
-              {sidebarOpen && <span>Sign Out</span>}
+              {sidebarOpen ? <PanelLeftClose size={16} /> : <PanelLeftOpen size={16} />}
+              {sidebarOpen && <span>Collapse</span>}
             </button>
           </div>
         </aside>
+
+        <div className="flex-1 flex flex-col min-w-0">
+          {/* Mobile Header */}
+          <header className="md:hidden bg-white px-4 h-14 flex items-center justify-between gap-3 border-b border-gray-200 z-40 shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-7 h-7 bg-brand rounded-lg flex items-center justify-center font-semibold text-white shrink-0 text-sm">T</div>
+              <h1 className="text-[17px] font-semibold tracking-tight text-gray-900 truncate">{activePageName}</h1>
+            </div>
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                onClick={() => setShowDateModal(true)}
+                aria-label="Change period"
+                className="h-9 px-3 flex items-center gap-1.5 bg-gray-100 rounded-full text-[13px] font-medium text-gray-800"
+              >
+                <Calendar size={15} className="text-ink-600" />
+                <span className="max-w-[120px] truncate">{periodLabel}</span>
+                <ChevronDown size={14} className="text-gray-500" />
+              </button>
+              <button
+                ref={mobileBellRef}
+                onClick={handleBellClick}
+                aria-label="Notifications"
+                className="relative w-10 h-10 flex items-center justify-center text-gray-600 rounded-lg"
+              >
+                <Bell size={20} />
+                {unreadBadge}
+              </button>
+            </div>
+          </header>
+
+          {/* Top bar (Desktop) */}
+          <header className="hidden md:flex h-14 shrink-0 items-center gap-3 px-6 bg-white border-b border-gray-200 z-20">
+            <h1 className="text-base font-semibold text-gray-900 truncate">{activePageName}</h1>
+            <div className="ml-auto flex items-center gap-1.5">
+              <div className="relative no-print" ref={periodRef}>
+                <button
+                  onClick={() => setShowPeriodPopover(v => !v)}
+                  aria-expanded={showPeriodPopover}
+                  aria-haspopup="dialog"
+                  className={`h-9 pl-3 pr-2.5 flex items-center gap-2 rounded-lg border text-sm transition-colors ${showPeriodPopover ? 'border-ink-300 bg-ink-50' : 'border-gray-200 hover:bg-gray-50'}`}
+                >
+                  <Calendar size={15} className="text-gray-500" />
+                  <span className="font-medium text-gray-900">{periodLabel}</span>
+                  {periodRange && <span className="text-gray-500">{periodRange}</span>}
+                  <ChevronDown size={14} className="text-gray-400" />
+                </button>
+                {showPeriodPopover && (
+                  <div role="dialog" aria-label="Period" className="absolute right-0 top-full mt-1.5 w-72 bg-white rounded-xl border border-gray-200 shadow-xl p-3 z-50">
+                    <DateShortcuts
+                      startDate={startDate}
+                      endDate={endDate}
+                      onStartDateChange={setStartDate}
+                      onEndDateChange={setEndDate}
+                      onShortcutSelect={(start, end) => { setStartDate(start); setEndDate(end); setShowPeriodPopover(false); }}
+                    />
+                  </div>
+                )}
+              </div>
+              <button
+                ref={bellRef}
+                onClick={handleBellClick}
+                aria-label="Notifications"
+                className="relative w-9 h-9 flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-lg"
+              >
+                <Bell size={18} />
+                {unreadBadge}
+              </button>
+              <div className="relative" ref={accountRef}>
+                <button
+                  onClick={() => setShowAccountMenu(v => !v)}
+                  aria-expanded={showAccountMenu}
+                  aria-haspopup="menu"
+                  aria-label="Account"
+                  className="h-9 pl-1 pr-2 flex items-center gap-2 rounded-lg hover:bg-gray-100"
+                >
+                  <span className="w-7 h-7 rounded-full bg-ink-100 text-ink-700 text-xs font-semibold flex items-center justify-center">{initials}</span>
+                  <span className="text-sm font-medium text-gray-900 max-w-[140px] truncate">{user.name}</span>
+                  <ChevronDown size={14} className="text-gray-400" />
+                </button>
+                {showAccountMenu && (
+                  <div role="menu" className="absolute right-0 top-full mt-1.5 w-56 bg-white rounded-xl border border-gray-200 shadow-xl py-1.5 z-50">
+                    <div className="px-3 py-2 border-b border-gray-100 mb-1">
+                      <p className="text-sm font-medium text-gray-900 truncate">{user.name}</p>
+                      <p className="text-xs text-gray-500 truncate">@{user.username}</p>
+                    </div>
+                    <button role="menuitem" onClick={openChangePassword} className="w-full h-9 px-3 flex items-center gap-2.5 text-sm text-gray-700 hover:bg-gray-50">
+                      <Lock size={15} className="text-gray-500" /> Change password
+                    </button>
+                    <button role="menuitem" onClick={() => { setShowAccountMenu(false); logout(); }} className="w-full h-9 px-3 flex items-center gap-2.5 text-sm text-rose-700 hover:bg-rose-50">
+                      <LogOut size={15} /> Sign out
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </header>
+
+          {/* Main Content Area */}
+          <main className="flex-1 flex flex-col min-h-0 bg-white relative">
+            <OverdueTicker currentUser={user} />
+            <div className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-4 md:px-6 md:py-5 pb-24 md:pb-8">
+              <div className="max-w-[1600px] mx-auto">
+                {renderContent()}
+              </div>
+            </div>
+          </main>
+        </div>
 
         {/* Bottom Navigation (Mobile) */}
         <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] grid grid-cols-5 z-40">
@@ -506,18 +583,18 @@ const App: React.FC = () => {
                 key={item.id}
                 onClick={() => goToTab(item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-xl ${isActive ? 'text-indigo-600' : 'text-gray-500'}`}
+                className={`flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-lg ${isActive ? 'text-ink-600' : 'text-gray-500'}`}
               >
-                <Icon size={22} />
+                <Icon size={22} strokeWidth={isActive ? 2.25 : 1.75} />
                 <span className={`text-[11px] leading-none ${isActive ? 'font-semibold' : 'font-medium'}`}>{item.id === 'dashboard' ? 'Home' : item.name}</span>
               </button>
             );
           })}
           <button
             onClick={() => setShowMoreSheet(true)}
-            className={`flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-xl ${isMoreActive || showMoreSheet ? 'text-indigo-600' : 'text-gray-500'}`}
+            className={`flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-lg ${isMoreActive || showMoreSheet ? 'text-ink-600' : 'text-gray-500'}`}
           >
-            <Menu size={22} />
+            <Menu size={22} strokeWidth={isMoreActive ? 2.25 : 1.75} />
             <span className={`text-[11px] leading-none ${isMoreActive ? 'font-semibold' : 'font-medium'}`}>More</span>
           </button>
         </nav>
@@ -526,7 +603,7 @@ const App: React.FC = () => {
         {showMoreSheet && (
           <div className="md:hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="All pages">
             <button aria-label="Close" className="absolute inset-0 bg-gray-900/45" onClick={() => setShowMoreSheet(false)} />
-            <div className="absolute left-0 right-0 bottom-0 max-h-[88vh] overflow-y-auto bg-white rounded-t-3xl px-4 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+            <div className="absolute left-0 right-0 bottom-0 max-h-[88vh] overflow-y-auto bg-white rounded-t-2xl px-4 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
               <div className="mx-auto w-10 h-1.5 rounded-full bg-gray-300" />
               <div className="flex items-center justify-between py-3">
                 <h2 className="text-lg font-semibold text-gray-900">All pages</h2>
@@ -535,9 +612,9 @@ const App: React.FC = () => {
                 </button>
               </div>
               <div className="space-y-4">
-                {mobileMoreGroups.map(group => (
+                {navGroups.map(group => (
                   <div key={group.label}>
-                    <h3 className="text-xs font-medium uppercase tracking-wider text-gray-500 mb-2">{group.label}</h3>
+                    <h3 className="text-xs font-medium text-gray-500 mb-2">{group.label}</h3>
                     <div className="grid grid-cols-4 gap-2">
                       {group.items.map(item => {
                         const Icon = item.icon;
@@ -546,9 +623,9 @@ const App: React.FC = () => {
                           <button
                             key={item.id}
                             onClick={() => goToTab(item.id)}
-                            className={`min-h-[76px] rounded-2xl flex flex-col items-center justify-center gap-1.5 px-1 text-center text-xs font-medium ${isActive ? 'bg-indigo-600 text-white' : 'bg-gray-50 text-gray-900'}`}
+                            className={`min-h-[76px] rounded-xl flex flex-col items-center justify-center gap-1.5 px-1 text-center text-xs font-medium ${isActive ? 'bg-ink-600 text-white' : 'bg-gray-50 text-gray-900'}`}
                           >
-                            <Icon size={22} className={isActive ? 'text-white' : 'text-indigo-600'} />
+                            <Icon size={22} strokeWidth={1.75} className={isActive ? 'text-white' : 'text-ink-600'} />
                             <span className="leading-tight">{item.name}</span>
                           </button>
                         );
@@ -558,29 +635,16 @@ const App: React.FC = () => {
                 ))}
               </div>
               <div className="mt-4 pt-2 border-t border-gray-100">
-                <button
-                  onClick={() => { setShowMoreSheet(false); setChangePwForm({ currentPassword: '', newPassword: '', confirmPassword: '' }); setChangePwError(''); setShowChangePasswordModal(true); }}
-                  className="w-full h-12 flex items-center gap-3 text-[15px] font-medium text-gray-900"
-                >
+                <button onClick={openChangePassword} className="w-full h-12 flex items-center gap-3 text-[15px] font-medium text-gray-900">
                   <Lock size={18} className="text-gray-500" /> Change password
                 </button>
-                <button onClick={() => { setShowMoreSheet(false); logout(); }} className="w-full h-12 flex items-center gap-3 text-[15px] font-medium text-red-600">
+                <button onClick={() => { setShowMoreSheet(false); logout(); }} className="w-full h-12 flex items-center gap-3 text-[15px] font-medium text-rose-700">
                   <LogOut size={18} /> Sign out
                 </button>
               </div>
             </div>
           </div>
         )}
-
-        {/* Main Content Area */}
-        <main className="flex-1 flex flex-col min-w-0 bg-white md:m-3 md:ml-0 md:rounded-[32px] md:border md:border-gray-200 overflow-hidden shadow-sm relative">
-          <OverdueTicker currentUser={user} />
-          <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-8 scroll-smooth pb-24 md:pb-8">
-            <div className="max-w-[1400px] mx-auto">
-              {renderContent()}
-            </div>
-          </div>
-        </main>
       </div>
 
       {/* Date Filter Modal - Fixed Clipping Issue */}
@@ -623,35 +687,34 @@ const App: React.FC = () => {
       )}
 
       {showChangePasswordModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/40">
+          <div className="bg-white w-full max-w-md rounded-xl shadow-2xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Lock className="text-blue-600" size={20} />
-                <h3 className="font-bold text-slate-800">Change Password</h3>
+                <h3 className="text-lg font-semibold text-gray-900">Change password</h3>
               </div>
-              <button onClick={() => setShowChangePasswordModal(false)} className="p-1 hover:bg-slate-200 rounded-lg"><X size={20} /></button>
+              <button onClick={() => setShowChangePasswordModal(false)} aria-label="Close" className="w-8 h-8 flex items-center justify-center text-gray-500 hover:bg-gray-100 rounded-lg"><X size={18} /></button>
             </div>
             <form onSubmit={handleChangePassword} className="p-6 space-y-4">
               {changePwError && (
-                <div className="bg-red-50 text-red-600 p-3 rounded-xl text-sm font-medium border border-red-100">{changePwError}</div>
+                <div className="bg-red-50 text-red-600 px-3 py-2.5 rounded-lg text-sm border border-red-100">{changePwError}</div>
               )}
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Current Password</label>
-                <input type="password" required value={changePwForm.currentPassword} onChange={e => setChangePwForm({ ...changePwForm, currentPassword: e.target.value })} className="w-full px-4 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-blue-500/20" placeholder="••••••••" />
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">Current password</label>
+                <input type="password" required value={changePwForm.currentPassword} onChange={e => setChangePwForm({ ...changePwForm, currentPassword: e.target.value })} className="w-full h-10 px-3 border border-gray-300 rounded-lg text-sm outline-none focus:border-ink-500 focus:ring-2 focus:ring-ink-100" />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-1">New Password</label>
-                <input type="password" required value={changePwForm.newPassword} onChange={e => setChangePwForm({ ...changePwForm, newPassword: e.target.value })} className="w-full px-4 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-blue-500/20" placeholder="••••••••" />
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">New password</label>
+                <input type="password" required value={changePwForm.newPassword} onChange={e => setChangePwForm({ ...changePwForm, newPassword: e.target.value })} className="w-full h-10 px-3 border border-gray-300 rounded-lg text-sm outline-none focus:border-ink-500 focus:ring-2 focus:ring-ink-100" />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Confirm New Password</label>
-                <input type="password" required value={changePwForm.confirmPassword} onChange={e => setChangePwForm({ ...changePwForm, confirmPassword: e.target.value })} className="w-full px-4 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-blue-500/20" placeholder="••••••••" />
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">Confirm new password</label>
+                <input type="password" required value={changePwForm.confirmPassword} onChange={e => setChangePwForm({ ...changePwForm, confirmPassword: e.target.value })} className="w-full h-10 px-3 border border-gray-300 rounded-lg text-sm outline-none focus:border-ink-500 focus:ring-2 focus:ring-ink-100" />
               </div>
-              <div className="flex gap-3 pt-2">
-                <button type="button" onClick={() => setShowChangePasswordModal(false)} className="flex-1 py-3 px-4 rounded-xl border border-slate-200 text-slate-600 font-bold">Cancel</button>
-                <button type="submit" disabled={changePwLoading} className="flex-1 py-3 px-4 rounded-xl bg-slate-900 text-white font-bold hover:bg-slate-800 transition-all disabled:opacity-50">
-                  {changePwLoading ? 'Saving...' : 'Update Password'}
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setShowChangePasswordModal(false)} className="h-9 px-4 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100">Cancel</button>
+                <button type="submit" disabled={changePwLoading} className="h-9 px-4 rounded-lg bg-ink-600 text-white text-sm font-medium hover:bg-ink-700 disabled:opacity-60">
+                  {changePwLoading ? 'Saving…' : 'Update password'}
                 </button>
               </div>
             </form>

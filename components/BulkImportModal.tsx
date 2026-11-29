@@ -140,7 +140,7 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClose, onIm
       showSaveButton={false}
       maxWidth="max-w-4xl"
     >
-      <div className="space-y-6">
+      <div className="space-y-4">
         {!parsedData ? (
           <div className="space-y-4">
             <div className="bg-indigo-50 border border-indigo-100 rounded-2xl p-4 flex gap-3">
@@ -153,35 +153,35 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClose, onIm
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               placeholder="e.g. 05/12 Client A paid $1200 for branding... 06/12 $500 from Client B..."
-              className="w-full h-64 bg-gray-50 border border-gray-200 rounded-2xl p-6 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all resize-none"
+              className="w-full h-64 bg-white border border-gray-300 rounded-lg p-6 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all resize-none"
             />
             <button
               onClick={handleProcess}
               disabled={isProcessing || !inputText.trim()}
-              className="w-full py-4 bg-gray-900 text-white rounded-2xl font-black text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-3 shadow-xl hover:bg-gray-800 disabled:opacity-50 transition-all"
+              className="w-full py-4 bg-ink-600 text-white rounded-2xl font-semibold text-xs capitalize flex items-center justify-center gap-3 hover:bg-ink-700 disabled:opacity-50 transition-all"
             >
               {isProcessing ? <Loader2 size={18} className="animate-spin" /> : <Sparkles size={18} />}
               Process with Gemini AI
             </button>
           </div>
         ) : (
-          <div className="space-y-6">
+          <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Extracted Results ({parsedData.length})</h4>
-              <button onClick={() => setParsedData(null)} className="text-xs font-bold text-rose-500 hover:underline">Clear & Re-paste</button>
+              <h4 className="text-xs text-gray-500">Extracted Results ({parsedData.length})</h4>
+              <button onClick={() => setParsedData(null)} className="text-xs font-semibold text-rose-500 hover:underline">Clear & Re-paste</button>
             </div>
             
-            <div className="border border-gray-100 rounded-[24px] overflow-hidden max-h-96 overflow-y-auto">
+            <div className="border border-gray-100 rounded-xl overflow-hidden max-h-96 overflow-y-auto">
               <table className="w-full text-left border-collapse">
-                <thead className="bg-gray-50 text-[9px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">
+                <thead className="bg-gray-50 text-xs text-gray-500 border-b border-gray-100">
                   <tr>
-                    {Object.keys(parsedData[0] || {}).map(k => <th key={k} className="px-6 py-4">{k.replace(/_/g, ' ')}</th>)}
+                    {Object.keys(parsedData[0] || {}).map(k => <th key={k} className="px-3 py-2.5">{k.replace(/_/g, ' ')}</th>)}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
                   {parsedData.map((item, i) => (
                     <tr key={i} className="hover:bg-gray-50/50 transition-all">
-                      {Object.values(item).map((v, j) => <td key={j} className="px-6 py-4 text-xs font-bold text-gray-700">{formatVal(v)}</td>)}
+                      {Object.values(item).map((v, j) => <td key={j} className="px-3 py-2.5 text-xs font-semibold text-gray-700">{formatVal(v)}</td>)}
                     </tr>
                   ))}
                 </tbody>
@@ -189,7 +189,7 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClose, onIm
             </div>
 
             {error && (
-              <div className="bg-rose-50 border border-rose-100 rounded-xl p-4 flex items-start gap-3 text-rose-600 text-xs font-bold animate-in fade-in slide-in-from-top-2">
+              <div className="bg-rose-50 border border-rose-100 rounded-xl p-4 flex items-start gap-3 text-rose-600 text-xs font-semibold">
                 <AlertTriangle size={16} className="shrink-0 mt-0.5" /> 
                 <span className="flex-1">{error}</span>
               </div>
@@ -198,7 +198,7 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClose, onIm
             <button
               onClick={handleConfirm}
               disabled={isSaving}
-              className="w-full py-4 bg-emerald-600 text-white rounded-2xl font-black text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-3 shadow-xl hover:bg-emerald-700 disabled:opacity-50 transition-all"
+              className="w-full py-4 bg-emerald-600 text-white rounded-2xl font-semibold text-xs capitalize flex items-center justify-center gap-3 hover:bg-emerald-700 disabled:opacity-50 transition-all"
             >
               {isSaving ? <Loader2 size={18} className="animate-spin" /> : <CheckCircle2 size={18} />}
               {isSaving ? 'Importing...' : 'Confirm & Import to Database'}

@@ -245,11 +245,11 @@ const PersonalTasksView: React.FC<PersonalTasksViewProps> = ({ currentUser }) =>
       {/* Admin user filter */}
       {isAdmin && allUsers.length > 0 && (
         <div className="flex items-center gap-2 mb-6">
-          <span className="text-xs font-bold text-on-surface-variant uppercase tracking-tight">Viewing:</span>
+          <span className="text-xs font-semibold text-on-surface-variant capitalize tracking-tight">Viewing:</span>
           <select
             value={selectedUserId}
             onChange={e => setSelectedUserId(Number(e.target.value))}
-            className="px-3 py-1.5 border border-outline-variant rounded-lg text-sm font-medium bg-surface-container-lowest outline-none"
+            className="px-3 py-1.5 border border-outline-variant rounded-lg text-sm font-medium bg-surface-container-lowest outline-none focus:border-ink-400 focus:ring-2 focus:ring-ink-100"
           >
             {allUsers.map(u => (
               <option key={u.id} value={u.id}>
@@ -261,8 +261,8 @@ const PersonalTasksView: React.FC<PersonalTasksViewProps> = ({ currentUser }) =>
       )}
 
       {/* Main content area */}
-      <div className="grid grid-cols-1 gap-8 items-start">
-        <section className="space-y-12">
+      <div className="grid grid-cols-1 gap-5 items-start">
+        <section className="space-y-4">
           {/* PENDING / ACTIVE TASKS section */}
           <div>
             <div className="flex items-center justify-between mb-6">
@@ -328,7 +328,7 @@ const PersonalTasksView: React.FC<PersonalTasksViewProps> = ({ currentUser }) =>
               {loading ? (
                 <div className="text-center py-10 text-on-surface-variant text-sm">Loading...</div>
               ) : activeTasks.length === 0 ? (
-                <div className="text-center py-8 text-on-surface-variant text-sm">No active tasks</div>
+                <div className="text-center py-5 text-on-surface-variant text-sm">No active tasks</div>
               ) : groupBy === 'none' ? (
                 activeTasks.map(task => (
                   <ActiveTaskRow key={task.id} task={task} onToggle={handleToggle} onEdit={openEdit} onDelete={handleDelete} isOverdue={isOverdue} />
@@ -340,7 +340,7 @@ const PersonalTasksView: React.FC<PersonalTasksViewProps> = ({ currentUser }) =>
                   return (
                     <div key={grp.key}>
                       <div className="flex items-center gap-2 mb-2 mt-4">
-                        <span className={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded ${grp.key === 'overdue' ? 'bg-error/10 text-error' : 'bg-surface-container text-outline'}`}>
+                        <span className={`text-xs font-semibold capitalize  px-2 py-0.5 rounded ${grp.key === 'overdue' ? 'bg-error/10 text-error' : 'bg-surface-container text-outline'}`}>
                           {grp.label}
                         </span>
                         <div className="flex-1 h-px bg-outline-variant/30" />
@@ -394,7 +394,7 @@ const PersonalTasksView: React.FC<PersonalTasksViewProps> = ({ currentUser }) =>
                         <span className="text-on-surface-variant line-through text-[0.9375rem]">
                           {task.title}
                         </span>
-                        <span className="text-[10px] text-outline font-medium uppercase tracking-wider">
+                        <span className="text-xs text-outline font-medium capitalize">
                           DONE
                         </span>
                       </div>
@@ -412,7 +412,7 @@ const PersonalTasksView: React.FC<PersonalTasksViewProps> = ({ currentUser }) =>
         onClick={() => titleInputRef.current?.focus()}
         className="fixed bottom-10 right-10 w-16 h-16 bg-primary-container text-on-primary rounded-full shadow-2xl flex items-center justify-center hover:scale-105 active:scale-95 transition-transform z-50"
       >
-        <span className="material-symbols-outlined text-3xl">add</span>
+        <span className="material-symbols-outlined text-2xl">add</span>
       </button>
 
       {/* Edit Modal */}
@@ -430,42 +430,42 @@ const PersonalTasksView: React.FC<PersonalTasksViewProps> = ({ currentUser }) =>
             </div>
             <div className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-bold text-on-surface-variant uppercase mb-1.5">
+                <label className="block text-xs font-semibold text-on-surface-variant capitalize mb-1.5">
                   Title
                 </label>
                 <input
                   type="text"
                   value={editTitle}
                   onChange={e => setEditTitle(e.target.value)}
-                  className="w-full px-4 py-2.5 border border-outline-variant rounded-xl outline-none focus:border-primary text-sm bg-surface-container-low text-on-surface"
+                  className="w-full px-3 py-2 border border-outline-variant rounded-lg outline-none focus:border-primary text-sm bg-surface-container-low text-on-surface"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-on-surface-variant uppercase mb-1.5">
+                <label className="block text-xs font-semibold text-on-surface-variant capitalize mb-1.5">
                   Due Date
                 </label>
                 <input
                   type="date"
                   value={editDueDate}
                   onChange={e => setEditDueDate(e.target.value)}
-                  className="w-full px-4 py-2.5 border border-outline-variant rounded-xl outline-none focus:border-primary text-sm bg-surface-container-low"
+                  className="w-full px-3 py-2 border border-outline-variant rounded-lg outline-none focus:border-primary text-sm bg-surface-container-low"
                 />
               </div>
             </div>
             {/* Comment Thread */}
             <div className="px-6 pb-4 pt-2 border-t border-outline-variant mt-2">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant mb-3">Comments</p>
+              <p className="text-[11px] font-semibold capitalize text-on-surface-variant mb-3">Comments</p>
               {editComments.length > 0 && (
                 <div className="space-y-3 mb-4 max-h-40 overflow-y-auto pr-1">
                   {editComments.map(c => (
                     <div key={c.id} className="flex gap-2.5">
-                      <div className="w-7 h-7 rounded-full bg-surface-container flex items-center justify-center shrink-0 text-[10px] font-bold text-on-surface-variant uppercase">
+                      <div className="w-7 h-7 rounded-full bg-surface-container flex items-center justify-center shrink-0 text-xs font-semibold text-on-surface-variant capitalize">
                         {c.user_name.split(' ').map((n: string) => n[0]).join('').slice(0, 2)}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-baseline gap-1.5">
                           <span className="text-xs font-semibold text-on-surface">{c.user_name}</span>
-                          <span className="text-[10px] text-outline">
+                          <span className="text-xs text-outline">
                             {(() => {
                               const diff = Date.now() - new Date(c.created_at).getTime();
                               const mins = Math.floor(diff / 60000);
@@ -490,12 +490,12 @@ const PersonalTasksView: React.FC<PersonalTasksViewProps> = ({ currentUser }) =>
                   onChange={e => setNewComment(e.target.value)}
                   onKeyDown={e => e.key === 'Enter' && !e.shiftKey && handleSaveComment()}
                   placeholder="Add a comment… use @username to mention"
-                  className="flex-1 px-3 py-2 border border-outline-variant rounded-xl text-xs bg-surface-container-low text-on-surface outline-none focus:border-primary placeholder:text-outline/50"
+                  className="flex-1 px-3 py-2 border border-outline-variant rounded-lg text-sm bg-surface-container-low text-on-surface outline-none focus:border-primary placeholder:text-outline/50"
                 />
                 <button
                   onClick={handleSaveComment}
                   disabled={!newComment.trim() || commentSaving}
-                  className="px-3 py-2 bg-primary text-on-primary rounded-xl text-xs font-bold disabled:opacity-40 hover:bg-primary/90 transition-colors shrink-0"
+                  className="px-3 py-2 bg-primary text-on-primary rounded-xl text-xs font-semibold disabled:opacity-40 hover:bg-primary/90 transition-colors shrink-0"
                 >
                   {commentSaving ? '…' : 'Post'}
                 </button>
@@ -518,7 +518,7 @@ const PersonalTasksView: React.FC<PersonalTasksViewProps> = ({ currentUser }) =>
               <button
                 onClick={handleEditSave}
                 disabled={editSaving}
-                className="flex-1 py-2.5 bg-primary text-on-primary rounded-xl text-sm font-bold hover:bg-primary/90 disabled:opacity-40 transition-colors"
+                className="flex-1 py-2.5 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary/90 disabled:opacity-40 transition-colors"
               >
                 {editSaving ? 'Saving...' : 'Save'}
               </button>

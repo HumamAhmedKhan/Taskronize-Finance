@@ -161,14 +161,11 @@ const TeamView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-800">Team Directory</h2>
-          <p className="text-slate-500">Manage partners, developers, and designers in the workspace.</p>
-        </div>
+        <p className="text-sm text-gray-500">Manage partners, developers, and designers in the workspace.</p>
         <div className="flex gap-2">
-          <button onClick={handleExport} className="flex items-center gap-2 bg-white border border-slate-200 text-slate-700 px-4 py-2 rounded-xl font-bold hover:bg-slate-50 transition-all">
+          <button onClick={handleExport} className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg border border-gray-200 bg-white text-gray-800 text-sm font-medium hover:bg-gray-50 whitespace-nowrap">
             <Download size={18} /><span>Export CSV</span>
           </button>
           {auth?.canAccess('team') && (
@@ -178,16 +175,16 @@ const TeamView: React.FC = () => {
               setUsername('');
               setPassword('');
               setShowModal(true); 
-            }} className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl transition-all shadow-lg shadow-blue-500/20 font-bold">
+            }} className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg bg-ink-600 text-white text-sm font-medium hover:bg-ink-700 disabled:opacity-60 whitespace-nowrap">
               <Plus size={20} /><span>Add Member</span>
             </button>
           )}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {loading ? (
-          <div className="col-span-full text-center py-20 text-slate-400">Loading team...</div>
+          <div className="col-span-full text-center py-12 text-slate-400">Loading team...</div>
         ) : members.map((member) => {
           const linkedUser = users.find(u => u.team_member_id === member.id);
           return (
@@ -195,8 +192,8 @@ const TeamView: React.FC = () => {
               <div className="flex items-center gap-4 mb-4">
                 <div className="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center text-slate-300 group-hover:bg-blue-50 group-hover:text-blue-500 transition-colors"><UserIcon size={32} /></div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-bold text-slate-800 truncate">{member.name}</h3>
-                  <span className={`text-[10px] px-2 py-0.5 rounded font-black uppercase ${getRoleBadgeColor(member.role)}`}>{member.role}</span>
+                  <h3 className="font-semibold text-slate-800 truncate">{member.name}</h3>
+                  <span className={`text-xs px-2 py-0.5 rounded font-semibold capitalize ${getRoleBadgeColor(member.role)}`}>{member.role}</span>
                   <p className="text-xs text-slate-500 mt-2">{member.designation || 'No designation'}</p>
                 </div>
               </div>
@@ -204,15 +201,15 @@ const TeamView: React.FC = () => {
               <div className="mt-2 mb-2 flex items-center gap-2">
                 {linkedUser ? (
                   <>
-                    <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-50 text-green-600 rounded text-[10px] font-bold uppercase">
+                    <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-50 text-green-600 rounded text-xs font-semibold capitalize">
                       <Shield size={12} /> Has Login ({linkedUser.username})
                     </span>
-                    {linkedUser.user_type === 'admin' && <span className="px-2 py-0.5 bg-slate-800 text-white rounded-md text-[10px] font-bold uppercase tracking-wider">Admin</span>}
-                    {linkedUser.user_type === 'partner' && <span className="px-2 py-0.5 bg-purple-100 text-purple-700 rounded-md text-[10px] font-bold uppercase tracking-wider">Partner</span>}
-                    {linkedUser.user_type === 'team_member' && <span className="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-md text-[10px] font-bold uppercase tracking-wider">Team Member</span>}
+                    {linkedUser.user_type === 'admin' && <span className="px-2 py-0.5 bg-slate-800 text-white rounded-md text-xs font-semibold capitalize">Admin</span>}
+                    {linkedUser.user_type === 'partner' && <span className="px-2 py-0.5 bg-purple-100 text-purple-700 rounded-md text-xs font-semibold capitalize">Partner</span>}
+                    {linkedUser.user_type === 'team_member' && <span className="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-md text-xs font-semibold capitalize">Team Member</span>}
                   </>
                 ) : (
-                  <span className="inline-flex items-center gap-1 px-2 py-1 bg-slate-100 text-slate-500 rounded text-[10px] font-bold uppercase">
+                  <span className="inline-flex items-center gap-1 px-2 py-1 bg-slate-100 text-slate-500 rounded text-xs font-semibold capitalize">
                     <ShieldAlert size={12} /> No Login
                   </span>
                 )}
@@ -223,8 +220,8 @@ const TeamView: React.FC = () => {
                   setFormData(member); 
                   setCreateUser(false);
                   setShowModal(true); 
-                }} className="flex-1 py-2 text-xs font-bold text-slate-600 bg-slate-50 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-all flex items-center justify-center gap-2"><Edit2 size={14} />Edit</button>
-                <button onClick={() => { if(confirm('Remove member?')) db.delete('team_members', member.id).then(loadData); }} className="flex-1 py-2 text-xs font-bold text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all flex items-center justify-center gap-2"><Trash2 size={14} />Remove</button>
+                }} className="flex-1 py-2 text-xs font-semibold text-slate-600 bg-slate-50 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-all flex items-center justify-center gap-2"><Edit2 size={14} />Edit</button>
+                <button onClick={() => { if(confirm('Remove member?')) db.delete('team_members', member.id).then(loadData); }} className="flex-1 py-2 text-xs font-semibold text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all flex items-center justify-center gap-2"><Trash2 size={14} />Remove</button>
               </div>
             </div>
           );
@@ -233,12 +230,12 @@ const TeamView: React.FC = () => {
 
       <Modal title="Team Member Details" isOpen={showModal} onClose={() => setShowModal(false)} onSave={handleSave}>
         <div className="space-y-4">
-          <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">Full Name</label><input type="text" required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full px-4 py-2 border rounded-xl" /></div>
+          <div><label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label><input type="text" required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full px-4 py-2 border rounded-lg" /></div>
           <div className="grid grid-cols-2 gap-4">
-            <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">Role</label><select value={formData.role} onChange={e => setFormData({...formData, role: e.target.value as any})} className="w-full px-4 py-2 border rounded-xl bg-white">{ROLES.map(role => <option key={role} value={role}>{role}</option>)}</select></div>
-            <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">Designation</label><input type="text" value={formData.designation || ''} onChange={e => setFormData({...formData, designation: e.target.value})} className="w-full px-4 py-2 border rounded-xl" /></div>
+            <div><label className="block text-sm font-medium text-gray-700 mb-1">Role</label><select value={formData.role} onChange={e => setFormData({...formData, role: e.target.value as any})} className="w-full px-4 py-2 border rounded-lg bg-white">{ROLES.map(role => <option key={role} value={role}>{role}</option>)}</select></div>
+            <div><label className="block text-sm font-medium text-gray-700 mb-1">Designation</label><input type="text" value={formData.designation || ''} onChange={e => setFormData({...formData, designation: e.target.value})} className="w-full px-4 py-2 border rounded-lg" /></div>
           </div>
-          <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">Slack Username</label><input type="text" value={formData.slack_username || ''} onChange={e => setFormData({...formData, slack_username: e.target.value})} className="w-full px-4 py-2 border rounded-xl" placeholder="@username" /></div>
+          <div><label className="block text-sm font-medium text-gray-700 mb-1">Slack Username</label><input type="text" value={formData.slack_username || ''} onChange={e => setFormData({...formData, slack_username: e.target.value})} className="w-full px-4 py-2 border rounded-lg" placeholder="@username" /></div>
           
           {!users.some(u => u.team_member_id === formData.id) && (
             <div className="mt-6 pt-6 border-t border-slate-100">
@@ -249,39 +246,39 @@ const TeamView: React.FC = () => {
                   onChange={e => setCreateUser(e.target.checked)}
                   className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                 />
-                <span className="text-sm font-bold text-slate-700">Create User Account for Login</span>
+                <span className="text-sm font-semibold text-slate-700">Create User Account for Login</span>
               </label>
               
               {createUser && (
                 <div className="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-100">
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Username</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Username</label>
                     <input 
                       type="text" 
                       required={createUser}
                       value={username} 
                       onChange={e => setUsername(e.target.value)} 
-                      className="w-full px-4 py-2 border rounded-xl" 
+                      className="w-full px-4 py-2 border rounded-lg" 
                       placeholder="e.g. john.doe"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Password</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
                     <input 
                       type="password" 
                       required={createUser}
                       value={password} 
                       onChange={e => setPassword(e.target.value)} 
-                      className="w-full px-4 py-2 border rounded-xl" 
+                      className="w-full px-4 py-2 border rounded-lg" 
                       placeholder="••••••••"
                     />
                   </div>
                   <div className="col-span-2">
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">User Type</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">User Type</label>
                     <select 
                       value={userType} 
                       onChange={e => setUserType(e.target.value as 'admin' | 'team_member' | 'partner')}
-                      className="w-full px-4 py-2 border rounded-xl bg-white"
+                      className="w-full px-4 py-2 border rounded-lg bg-white"
                     >
                       <option value="admin">Admin</option>
                       <option value="team_member">Team Member</option>
