@@ -257,9 +257,9 @@ const ExpensesView: React.FC<ExpensesViewProps> = ({ globalStart, globalEnd }) =
               data={expenses.filter(e => e.description.toLowerCase().includes(searchTerm.toLowerCase()))}
               rowKey={(e) => String(e.id)}
               columns={[
-                { header: 'Date', render: (e) => <span className="text-xs font-bold text-gray-400">{e.date}</span> },
-                { header: 'Description', render: (e) => <span className="font-black text-gray-900">{e.description}</span> },
-                { header: 'Category', render: (e) => (
+                { header: 'Date', sortValue: (e) => e.date, render: (e) => <span className="text-xs font-bold text-gray-400">{e.date}</span> },
+                { header: 'Description', sortValue: (e) => e.description, render: (e) => <span className="font-black text-gray-900">{e.description}</span> },
+                { header: 'Category', sortValue: (e) => e.category, render: (e) => (
                   <div className="flex flex-col">
                     <span className="text-[10px] font-bold text-gray-400 uppercase tracking-tighter">{e.category}</span>
                     {e.income_stream_id && (
@@ -269,7 +269,7 @@ const ExpensesView: React.FC<ExpensesViewProps> = ({ globalStart, globalEnd }) =
                     )}
                   </div>
                 )},
-                { header: 'Amount', render: (e) => <span className="font-black text-rose-500">{formatCurrency(e.amount)}</span>, className: 'text-right' },
+                { header: 'Amount', sortValue: (e) => Number(e.amount), render: (e) => <span className="font-black text-rose-500">{formatCurrency(e.amount)}</span>, className: 'text-right' },
                 { header: 'Actions', render: (e) => <div className="flex justify-center gap-1"><button onClick={() => { setFormData(e); setShowModal(true); }} className="p-2 text-gray-300 hover:text-indigo-600"><Edit2 size={14} /></button><button onClick={() => handleDelete(e.id)} className="p-2 text-gray-300 hover:text-rose-600"><Trash2 size={14} /></button></div> }
               ]}
             />

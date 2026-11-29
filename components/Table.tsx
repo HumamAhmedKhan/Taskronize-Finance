@@ -1,11 +1,15 @@
-import React, { useState, useMemo } from 'react';
-import { ChevronDown, ChevronUp, Database } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowDown, ArrowUp, ChevronsUpDown, Database } from 'lucide-react';
+import { useSort, SortValue } from '../utils/useSort';
 
 interface Column<T> {
   header: string;
   accessor?: keyof T;
-  render?: (row: T) => React.ReactNode;
+  /** `index` is the row's position as displayed (after sorting), e.g. for a row-number column. */
+  render?: (row: T, index: number) => React.ReactNode;
   sortable?: boolean;
+  /** Value to sort this column by. Giving it makes the column sortable (click the header). */
+  sortValue?: (row: T) => SortValue;
   className?: string;
 }
 
@@ -31,20 +35,17 @@ function Table<T>({
   onSelectionChange,
   selectedIds: controlledSelectedIds
 }: TableProps<T>) {
-  const [sortColumn, setSortColumn] = useState<keyof T | null>(null);
-  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [internalSelectedIds, setInternalSelectedIds] = useState<(string | number)[]>([]);
   const selectedIds = controlledSelectedIds ?? internalSelectedIds;
   const setSelectedIds = (ids: (string | number)[]) => { if (!controlledSelectedIds) setInternalSelectedIds(ids); };
 
-  const handleSort = (accessor: keyof T) => {
-    if (sortColumn === accessor) {
-      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
-    } else {
-      setSortColumn(accessor);
-      setSortDirection('asc');
-    }
-  };
+  // A column sorts by its sortValue, or by its accessor when marked sortable.
+  const sortGetters: Record<string, (row: T) => SortValue> = {};
+  columns.forEach((c, idx) => {
+    if (c.sortValue) sortGetters[String(idx)] = c.sortValue;
+    else if (c.sortable && c.accessor) sortGetters[String(idx)] = (row) => row[c.accessor!] as unknown as SortValue;
+  });
+  const { sorted: sortedData, sortKey, sortDir, toggle: handleSort } = useSort(data, sortGetters);
 
   // Select-all works on the rows currently shown; ticked rows hidden by a filter are kept.
   const visibleIds = data.map(row => rowKey(row));
@@ -65,17 +66,6 @@ function Table<T>({
     onSelectionChange?.(newSelected);
   };
 
-  const sortedData = useMemo(() => {
-    if (!sortColumn) return data;
-
-    return [...data].sort((a, b) => {
-      const aVal = a[sortColumn];
-      const bVal = b[sortColumn];
-      if (aVal === bVal) return 0;
-      const comparison = (aVal ?? '') > (bVal ?? '') ? 1 : -1;
-      return sortDirection === 'asc' ? comparison : -comparison;
-    });
-  }, [data, sortColumn, sortDirection]);
 
   if (data.length === 0) {
     return (
@@ -100,13 +90,13 @@ function Table<T>({
   const detailCols = columns
     .map((c, idx) => ({ c, idx }))
     .filter(({ idx }) => idx !== titleIdx && idx !== amountIdx && idx !== actionsIdx);
-  const renderCell = (col: Column<T>, row: T) => col.render ? col.render(row) : String(row[col.accessor as keyof T] || '');
+  const renderCell = (col: Column<T>, row: T, index: number) => col.render ? col.render(row, index) : String(row[col.accessor as keyof T] || '');
 
   return (
     <div className="w-full bg-white rounded-[24px] overflow-hidden">
       {/* Mobile: cards */}
       <ul className="md:hidden divide-y divide-gray-100">
-        {sortedData.map((row) => {
+        {sortedData.map((row, rowIdx) => {
           const id = rowKey(row);
           const isSelected = selectedIds.includes(id);
           return (
@@ -131,21 +121,21 @@ function Table<T>({
               )}
               <div className="flex-1 min-w-0 space-y-2.5">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0 text-[15px] leading-snug break-words">{renderCell(columns[titleIdx], row)}</div>
-                  {amountIdx >= 0 && <div className="shrink-0 text-right text-[15px]">{renderCell(columns[amountIdx], row)}</div>}
+                  <div className="min-w-0 text-[15px] leading-snug break-words">{renderCell(columns[titleIdx], row, rowIdx)}</div>
+                  {amountIdx >= 0 && <div className="shrink-0 text-right text-[15px]">{renderCell(columns[amountIdx], row, rowIdx)}</div>}
                 </div>
                 {detailCols.length > 0 && (
                   <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
                     {detailCols.map(({ c, idx }) => (
                       <div key={idx} className="min-w-0">
                         <dt className="text-[10px] font-medium uppercase tracking-wider text-gray-500">{c.header}</dt>
-                        <dd className="text-[13px] text-gray-900 break-words [&_*]:text-left">{renderCell(c, row)}</dd>
+                        <dd className="text-[13px] text-gray-900 break-words [&_*]:text-left">{renderCell(c, row, rowIdx)}</dd>
                       </div>
                     ))}
                   </dl>
                 )}
                 {actionsIdx >= 0 && (
-                  <div className="flex justify-end -mr-2 -mb-1">{renderCell(columns[actionsIdx], row)}</div>
+                  <div className="flex justify-end -mr-2 -mb-1">{renderCell(columns[actionsIdx], row, rowIdx)}</div>
                 )}
               </div>
             </li>
@@ -168,25 +158,31 @@ function Table<T>({
                   />
                 </th>
               )}
-              {columns.map((col, idx) => (
-                <th
-                  key={idx}
-                  className={`px-4 py-4 text-[10px] font-extrabold text-gray-400 uppercase tracking-widest ${col.className || ''}`}
-                  onClick={() => col.sortable && col.accessor && handleSort(col.accessor)}
-                  style={{ cursor: col.sortable ? 'pointer' : 'default' }}
-                >
-                  <div className="flex items-center gap-1.5 hover:text-gray-600 transition-colors">
-                    {col.header}
-                    {col.sortable && col.accessor && sortColumn === col.accessor && (
-                      sortDirection === 'asc' ? <ChevronUp size={12} /> : <ChevronDown size={12} />
+              {columns.map((col, idx) => {
+                const key = String(idx);
+                const canSort = !!sortGetters[key];
+                const active = sortKey === key;
+                return (
+                  <th
+                    key={idx}
+                    className={`px-4 py-4 text-[10px] font-extrabold text-gray-400 uppercase tracking-widest ${col.className || ''}`}
+                    aria-sort={active ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
+                  >
+                    {canSort ? (
+                      <button type="button" onClick={() => handleSort(key)} className={`flex items-center gap-1.5 [text-transform:inherit] [letter-spacing:inherit] hover:text-gray-700 transition-colors ${active ? 'text-gray-800' : ''}`}>
+                        {col.header}
+                        {active ? (sortDir === 'asc' ? <ArrowUp size={12} /> : <ArrowDown size={12} />) : <ChevronsUpDown size={12} className="opacity-40" />}
+                      </button>
+                    ) : (
+                      <div className="flex items-center gap-1.5">{col.header}</div>
                     )}
-                  </div>
-                </th>
-              ))}
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-50">
-            {sortedData.map((row) => {
+            {sortedData.map((row, rowIdx) => {
               const id = rowKey(row);
               const isSelected = selectedIds.includes(id);
               return (
@@ -212,7 +208,7 @@ function Table<T>({
                   )}
                   {columns.map((col, idx) => (
                     <td key={idx} className={`px-4 py-5 text-sm font-semibold text-gray-900 ${col.className || ''}`}>
-                      {col.render ? col.render(row) : String(row[col.accessor as keyof T] || '')}
+                      {col.render ? col.render(row, rowIdx) : String(row[col.accessor as keyof T] || '')}
                     </td>
                   ))}
                 </tr>

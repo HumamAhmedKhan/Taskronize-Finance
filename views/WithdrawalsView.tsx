@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { supabase, db } from '../lib/supabase';
 import { IncomeStream, Revenue, ProductionPayment, LocalBankExpense, RecurringExpense } from '../types';
+import Sorted from '../components/Sorted';
 import {
   Plus, Trash2, Eye, X, Landmark, ArrowRight, DollarSign,
   Building2, AlertCircle, ChevronDown, Check, Loader2
@@ -934,20 +935,29 @@ const WithdrawalsView: React.FC = () => {
               <p className="text-sm">No local bank expenses recorded yet.</p>
             </div>
           ) : (
+            <Sorted
+              rows={localBankExpenses}
+              by={{
+                date: l => l.date, description: l => l.description, type: l => l.source,
+                pkr: l => Number(l.pkr_amount), usd: l => Number(l.usd_equivalent),
+                bank: l => banks.find(b => b.id === l.bank_id)?.name,
+                status: l => isMarkedPaidThisMonth(l) ? 2 : l.source === 'recurring' ? 1 : 0,
+              }}
+            >{({ rows: sortedLocal, th }) => (
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-slate-50/60 border-b border-slate-100">
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-slate-400">Date</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-slate-400">Description</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-slate-400">Type</th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold text-slate-400">PKR Amount</th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold text-slate-400">USD Equiv</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-slate-400">Bank</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-slate-400">Status</th>
+                  {th('date', 'Date', 'px-4 py-3 text-left text-xs font-semibold text-slate-400')}
+                  {th('description', 'Description', 'px-4 py-3 text-left text-xs font-semibold text-slate-400')}
+                  {th('type', 'Type', 'px-4 py-3 text-left text-xs font-semibold text-slate-400')}
+                  {th('pkr', 'PKR Amount', 'px-4 py-3 text-right text-xs font-semibold text-slate-400', 'right')}
+                  {th('usd', 'USD Equiv', 'px-4 py-3 text-right text-xs font-semibold text-slate-400', 'right')}
+                  {th('bank', 'Bank', 'px-4 py-3 text-left text-xs font-semibold text-slate-400')}
+                  {th('status', 'Status', 'px-4 py-3 text-left text-xs font-semibold text-slate-400')}
                 </tr>
               </thead>
               <tbody>
-                {localBankExpenses.map((lbe, idx) => (
+                {sortedLocal.map((lbe, idx) => (
                   <tr
                     key={lbe.id}
                     className={`border-b border-slate-50 ${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/40'}`}
@@ -991,6 +1001,7 @@ const WithdrawalsView: React.FC = () => {
                 ))}
               </tbody>
             </table>
+            )}</Sorted>
           )}
         </div>
       </section>
@@ -1007,21 +1018,29 @@ const WithdrawalsView: React.FC = () => {
             </div>
           ) : (
             <div className="overflow-y-auto max-h-[420px]">
+            <Sorted
+              rows={[...withdrawals].sort((a, b) => b.date.localeCompare(a.date))}
+              by={{
+                date: w => w.date, from: w => getFromLabel(w), to: w => getToLabel(w),
+                usd: w => Number(w.usd_amount), net: w => Number(w.net_amount ?? w.usd_amount),
+                local: w => (w.local_amount != null ? Number(w.local_amount) : null), status: w => w.status,
+              }}
+            >{({ rows: sortedWithdrawalRows, th }) => (
             <table className="w-full text-sm">
               <thead className="sticky top-0 z-10">
                 <tr className="border-b border-slate-100 bg-slate-50/60">
-                  <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-400">Date</th>
-                  <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-400">From</th>
-                  <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-400">To</th>
-                  <th className="px-5 py-3.5 text-right text-xs font-semibold text-slate-400">USD Amount</th>
-                  <th className="px-5 py-3.5 text-right text-xs font-semibold text-slate-400">Net USD</th>
-                  <th className="px-5 py-3.5 text-right text-xs font-semibold text-slate-400">Local</th>
-                  <th className="px-5 py-3.5 text-center text-xs font-semibold text-slate-400">Status</th>
+                  {th('date', 'Date', 'px-5 py-3.5 text-left text-xs font-semibold text-slate-400')}
+                  {th('from', 'From', 'px-5 py-3.5 text-left text-xs font-semibold text-slate-400')}
+                  {th('to', 'To', 'px-5 py-3.5 text-left text-xs font-semibold text-slate-400')}
+                  {th('usd', 'USD Amount', 'px-5 py-3.5 text-right text-xs font-semibold text-slate-400', 'right')}
+                  {th('net', 'Net USD', 'px-5 py-3.5 text-right text-xs font-semibold text-slate-400', 'right')}
+                  {th('local', 'Local', 'px-5 py-3.5 text-right text-xs font-semibold text-slate-400', 'right')}
+                  {th('status', 'Status', 'px-5 py-3.5 text-center text-xs font-semibold text-slate-400', 'center')}
                   <th className="px-5 py-3.5" />
                 </tr>
               </thead>
               <tbody>
-                {[...withdrawals].sort((a, b) => b.date.localeCompare(a.date)).map((w, idx) => (
+                {sortedWithdrawalRows.map((w, idx) => (
                   <tr
                     key={w.id}
                     className={`border-b border-slate-50 hover:bg-blue-50/30 transition-colors ${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/40'}`}
@@ -1047,6 +1066,7 @@ const WithdrawalsView: React.FC = () => {
                 ))}
               </tbody>
             </table>
+            )}</Sorted>
             </div>
           )}
         </div>

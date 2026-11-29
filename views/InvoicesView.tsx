@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { supabase, stripeInvoices } from '../lib/supabase';
 import { Client, Invoice, InvoiceLine, ProjectInvoiceBalance } from '../types';
 import Modal from '../components/Modal';
+import Sorted from '../components/Sorted';
 import {
   Plus, Search, Copy, ExternalLink, RefreshCw, XCircle, Check, ArrowLeft, Loader2, Edit2, FileText, Users, ChevronDown,
 } from 'lucide-react';
@@ -350,20 +351,24 @@ const InvoicesView: React.FC = () => {
               </p>
             ) : (
               <div className="overflow-x-auto md:flex-1 md:min-h-0 md:overflow-auto border border-slate-100 rounded-xl">
+                <Sorted
+                  rows={visibleBalances}
+                  by={{ project: b => b.project_name, value: b => b.project_value, paid: b => b.paid, open: b => b.open_invoiced, remaining: b => b.remaining }}
+                >{({ rows: sortedBalances, th }) => (
                 <table className="w-full text-sm">
                   <thead className="md:sticky md:top-0 z-10 bg-slate-50 text-[11px] uppercase text-slate-500 shadow-[0_1px_0_0_rgb(241,245,249)]">
                     <tr>
                       <th className="p-3 w-10"><input type="checkbox" aria-label="Select all shown" checked={allShownSelected} onChange={toggleAllShown} disabled={selectableShown.length === 0} /></th>
                       <th className="p-3 w-8 text-right">#</th>
-                      <th className="p-3 text-left">Project</th>
-                      <th className="p-3 text-right hidden sm:table-cell">Value</th>
-                      <th className="p-3 text-right hidden sm:table-cell">Paid</th>
-                      <th className="p-3 text-right hidden sm:table-cell">Invoiced, unpaid</th>
-                      <th className="p-3 text-right">Left to invoice</th>
+                      {th('project', 'Project', 'p-3 text-left')}
+                      {th('value', 'Value', 'p-3 text-right hidden sm:table-cell', 'right')}
+                      {th('paid', 'Paid', 'p-3 text-right hidden sm:table-cell', 'right')}
+                      {th('open', 'Invoiced, unpaid', 'p-3 text-right hidden sm:table-cell', 'right')}
+                      {th('remaining', 'Left to invoice', 'p-3 text-right', 'right')}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {visibleBalances.map((b, i) => {
+                    {sortedBalances.map((b, i) => {
                       const done = b.remaining <= 0;
                       return (
                         <tr key={b.project_id} className={done ? 'text-slate-400' : `cursor-pointer ${selected[b.project_id] ? 'bg-blue-50/60' : 'hover:bg-slate-50'}`} onClick={() => !done && toggleProject(b)}>
@@ -379,6 +384,7 @@ const InvoicesView: React.FC = () => {
                     })}
                   </tbody>
                 </table>
+                )}</Sorted>
               </div>
             )}
 

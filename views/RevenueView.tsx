@@ -449,14 +449,14 @@ const RevenueView: React.FC<RevenueViewProps> = ({ globalStart, globalEnd, curre
           selectable={!isPartner}
           onSelectionChange={setSelectedIds}
           columns={[
-            { header: 'DATE', render: (r) => <span className="text-xs font-bold text-gray-400">{r.date}</span> },
-            { header: 'CLIENT / DETAILS', render: (r) => (
+            { header: 'DATE', sortValue: (r) => r.date, render: (r) => <span className="text-xs font-bold text-gray-400">{r.date}</span> },
+            { header: 'CLIENT / DETAILS', sortValue: (r) => r.client_name, render: (r) => (
               <div>
                 <span className="font-black text-gray-900 block text-sm">{r.client_name}</span>
                 <span className="text-[10px] font-bold text-gray-400 uppercase tracking-tight">{r.project_description}</span>
               </div>
             )},
-            { header: 'INCOME STREAM', render: (r) => {
+            { header: 'INCOME STREAM', sortValue: (r) => streams.find(s => s.id === r.income_stream_id)?.name, render: (r) => {
               const stream = streams.find(s => s.id === r.income_stream_id);
               return stream ? (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-50 text-indigo-600 rounded-full text-[10px] font-black uppercase">
@@ -464,7 +464,7 @@ const RevenueView: React.FC<RevenueViewProps> = ({ globalStart, globalEnd, curre
                 </span>
               ) : <span className="text-xs text-gray-300">Unknown</span>;
             }},
-            { header: 'LINK STATUS', render: (r) => {
+            { header: 'LINK STATUS', sortValue: (r) => revenueLinks.some(link => Number(link.revenue_id) === Number(r.id)) ? 1 : 0, render: (r) => {
               const isLinked = revenueLinks.some(link => Number(link.revenue_id) === Number(r.id));
               return isLinked ? (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded-full text-[10px] font-black uppercase">
@@ -476,14 +476,14 @@ const RevenueView: React.FC<RevenueViewProps> = ({ globalStart, globalEnd, curre
                 </span>
               );
             }},
-            { header: 'GROSS', render: (r) => <span className="font-black text-gray-900">{formatCurrency(r.total_sale)}</span>, className: 'text-right' },
-            { header: 'NET (After Fee)', render: (r) => {
+            { header: 'GROSS', sortValue: (r) => Number(r.total_sale), render: (r) => <span className="font-black text-gray-900">{formatCurrency(r.total_sale)}</span>, className: 'text-right' },
+            { header: 'NET (After Fee)', sortValue: (r) => { const feePct = (r.platform_fee_percent && r.platform_fee_percent > 0) ? r.platform_fee_percent : (streams.find(s => s.id === r.income_stream_id)?.platform_fee_percent || 0); return r.total_sale * (1 - feePct / 100); }, render: (r) => {
                const feePct = (r.platform_fee_percent && r.platform_fee_percent > 0) ? r.platform_fee_percent : (streams.find(s => s.id === r.income_stream_id)?.platform_fee_percent || 0);
                const fee = r.total_sale * (feePct / 100);
                return <span className="font-black text-gray-700">{formatCurrency(r.total_sale - fee)}</span>
             }, className: 'text-right' },
             ...(!isPartner ? [
-              { header: 'AGENCY PROFIT', render: (r: Revenue) => {
+              { header: 'AGENCY PROFIT', sortValue: (r: Revenue) => calculateProfit(r), render: (r: Revenue) => {
                 const profit = calculateProfit(r);
                 return <span className={`font-black ${profit >= 0 ? 'text-emerald-600' : 'text-rose-500'}`}>{formatCurrency(profit)}</span>;
               }, className: 'text-right' },

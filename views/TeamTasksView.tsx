@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { supabase, createNotification, parseMentionUsernames } from '../lib/supabase';
 import { User, TeamMember, Project, TeamTask, TaskComment } from '../types';
+import Sorted from '../components/Sorted';
 
 interface TeamTaskRow extends TeamTask {
   assignees: { team_member_id: number; name: string }[];
@@ -404,8 +405,16 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
       {loading ? (
         <div className="text-center py-16 text-on-surface-variant text-sm">Loading tasks...</div>
       ) : (
-        STATUS_GROUPS.map(group => {
-          const groupTasks = filteredTasks.filter(t => t.status === group.key);
+        <Sorted
+          rows={filteredTasks}
+          by={{
+            title: t => t.title,
+            assignees: t => t.assignees.map(a => a.name).sort().join(', '),
+            due: t => t.due_date,
+            priority: t => ({ high: 0, medium: 1, low: 2 } as Record<string, number>)[t.priority] ?? 3,
+          }}
+        >{({ rows: sortedTasks, th }) => STATUS_GROUPS.map(group => {
+          const groupTasks = sortedTasks.filter(t => t.status === group.key);
           return (
             <section key={group.key}>
               {/* Group header */}
@@ -426,10 +435,10 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
                   <table className="w-full text-left border-collapse table-fixed">
                     <thead>
                       <tr className="bg-surface-container-low/50 border-b border-outline-variant/10">
-                        <th className="px-6 py-4 text-[11px] font-bold uppercase tracking-widest text-outline w-[45%]">Task Name</th>
-                        <th className="px-6 py-4 text-[11px] font-bold uppercase tracking-widest text-outline w-[25%]">Assignees</th>
-                        <th className="px-6 py-4 text-[11px] font-bold uppercase tracking-widest text-outline w-[15%] text-right">Due Date</th>
-                        <th className="px-6 py-4 text-[11px] font-bold uppercase tracking-widest text-outline w-[15%] text-right">Priority</th>
+                        {th('title', 'Task Name', 'px-6 py-4 text-[11px] font-bold uppercase tracking-widest text-outline w-[45%]')}
+                        {th('assignees', 'Assignees', 'px-6 py-4 text-[11px] font-bold uppercase tracking-widest text-outline w-[25%]')}
+                        {th('due', 'Due Date', 'px-6 py-4 text-[11px] font-bold uppercase tracking-widest text-outline w-[15%] text-right', 'right')}
+                        {th('priority', 'Priority', 'px-6 py-4 text-[11px] font-bold uppercase tracking-widest text-outline w-[15%] text-right', 'right')}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-surface-container-low">
@@ -535,7 +544,7 @@ const TeamTasksView: React.FC<TeamTasksViewProps> = ({ currentUser }) => {
               </div>
             </section>
           );
-        })
+        })}</Sorted>
       )}
 
       {/* FAB */}

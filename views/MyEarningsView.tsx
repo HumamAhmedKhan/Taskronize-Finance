@@ -4,6 +4,7 @@ import { Project, ProjectAllocation, IncomeStream, Revenue, TeamMember, User, Ex
 import { extractPaidIds } from '../utils/calculations';
 import { DollarSign, Clock, CheckCircle2, Receipt, Eye } from 'lucide-react';
 import Table from '../components/Table';
+import Sorted from '../components/Sorted';
 import SettlementDetailModal from '../components/SettlementDetailModal';
 
 interface MyEarningsViewProps {
@@ -147,11 +148,11 @@ const MyEarningsView: React.FC<MyEarningsViewProps> = ({ currentUser, globalStar
             data={tableData}
             rowKey={(row) => row.id}
             columns={[
-              { header: 'PROJECT', render: (row) => <span className="font-bold text-slate-900">{row.project_name}</span> },
-              { header: 'DATE', render: (row) => <span className="text-slate-500">{row.date ? new Date(row.date).toLocaleDateString() : '—'}</span> },
-              { header: 'ALLOCATION', render: (row) => <span className="font-bold text-slate-700">{formatCurrency(row.allocation)}</span> },
-              { header: 'PAID', render: (row) => <span className="text-emerald-600 font-bold">{formatCurrency(row.paid)}</span> },
-              { header: 'PENDING', render: (row) => <span className={`font-bold ${row.pending > 0 ? 'text-amber-600' : 'text-slate-500'}`}>{formatCurrency(row.pending)}</span> }
+              { header: 'PROJECT', sortValue: (row) => row.project_name, render: (row) => <span className="font-bold text-slate-900">{row.project_name}</span> },
+              { header: 'DATE', sortValue: (row) => row.date, render: (row) => <span className="text-slate-500">{row.date ? new Date(row.date).toLocaleDateString() : '—'}</span> },
+              { header: 'ALLOCATION', sortValue: (row) => Number(row.allocation), render: (row) => <span className="font-bold text-slate-700">{formatCurrency(row.allocation)}</span> },
+              { header: 'PAID', sortValue: (row) => Number(row.paid), render: (row) => <span className="text-emerald-600 font-bold">{formatCurrency(row.paid)}</span> },
+              { header: 'PENDING', sortValue: (row) => Number(row.pending), render: (row) => <span className={`font-bold ${row.pending > 0 ? 'text-amber-600' : 'text-slate-500'}`}>{formatCurrency(row.pending)}</span> }
             ]}
           />
         </div>
@@ -162,19 +163,23 @@ const MyEarningsView: React.FC<MyEarningsViewProps> = ({ currentUser, globalStar
             <h3 className="text-lg font-bold text-slate-900">Payment History</h3>
           </div>
           <div className="overflow-x-auto">
+            <Sorted
+              rows={[...myPayments].sort((a: any, b: any) => new Date(b.date).getTime() - new Date(a.date).getTime())}
+              by={{ date: (p: any) => p.date, amount: (p: any) => Number(p.total_amount || 0), note: (p: any) => (p.notes ? p.notes.replace(/\s*PaidIDs:\[.*?\]/, '').trim() : '') }}
+            >{({ rows: sortedMyPayments, th }) => (
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200">
-                  <th className="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Date</th>
-                  <th className="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Amount Paid</th>
-                  <th className="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Note</th>
+                  {th('date', 'Date', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
+                  {th('amount', 'Amount Paid', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
+                  {th('note', 'Note', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
                   <th className="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider text-center">Details</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {myPayments.length === 0 ? (
+                {sortedMyPayments.length === 0 ? (
                   <tr><td colSpan={4} className="p-8 text-center text-slate-500">No payments recorded yet.</td></tr>
-                ) : myPayments.sort((a: any, b: any) => new Date(b.date).getTime() - new Date(a.date).getTime()).map((p: any) => (
+                ) : sortedMyPayments.map((p: any) => (
                   <tr key={p.id} className="hover:bg-slate-50 transition-colors group cursor-pointer" onClick={() => setViewingPayment(p)}>
                     <td className="p-4 text-sm text-slate-500 whitespace-nowrap">{new Date(p.date).toLocaleDateString()}</td>
                     <td className="p-4 font-bold text-emerald-600">{formatCurrency(Number(p.total_amount || 0))}</td>
@@ -188,6 +193,7 @@ const MyEarningsView: React.FC<MyEarningsViewProps> = ({ currentUser, globalStar
                 ))}
               </tbody>
             </table>
+            )}</Sorted>
           </div>
         </div>
 
@@ -421,22 +427,31 @@ const MyEarningsView: React.FC<MyEarningsViewProps> = ({ currentUser, globalStar
             <h3 className="text-lg font-bold text-slate-900">Project Breakdown</h3>
           </div>
           <div className="overflow-x-auto">
+            <Sorted
+              rows={tableData as any[]}
+              by={{
+                date: (r: any) => r.date, project: (r: any) => r.projectName, stream: (r: any) => r.streamName,
+                revenue: (r: any) => Number(r.revenueAmount), gross: (r: any) => Number(r.grossCommission),
+                deduction: (r: any) => Number(r.productionDeduction), net: (r: any) => Number(r.netCommission),
+                paid: (r: any) => Number(r.amountPaid), pending: (r: any) => Number(r.pending),
+              }}
+            >{({ rows: sortedBreakdown, th }) => (
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200">
-                  <th className="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Date</th>
-                  <th className="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Project Name</th>
-                  <th className="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Revenue Stream</th>
-                  <th className="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Revenue</th>
-                  <th className="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Gross</th>
-                  <th className="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Prod. Ded.</th>
-                  <th className="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Net</th>
-                  <th className="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Paid</th>
-                  <th className="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Pending</th>
+                  {th('date', 'Date', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
+                  {th('project', 'Project Name', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
+                  {th('stream', 'Revenue Stream', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
+                  {th('revenue', 'Revenue', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
+                  {th('gross', 'Gross', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
+                  {th('deduction', 'Prod. Ded.', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
+                  {th('net', 'Net', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
+                  {th('paid', 'Paid', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
+                  {th('pending', 'Pending', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {(tableData as any[]).map(row => (
+                {sortedBreakdown.map((row: any) => (
                   <tr key={row.id} className="hover:bg-slate-50 transition-colors">
                     <td className="p-4 text-sm text-slate-500 whitespace-nowrap">
                       {new Date(row.date).toLocaleDateString()}
@@ -466,6 +481,7 @@ const MyEarningsView: React.FC<MyEarningsViewProps> = ({ currentUser, globalStar
                 )}
               </tbody>
             </table>
+            )}</Sorted>
           </div>
         </div>
 
@@ -476,13 +492,17 @@ const MyEarningsView: React.FC<MyEarningsViewProps> = ({ currentUser, globalStar
             <h3 className="text-lg font-bold text-slate-900">Payment History</h3>
           </div>
           <div className="overflow-x-auto">
+            <Sorted
+              rows={partnerPayments as any[]}
+              by={{ date: (p: any) => p.date, amount: (p: any) => Number(p.total_amount || 0), note: (p: any) => (p.notes ? p.notes.replace(/\s*PaidIDs:\[.*?\]/, '').trim() : ''), by: (p: any) => p.recorded_by || p.admin_name || '' }}
+            >{({ rows: sortedPartnerPayments, th }) => (
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200">
-                  <th className="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Date</th>
-                  <th className="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Amount Paid</th>
-                  <th className="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Note</th>
-                  <th className="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Recorded By</th>
+                  {th('date', 'Date', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
+                  {th('amount', 'Amount Paid', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
+                  {th('note', 'Note', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
+                  {th('by', 'Recorded By', 'p-4 text-xs font-bold text-slate-500 uppercase tracking-wider')}
                   <th className="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider text-center">Details</th>
                 </tr>
               </thead>
@@ -491,7 +511,7 @@ const MyEarningsView: React.FC<MyEarningsViewProps> = ({ currentUser, globalStar
                   <tr>
                     <td colSpan={5} className="p-8 text-center text-slate-500">No payments recorded yet.</td>
                   </tr>
-                ) : partnerPayments.map((p: any) => (
+                ) : sortedPartnerPayments.map((p: any) => (
                   <tr key={p.id} className="hover:bg-slate-50 transition-colors group cursor-pointer" onClick={() => setViewingPayment(p)}>
                     <td className="p-4 text-sm text-slate-500 whitespace-nowrap">
                       {new Date(p.date).toLocaleDateString()}
@@ -508,6 +528,7 @@ const MyEarningsView: React.FC<MyEarningsViewProps> = ({ currentUser, globalStar
                 ))}
               </tbody>
             </table>
+            )}</Sorted>
           </div>
         </div>
 

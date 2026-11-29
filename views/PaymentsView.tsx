@@ -8,6 +8,7 @@ import Modal from '../components/Modal';
 import SettlementDetailModal from '../components/SettlementDetailModal';
 import { jsPDF } from 'jspdf';
 import 'jspdf-autotable';
+import Sorted from '../components/Sorted';
 import { 
   History,
   ArrowUpCircle,
@@ -1357,12 +1358,16 @@ const PaymentsView: React.FC<PaymentsViewProps> = ({ globalStart, globalEnd, cur
           </div>
         </header>
         <div className="overflow-x-auto">
+          <Sorted
+            rows={payments.filter(p => (!globalStart || p.date >= globalStart) && (!globalEnd || p.date <= globalEnd)).sort((a,b) => b.date.localeCompare(a.date))}
+            by={{ date: p => p.date, recipient: p => p.recipient_name, type: p => p.payment_type, amount: p => Number(p.total_amount) }}
+          >{({ rows: sortedPayments, th }) => (
           <table className="w-full text-left border-collapse">
             <thead className="bg-gray-50/50 text-gray-400 text-[9px] font-black uppercase tracking-widest border-b border-gray-100">
-              <tr><th className="px-8 py-4">Date</th><th className="px-8 py-4">Recipient</th><th className="px-8 py-4">Type</th><th className="px-8 py-4 text-right">Settled Amount</th><th className="px-8 py-4 text-center">Actions</th></tr>
+              <tr>{th('date', 'Date', 'px-8 py-4')}{th('recipient', 'Recipient', 'px-8 py-4')}{th('type', 'Type', 'px-8 py-4')}{th('amount', 'Settled Amount', 'px-8 py-4 text-right', 'right')}<th className="px-8 py-4 text-center">Actions</th></tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
-              {payments.filter(p => (!globalStart || p.date >= globalStart) && (!globalEnd || p.date <= globalEnd)).sort((a,b) => b.date.localeCompare(a.date)).map(p => (
+              {sortedPayments.map(p => (
                 <tr key={p.id} className="hover:bg-gray-50/30 transition-all group">
                   <td className="px-8 py-5 text-[11px] font-bold text-gray-400">{p.date}</td>
                   <td className="px-8 py-5 font-black text-gray-900 text-xs">{p.recipient_name}</td>
@@ -1383,6 +1388,7 @@ const PaymentsView: React.FC<PaymentsViewProps> = ({ globalStart, globalEnd, cur
               ))}
             </tbody>
           </table>
+          )}</Sorted>
         </div>
       </div>
     </div>
