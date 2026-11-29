@@ -38,6 +38,8 @@ function Table<T>({
   const [internalSelectedIds, setInternalSelectedIds] = useState<(string | number)[]>([]);
   const selectedIds = controlledSelectedIds ?? internalSelectedIds;
   const setSelectedIds = (ids: (string | number)[]) => { if (!controlledSelectedIds) setInternalSelectedIds(ids); };
+  // Last row clicked without Shift: the anchor for Shift+click range selection.
+  const [anchorId, setAnchorId] = useState<string | number | null>(null);
 
   // A column sorts by its sortValue, or by its accessor when marked sortable.
   const sortGetters: Record<string, (row: T) => SortValue> = {};
@@ -58,10 +60,19 @@ function Table<T>({
     onSelectionChange?.(ids);
   };
 
-  const handleSelectRow = (id: string | number) => {
-    const newSelected = selectedIds.includes(id)
-      ? selectedIds.filter(i => i !== id)
-      : [...selectedIds, id];
+  // Shift+click ticks (or unticks) every row between the last clicked row and this one, in the order shown.
+  const handleSelectRow = (id: string | number, shiftKey = false) => {
+    const turnOn = !selectedIds.includes(id);
+    const order = sortedData.map(row => rowKey(row));
+    const from = anchorId !== null ? order.indexOf(anchorId) : -1;
+    const to = order.indexOf(id);
+    const range = shiftKey && from >= 0 && to >= 0
+      ? order.slice(Math.min(from, to), Math.max(from, to) + 1)
+      : [id];
+    const newSelected = turnOn
+      ? [...selectedIds, ...range.filter(r => !selectedIds.includes(r))]
+      : selectedIds.filter(i => !range.includes(i));
+    setAnchorId(id);
     setSelectedIds(newSelected);
     onSelectionChange?.(newSelected);
   };
@@ -116,7 +127,9 @@ function Table<T>({
                   aria-label="Select row"
                   className="w-5 h-5 mt-0.5 shrink-0 rounded border-gray-300 text-gray-900 focus:ring-gray-900"
                   checked={isSelected}
-                  onChange={() => handleSelectRow(id)}
+                  onMouseDown={(e) => { if (e.shiftKey) e.preventDefault(); /* stop Shift from highlighting text */ }}
+                  onClick={(e) => handleSelectRow(id, e.shiftKey)}
+                  onChange={() => {}}
                 />
               )}
               <div className="flex-1 min-w-0 space-y-2.5">
@@ -202,7 +215,9 @@ function Table<T>({
                         type="checkbox" 
                         className="w-4 h-4 rounded border-gray-300 text-gray-900 focus:ring-gray-900 cursor-pointer"
                         checked={isSelected}
-                        onChange={() => handleSelectRow(id)}
+                        onMouseDown={(e) => { if (e.shiftKey) e.preventDefault(); /* stop Shift from highlighting text */ }}
+                  onClick={(e) => handleSelectRow(id, e.shiftKey)}
+                  onChange={() => {}}
                       />
                     </td>
                   )}
