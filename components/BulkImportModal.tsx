@@ -1,3 +1,4 @@
+import { todayLocal } from '../utils/dates';
 
 import React, { useState } from 'react';
 import { GoogleGenAI, Type, Schema } from "@google/genai";
@@ -82,7 +83,7 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({ isOpen, onClose, onIm
       const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
       const prompt = `
         Extract ${type} records from the text below.
-        Context: Today is ${new Date().toISOString().split('T')[0]}.
+        Context: Today is ${todayLocal()}.
         Text: "${inputText}"
       `;
 

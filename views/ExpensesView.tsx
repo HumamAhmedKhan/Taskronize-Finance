@@ -1,3 +1,4 @@
+import { todayLocal } from '../utils/dates';
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { supabase, db } from '../lib/supabase';
@@ -28,7 +29,7 @@ const ExpensesView: React.FC<ExpensesViewProps> = ({ globalStart, globalEnd }) =
   const [showImportModal, setShowImportModal] = useState(false);
   
   const initialFormState: Partial<Expense> = { 
-    date: new Date().toISOString().split('T')[0], 
+    date: todayLocal(), 
     description: '', 
     amount: 0, 
     category: CATEGORIES[0],

@@ -1,3 +1,4 @@
+import { toLocalDateString } from '../utils/dates';
 
 import React from 'react';
 
@@ -16,7 +17,7 @@ export const DateShortcuts: React.FC<DateShortcutsProps> = ({
   onEndDateChange,
   onShortcutSelect
 }) => {
-  const getDateString = (date: Date) => date.toISOString().split('T')[0];
+  const getDateString = (date: Date) => toLocalDateString(date);
 
   const shortcuts = [
     { label: 'Today', getRange: () => { const t = getDateString(new Date()); return [t, t]; } },

@@ -1,3 +1,4 @@
+import { todayLocal } from '../utils/dates';
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { supabase, db } from '../lib/supabase';
@@ -106,7 +107,7 @@ const WithdrawalsView: React.FC = () => {
     exchange_rate: '',
     fee_type: 'fixed' as 'percentage' | 'fixed',
     fee_value: '',
-    date: new Date().toISOString().split('T')[0],
+    date: todayLocal(),
     settlement_ids: [] as number[],
   });
   const [wLoading, setWLoading] = useState(false);
@@ -283,7 +284,7 @@ const WithdrawalsView: React.FC = () => {
     setWForm({
       from_type: '', from_id: '', to_id: '',
       usd_amount: '', exchange_rate: '', fee_type: 'fixed', fee_value: '',
-      date: new Date().toISOString().split('T')[0],
+      date: todayLocal(),
       settlement_ids: [],
     });
     setShowWithdrawModal(true);
@@ -488,7 +489,7 @@ const WithdrawalsView: React.FC = () => {
           : null,
         description: lbeForm.description,
         pkr_amount: pkrAmount,
-        date: new Date().toISOString().split('T')[0],
+        date: todayLocal(),
       });
       if (insertErr) throw insertErr;
 

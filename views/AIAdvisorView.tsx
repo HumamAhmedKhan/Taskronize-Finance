@@ -1,3 +1,4 @@
+import { todayLocal } from '../utils/dates';
 
 import React, { useState, useEffect, useRef, useMemo, useContext } from 'react';
 import { GoogleGenAI, Type } from "@google/genai";
@@ -56,7 +57,7 @@ const AIAdvisorView: React.FC = () => {
   const [showManualModal, setShowManualModal] = useState(false);
   
   const [selectedGoal, setSelectedGoal] = useState<Partial<FinancialGoal>>({});
-  const [manualContribution, setManualContribution] = useState({ amount: 0, date: new Date().toISOString().split('T')[0], notes: '' });
+  const [manualContribution, setManualContribution] = useState({ amount: 0, date: todayLocal(), notes: '' });
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
 

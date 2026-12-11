@@ -135,3 +135,4 @@ supabase/functions/            # Edge functions: admin-users, stripe-invoices, s
 - Tailwind comes from a CDN; for container screenshots, build CSS locally with tailwindcss@3.
 - Fixed overlays inside space-y-* get margin-top; index.html resets .fixed.inset-0.
 - Use btn/StatStrip/Panel from components/ui.tsx, not ad-hoc button classes.
+- Date-only values: use utils/dates.ts helpers, never toISOString().split("T")[0].

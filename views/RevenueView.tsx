@@ -1,3 +1,4 @@
+import { todayLocal } from '../utils/dates';
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { supabase, db } from '../lib/supabase';
@@ -41,7 +42,7 @@ const RevenueView: React.FC<RevenueViewProps> = ({ globalStart, globalEnd, curre
   const [mobileLinkFilter, setMobileLinkFilter] = useState<'all' | 'linked' | 'unlinked'>('all');
   
   const initialFormState: RevenueFormData = {
-    date: new Date().toISOString().split('T')[0],
+    date: todayLocal(),
     client_name: '',
     project_description: '',
     total_sale: 0,
@@ -232,7 +233,7 @@ const RevenueView: React.FC<RevenueViewProps> = ({ globalStart, globalEnd, curre
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `revenue_export_${new Date().toISOString().split('T')[0]}.csv`;
+    a.download = `revenue_export_${todayLocal()}.csv`;
     a.click();
     window.URL.revokeObjectURL(url);
   };

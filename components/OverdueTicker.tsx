@@ -1,3 +1,4 @@
+import { todayLocal } from '../utils/dates';
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { User } from '../types';
@@ -11,7 +12,7 @@ const OverdueTicker: React.FC<Props> = ({ currentUser }) => {
   const [titles, setTitles] = useState<string[]>([]);
 
   useEffect(() => {
-    const today = new Date().toISOString().split('T')[0];
+    const today = todayLocal();
 
     const fetchOverdue = async () => {
       const { data: personalData } = await supabase

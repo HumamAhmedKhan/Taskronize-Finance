@@ -1,3 +1,4 @@
+import { toLocalDateString, todayLocal } from '../utils/dates';
 import React, { useState, useEffect } from 'react';
 import { supabase, createNotification, parseMentionUsernames } from '../lib/supabase';
 import { User, TeamMember, Project, TeamTask, TaskComment } from '../types';
@@ -38,15 +39,15 @@ const AVATAR_COLORS = [
   'bg-amber-500', 'bg-cyan-500', 'bg-indigo-500', 'bg-pink-500',
 ];
 
-const todayStr = () => new Date().toISOString().split('T')[0];
+const todayStr = () => todayLocal();
 const getInitials = (name: string) =>
   name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
 
 const formatDueDate = (dateStr: string): string => {
-  const today = new Date().toISOString().split('T')[0];
+  const today = todayLocal();
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
-  const tomorrowStr = tomorrow.toISOString().split('T')[0];
+  const tomorrowStr = toLocalDateString(tomorrow);
   if (dateStr === today) return 'Today';
   if (dateStr === tomorrowStr) return 'Tomorrow';
   const [, month, day] = dateStr.split('-').map(Number);

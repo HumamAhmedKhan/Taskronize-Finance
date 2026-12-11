@@ -1,3 +1,4 @@
+import { todayLocal } from '../utils/dates';
 import React, { useState, useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import { 
@@ -76,7 +77,7 @@ const BackupView: React.FC = () => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `taskronize_full_backup_${new Date().toISOString().split('T')[0]}.json`;
+      a.download = `taskronize_full_backup_${todayLocal()}.json`;
       a.click();
       setMsg('Full System Export successful!');
       setSuccess(true);
@@ -111,7 +112,7 @@ const BackupView: React.FC = () => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${fileName}_${new Date().toISOString().split('T')[0]}.csv`;
+      a.download = `${fileName}_${todayLocal()}.csv`;
       a.click();
     } catch (err: any) {
       console.error(err);
