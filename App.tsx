@@ -1,3 +1,4 @@
+import { toLocalDateString, todayLocal } from './utils/dates';
 
 import React, { useState, useEffect, useRef, createContext } from 'react';
 import {
@@ -74,9 +75,9 @@ const App: React.FC = () => {
   // Global Date State for consistent filtering across Dashboard & views
   const [startDate, setStartDate] = useState(() => {
     const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+    return toLocalDateString(new Date(now.getFullYear(), now.getMonth(), 1));
   });
-  const [endDate, setEndDate] = useState(new Date().toISOString().split('T')[0]);
+  const [endDate, setEndDate] = useState(todayLocal());
   const [showDateModal, setShowDateModal] = useState(false);
   const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
   const [changePwForm, setChangePwForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
@@ -362,7 +363,7 @@ const App: React.FC = () => {
   const activePageName = navigation.find(item => item.id === activeTab)?.name ?? 'Dashboard';
   const periodLabel = (() => {
     const fmt = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    const iso = (d: Date) => d.toISOString().split('T')[0];
+    const iso = (d: Date) => toLocalDateString(d);
     const now = new Date();
     const today = iso(now);
     const monthStart = iso(new Date(now.getFullYear(), now.getMonth(), 1));

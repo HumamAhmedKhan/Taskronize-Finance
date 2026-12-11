@@ -1,3 +1,4 @@
+import { toLocalDateString, todayLocal } from '../utils/dates';
 
 import React, { useState, useEffect, useMemo, useContext } from 'react';
 import { supabase, db } from '../lib/supabase';
@@ -69,14 +70,14 @@ const PaymentsView: React.FC<PaymentsViewProps> = ({ globalStart, globalEnd, cur
   const [selectedAllocIds, setSelectedAllocIds] = useState<number[]>([]);
   
   const [paymentMeta, setPaymentMeta] = useState({ 
-    date: new Date().toISOString().split('T')[0], 
+    date: todayLocal(), 
     method: 'Bank Transfer', 
     notes: '',
     amount: 0
   });
 
   const [otherFormData, setOtherFormData] = useState<Partial<OtherPayment>>({
-    date: new Date().toISOString().split('T')[0],
+    date: todayLocal(),
     category: 'bonus',
     amount: 0,
     description: '',
@@ -265,8 +266,8 @@ const PaymentsView: React.FC<PaymentsViewProps> = ({ globalStart, globalEnd, cur
     }).filter(status => status.totalOwed > 0);
 
     const goalPool = goals.filter(g => !g.is_achieved).map(goal => {
-      const rangeStart = globalStart || new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
-      const rangeEnd = globalEnd || new Date().toISOString().split('T')[0];
+      const rangeStart = globalStart || toLocalDateString(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+      const rangeEnd = globalEnd || todayLocal();
       
       const savedInRange = payments
         .filter(p => p.payment_type === 'savings' && p.date >= rangeStart && p.date <= rangeEnd && (p.notes?.includes(`Goal: ${goal.name}`) || p.notes === goal.name))
@@ -830,7 +831,7 @@ const PaymentsView: React.FC<PaymentsViewProps> = ({ globalStart, globalEnd, cur
     }
   };
   const openOtherPayment = (category: 'deduction' | 'bonus') => {
-    setOtherFormData({ date: new Date().toISOString().split('T')[0], category, amount: 0, description: '', recipient_id: undefined, recipient_type: 'team' });
+    setOtherFormData({ date: todayLocal(), category, amount: 0, description: '', recipient_id: undefined, recipient_type: 'team' });
     setShowOtherModal(true);
   };
   const periodPayments = payments
@@ -991,7 +992,7 @@ const PaymentsView: React.FC<PaymentsViewProps> = ({ globalStart, globalEnd, cur
           <div className="ml-auto flex items-center gap-2">
             <button
               onClick={() => {
-                setOtherFormData({ date: new Date().toISOString().split('T')[0], category: 'deduction', amount: 0, description: '', recipient_id: undefined, recipient_type: 'team' });
+                setOtherFormData({ date: todayLocal(), category: 'deduction', amount: 0, description: '', recipient_id: undefined, recipient_type: 'team' });
                 setShowOtherModal(true);
               }}
               className={btn.danger}
@@ -1000,7 +1001,7 @@ const PaymentsView: React.FC<PaymentsViewProps> = ({ globalStart, globalEnd, cur
             </button>
             <button
               onClick={() => {
-                setOtherFormData({ date: new Date().toISOString().split('T')[0], category: 'bonus', amount: 0, description: '', recipient_id: undefined, recipient_type: 'team' });
+                setOtherFormData({ date: todayLocal(), category: 'bonus', amount: 0, description: '', recipient_id: undefined, recipient_type: 'team' });
                 setShowOtherModal(true);
               }}
               className={btn.secondary}

@@ -1,3 +1,4 @@
+import { todayLocal } from '../utils/dates';
 import React, { useState, useEffect, useRef } from 'react';
 import { db, supabase, checkSettledAllocations } from '../lib/supabase';
 import { Project, IncomeStream, TeamMember, ProjectAllocation, User } from '../types';
@@ -658,7 +659,7 @@ const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ globalSta
   const handleAddProject = async (statusName: string) => {
     if (!newProjectName.trim()) return;
     try {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = todayLocal();
       const newProject = await db.insert<Project>('projects', {
         date: today,
         project_name: newProjectName.trim(),

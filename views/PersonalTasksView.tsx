@@ -1,3 +1,4 @@
+import { toLocalDateString, todayLocal } from '../utils/dates';
 import React, { useState, useEffect, useRef } from 'react';
 import { supabase, createNotification, parseMentionUsernames } from '../lib/supabase';
 import { User, PersonalTask, TaskComment } from '../types';
@@ -6,13 +7,13 @@ interface PersonalTasksViewProps {
   currentUser: User;
 }
 
-const todayStr = () => new Date().toISOString().split('T')[0];
+const todayStr = () => todayLocal();
 
 const formatDueDate = (dateStr: string | null): string => {
   if (!dateStr) return '';
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
-  const tomorrowStr = tomorrow.toISOString().split('T')[0];
+  const tomorrowStr = toLocalDateString(tomorrow);
   if (dateStr === tomorrowStr) return 'Tomorrow';
   const [, month, day] = dateStr.split('-').map(Number);
   const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -228,8 +229,8 @@ const PersonalTasksView: React.FC<PersonalTasksViewProps> = ({ currentUser }) =>
   const completedTasks = tasks.filter(t => t.completed);
 
   const today = todayStr();
-  const tomorrow = (() => { const d = new Date(); d.setDate(d.getDate() + 1); return d.toISOString().split('T')[0]; })();
-  const weekEnd = (() => { const d = new Date(); d.setDate(d.getDate() + 7); return d.toISOString().split('T')[0]; })();
+  const tomorrow = (() => { const d = new Date(); d.setDate(d.getDate() + 1); return toLocalDateString(d); })();
+  const weekEnd = (() => { const d = new Date(); d.setDate(d.getDate() + 7); return toLocalDateString(d); })();
 
   const DUE_DATE_GROUPS = [
     { key: 'overdue', label: 'Overdue', filter: (t: PersonalTask) => !!t.due_date && t.due_date < today },

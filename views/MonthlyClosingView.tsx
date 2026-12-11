@@ -1,3 +1,4 @@
+import { toLocalDateString } from '../utils/dates';
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { supabase, db } from '../lib/supabase';
@@ -852,7 +853,7 @@ const MonthlyClosingView: React.FC = () => {
     const { allRevenues, streams, expenses, allPayments, allocations, projects, projectRevenueLinks, members } = data;
     const [year, month] = selectedMonth.split('-');
     const mStart = `${selectedMonth}-01`;
-    const mEnd = new Date(parseInt(year), parseInt(month), 0).toISOString().split('T')[0];
+    const mEnd = toLocalDateString(new Date(parseInt(year), parseInt(month), 0));
 
     // Guard against undefined arrays
     if (!streams || !allRevenues || !expenses || !allPayments || !allocations || !projects || !members) {

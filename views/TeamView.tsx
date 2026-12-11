@@ -1,3 +1,4 @@
+import { todayLocal } from '../utils/dates';
 import React, { useState, useEffect, useContext } from 'react';
 import { supabase, db, adminUsers } from '../lib/supabase';
 import { TeamMember, User } from '../types';
@@ -146,7 +147,7 @@ const TeamView: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `team_members_${new Date().toISOString().split('T')[0]}.csv`;
+    a.download = `team_members_${todayLocal()}.csv`;
     a.click();
   };
 

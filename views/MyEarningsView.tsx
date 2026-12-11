@@ -1,3 +1,4 @@
+import { formatLocalDate } from '../utils/dates';
 import React, { useState, useEffect } from 'react';
 import { db, supabase } from '../lib/supabase';
 import { Project, ProjectAllocation, IncomeStream, Revenue, TeamMember, User, Expense, ProductionPayment, OtherPayment } from '../types';
@@ -146,7 +147,7 @@ const MyEarningsView: React.FC<MyEarningsViewProps> = ({ currentUser, globalStar
             rowKey={(row) => row.id}
             columns={[
               { header: 'PROJECT', sortValue: (row) => row.project_name, render: (row) => <span className="font-semibold text-slate-900">{row.project_name}</span> },
-              { header: 'DATE', sortValue: (row) => row.date, render: (row) => <span className="text-slate-500">{row.date ? new Date(row.date).toLocaleDateString() : '—'}</span> },
+              { header: 'DATE', sortValue: (row) => row.date, render: (row) => <span className="text-slate-500">{row.date ? formatLocalDate(row.date) : '—'}</span> },
               { header: 'ALLOCATION', sortValue: (row) => Number(row.allocation), render: (row) => <span className="font-semibold text-slate-700">{formatCurrency(row.allocation)}</span> },
               { header: 'PAID', sortValue: (row) => Number(row.paid), render: (row) => <span className="text-emerald-600 font-semibold">{formatCurrency(row.paid)}</span> },
               { header: 'PENDING', sortValue: (row) => Number(row.pending), render: (row) => <span className={`font-semibold ${row.pending > 0 ? 'text-amber-600' : 'text-slate-500'}`}>{formatCurrency(row.pending)}</span> }
@@ -178,7 +179,7 @@ const MyEarningsView: React.FC<MyEarningsViewProps> = ({ currentUser, globalStar
                   <tr><td colSpan={4} className="px-3 py-2.5 text-center text-slate-500">No payments recorded yet.</td></tr>
                 ) : sortedMyPayments.map((p: any) => (
                   <tr key={p.id} className="hover:bg-slate-50 transition-colors group cursor-pointer" onClick={() => setViewingPayment(p)}>
-                    <td className="px-3 py-2.5 text-sm text-slate-500 whitespace-nowrap">{new Date(p.date).toLocaleDateString()}</td>
+                    <td className="px-3 py-2.5 text-sm text-slate-500 whitespace-nowrap">{formatLocalDate(p.date)}</td>
                     <td className="px-3 py-2.5 font-semibold text-emerald-600">{formatCurrency(Number(p.total_amount || 0))}</td>
                     <td className="px-3 py-2.5 text-sm text-slate-600">{p.notes ? p.notes.replace(/\s*PaidIDs:\[.*?\]/, '').trim() : '—'}</td>
                     <td className="px-3 py-2.5 text-center">
@@ -448,7 +449,7 @@ const MyEarningsView: React.FC<MyEarningsViewProps> = ({ currentUser, globalStar
                 {sortedBreakdown.map((row: any) => (
                   <tr key={row.id} className="hover:bg-slate-50 transition-colors">
                     <td className="px-3 py-2.5 text-sm text-slate-500 whitespace-nowrap">
-                      {new Date(row.date).toLocaleDateString()}
+                      {formatLocalDate(row.date)}
                     </td>
                     <td className="px-3 py-2.5">
                       <span className="font-semibold text-slate-800">{row.projectName}</span>
@@ -508,7 +509,7 @@ const MyEarningsView: React.FC<MyEarningsViewProps> = ({ currentUser, globalStar
                 ) : sortedPartnerPayments.map((p: any) => (
                   <tr key={p.id} className="hover:bg-slate-50 transition-colors group cursor-pointer" onClick={() => setViewingPayment(p)}>
                     <td className="px-3 py-2.5 text-sm text-slate-500 whitespace-nowrap">
-                      {new Date(p.date).toLocaleDateString()}
+                      {formatLocalDate(p.date)}
                     </td>
                     <td className="px-3 py-2.5 font-semibold text-emerald-600">{formatCurrency(Number(p.total_amount || 0))}</td>
                     <td className="px-3 py-2.5 text-sm text-slate-600">{p.notes ? p.notes.replace(/\s*PaidIDs:\[.*?\]/, '').trim() : '—'}</td>

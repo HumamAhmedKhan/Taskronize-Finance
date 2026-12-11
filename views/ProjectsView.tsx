@@ -1,3 +1,4 @@
+import { todayLocal } from '../utils/dates';
 
 import React, { useState, useEffect, useMemo, useContext } from 'react';
 import { supabase, db, checkSettledAllocations } from '../lib/supabase';
@@ -72,7 +73,7 @@ const ProjectsView: React.FC<ProjectsViewProps> = ({ globalStart, globalEnd, cur
   const [showImportModal, setShowImportModal] = useState(false);
   
   const initialForm: Partial<Project> = {
-    date: new Date().toISOString().split('T')[0],
+    date: todayLocal(),
     project_name: '',
     client_name: '',
     income_stream_id: undefined,

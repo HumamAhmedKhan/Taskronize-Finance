@@ -1,3 +1,4 @@
+import { parseLocalDate, toLocalDateString } from './dates';
 
 import { Revenue, IncomeStream, Expense, ProductionPayment, Project, ProjectAllocation } from '../types';
 
@@ -66,9 +67,9 @@ export function calculateRevenueDetails(
     mStart = globalStart;
     mEnd = globalEnd;
   } else {
-    const revDate = new Date(revenue.date);
-    mStart = new Date(revDate.getFullYear(), revDate.getMonth(), 1).toISOString().split('T')[0];
-    mEnd = new Date(revDate.getFullYear(), revDate.getMonth() + 1, 0).toISOString().split('T')[0];
+    const revDate = parseLocalDate(revenue.date);
+    mStart = toLocalDateString(new Date(revDate.getFullYear(), revDate.getMonth(), 1));
+    mEnd = toLocalDateString(new Date(revDate.getFullYear(), revDate.getMonth() + 1, 0));
   }
   
   // Monthly manual overheads for the stream within the relevant date range
